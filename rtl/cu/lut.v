@@ -1,6 +1,6 @@
-module LUT (
+module lut (
     input wire [7:0] opcode,
-    output reg [8:0] MPC_OF_OPCODE_OF_OPCODE
+    output reg [8:0] MPC_OF_OPCODE
 );
     // сис
     localparam U_NOP     = 9'd0;
