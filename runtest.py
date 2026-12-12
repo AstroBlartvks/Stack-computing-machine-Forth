@@ -24,6 +24,7 @@ def run_module(simulator, relative, test_file, sources):
         build_dir=build_dir,
         always=True,
         timescale=("1ns", "1ps"),
+        waves=True,
     )
 
     sys.path.insert(0, str(test_file.parent))
@@ -32,6 +33,7 @@ def run_module(simulator, relative, test_file, sources):
             hdl_toplevel=relative.stem,
             test_module=test_file.stem,
             test_dir=build_dir,
+            waves=True,
         )
     finally:
         sys.path.pop(0)
