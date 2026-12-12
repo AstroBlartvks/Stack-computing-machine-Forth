@@ -1,0 +1,19 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run FPGA simulation",
+            "type": "process",
+            "command": "/opt/venv/bin/python",
+            "args": ["run.py"],
+            "options": {
+                "cwd": "${workspaceFolder}/cocotb-test"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

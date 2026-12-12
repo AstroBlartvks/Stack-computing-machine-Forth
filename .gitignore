@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Simulation
+sim_build/
+sim_build_verilator/
+obj_dir/
+results.xml
+*.vcd
+*.fst
+
+# Quartus
+db/
+incremental_db/
+output_files/
+*.qws

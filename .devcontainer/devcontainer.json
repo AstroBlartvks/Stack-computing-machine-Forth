@@ -1,0 +1,28 @@
+{
+    "name": "FPGA Development",
+
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": "."
+    },
+
+    "overrideCommand": true,
+
+    "workspaceFolder": "/work",
+
+    "workspaceMount": "source=${localWorkspaceFolder},target=/work,type=bind",
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "mshr-h.VerilogHDL",
+                "surfer-project.surfer"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/opt/venv/bin/python"
+            }
+        }
+    }
+}
