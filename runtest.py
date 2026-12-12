@@ -102,30 +102,71 @@ def main():
     for source in sources:
         relative = source.relative_to(RTL)
         test_file = TEST / relative.with_suffix(".py")
+
         if not test_file.is_file():
             missing = test_file.relative_to(ROOT).as_posix()
             print(f"скип {relative.as_posix()} (нет теста {missing})")
             skipped += 1
             continue
 
-        print(f"RUN  {relative.as_posix()}", flush=True)
-        try:
-            tests, failures = run_module(args.sim, relative, test_file, sources)
-        except ModuleNotFoundError as error:
-            parser.exit(1, f"(install cocotb==2.0.1): {error}\n")
-        except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError, SystemExit) as error:
-            print(f"FAIL {relative.as_posix()} ({error})")
-            failed += 1
-            continue
+        configs = CONFIGS.get(
+            relative.as_posix(),
+            [
+                {
+                    "name": relative.stem,
+                    "top": relative.stem,
+                }
+            ],
+        )
 
-        if tests and not failures:
-            print(f"PASS {relative.as_posix()} ({tests} tests)")
-            passed += 1
-        else:
-            print(f"FAIL {relative.as_posix()} ({failures} failed out of {tests} tests)")
-            failed += 1
+        for config in configs:
+            name = config["name"]
 
-    print(f"RTL модули: {passed} passed, {failed} failed, {skipped} skipped")
+            print(f"RUN  {name}", flush=True)
+
+            try:
+                tests, failures = run_module(
+                    args.sim,
+                    relative,
+                    test_file,
+                    sources,
+                    config,
+                )
+
+            except ModuleNotFoundError as error:
+                parser.exit(
+                    1,
+                    f"(install cocotb==2.0.1): {error}\n"
+                )
+
+            except (
+                OSError,
+                RuntimeError,
+                ValueError,
+                subprocess.CalledProcessError,
+                SystemExit,
+            ) as error:
+                print(f"FAIL {name} ({error})")
+                failed += 1
+                continue
+
+            if tests and not failures:
+                print(f"PASS {name} ({tests} tests)")
+                passed += 1
+            else:
+                print(
+                    f"FAIL {name} "
+                    f"({failures} failed out of {tests} tests)"
+                )
+                failed += 1
+
+    print(
+        f"RTL конфигурации: "
+        f"{passed} passed, "
+        f"{failed} failed, "
+        f"{skipped} skipped"
+    )
+
     return int(failed > 0 or passed == 0)
 
 
