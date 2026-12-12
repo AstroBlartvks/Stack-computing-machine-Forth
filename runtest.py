@@ -13,14 +13,40 @@ RTL = ROOT / "rtl"
 TEST = ROOT / "test"
 
 
-def run_module(simulator, relative, test_file, sources):
-    from cocotb_tools.runner import get_results, get_runner
+CONFIGS = {
+    "universal/mux.v": [
+        {
+            "name": "mux2_32b",
+            "top": "mux2",
+            "parameters": {"WIDTH": 32},
+            "test_filter": r"test_mux_2_.*$",
+        },
+        {
+            "name": "mux4_1b",
+            "top": "mux4",
+            "parameters": {"WIDTH": 1},
+            "test_filter": r"test_mux_4_.*$",
+        },
+    ],
+}
+
+def run_module(simulator, relative, test_file, sources, config):
+    from cocotb_tools.runner import get_runner
+    from xml.etree import ElementTree
 
     runner = get_runner(simulator)
-    build_dir = ROOT / "sim_build" / simulator / relative
+
+    top = config["top"]
+    name = config["name"]
+
+    build_dir = (
+        ROOT / "sim_build" / simulator / relative.parent / name
+    )
+
     runner.build(
         sources=sources,
-        hdl_toplevel=relative.stem,
+        hdl_toplevel=top,
+        parameters=config.get("parameters", {}),
         build_dir=build_dir,
         always=True,
         timescale=("1ns", "1ps"),
@@ -28,16 +54,30 @@ def run_module(simulator, relative, test_file, sources):
     )
 
     sys.path.insert(0, str(test_file.parent))
+
     try:
         results = runner.test(
-            hdl_toplevel=relative.stem,
+            hdl_toplevel=top,
             test_module=test_file.stem,
+            test_filter=config.get("test_filter"),
             test_dir=build_dir,
             waves=True,
         )
     finally:
         sys.path.pop(0)
-    return get_results(results)
+
+    tests = failed = 0
+
+    for testcase in ElementTree.parse(results).iter("testcase"):
+        if testcase.find("skipped") is not None:
+            continue
+
+        tests += 1
+
+        if testcase.find("failure") is not None:
+            failed += 1
+
+    return tests, failed
 
 
 def main():
