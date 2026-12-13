@@ -21,7 +21,7 @@ module datapath (
     input wire [1:0] MdrSel,
 
     input wire latchPC,
-    input wire [2:0] PсSel,
+    input wire [2:0] PcSel,
 
     input wire latchTORS,
     input wire [1:0] TorsSel,
@@ -58,7 +58,7 @@ module datapath (
     wire [31:0] rstack_to_tors;
 
     wire [31:0] alu_to_mux_TosSel;
-    wire alu_carry;
+    wire alu_carry; // пока пофиг, потом EAM сделаю
 
     wire [31:0] extended_operand;
     wire [31:0] pc_plus_one;
@@ -137,7 +137,7 @@ module datapath (
         .F(PC),
         .G(PC),
         .H(32'd0),
-        .SEL(PсSel),
+        .SEL(PcSel),
         .Y(pc_next)
     );
 
