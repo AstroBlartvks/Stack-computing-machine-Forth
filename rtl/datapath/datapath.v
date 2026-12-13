@@ -21,7 +21,7 @@ module datapath (
     input wire [1:0] MdrSel,
 
     input wire latchPC,
-    input wire [2:0] PcSel,
+    input wire [2:0] PсSel,
 
     input wire latchTORS,
     input wire [1:0] TorsSel,
@@ -36,7 +36,7 @@ module datapath (
     output wire [31:0] mem_data_in,
 
     output wire [7:0] opcode,
-    output wire zflag,
+    output wire zflag
 );
 
     reg [31:0] TOS;
@@ -67,6 +67,9 @@ module datapath (
     assign opcode = IR[31:24];
     assign zflag = (TOS == 32'd0);
     assign pc_plus_one = PC + 32'd1;
+
+    assign mem_addr = MAR;
+    assign mem_data_in = MDR;
 
     extTo32 u_extTo32 (
         .data_in(IR[23:0]),
@@ -132,9 +135,9 @@ module datapath (
         .D(extended_operand),
         .E(jz_target),
         .F(PC),
-        .G(32'd0),
+        .G(PC),
         .H(32'd0),
-        .SEL(PCSel),
+        .SEL(PсSel),
         .Y(pc_next)
     );
 
