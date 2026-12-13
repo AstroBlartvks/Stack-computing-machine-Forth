@@ -12,27 +12,68 @@ module datapath (
     input wire latchTOS,
     input wire [1:0] TosSel,
 
+    input wire latchIR,
+
+    input wire latchMAR,
+    input wire MarSel,
+
+    input wire latchMDR,
+    input wire [1:0] MdrSel,
+
+    input wire latchPC,
+    input wire [2:0] PcSel,
+
+    input wire latchTORS,
+    input wire [1:0] TorsSel,
 
     input wire DStackPush,
     input wire DStackPop,
     input wire RStackPush,
-    input wire RStackPop
+    input wire RStackPop,
+
+    input wire [31:0] mem_data_out,
+    output wire [31:0] mem_addr,
+    output wire [31:0] mem_data_in,
+
+    output wire [7:0] opcode,
+    output wire zflag
 );
+
     reg [31:0] TOS;
-    wire [31:0] tos_next;
-
-    reg [31:0] MDR;
-
     reg [31:0] NOS;
-    wire [31:0] nos_next;
-    wire [31:0] dstack_to_nos;
-
     reg [31:0] TORS;
+    reg [31:0] MAR;
+    reg [31:0] MDR;
+    reg [31:0] PC;
+    reg [31:0] IR;
+
+    wire [31:0] tos_next;
+    wire [31:0] nos_next;
+    wire [31:0] tors_next;
+    wire [31:0] mar_next;
+    wire [31:0] mdr_next;
+    reg  [31:0] pc_next;
+
+    wire [31:0] dstack_to_nos;
     wire [31:0] rstack_to_tors;
 
     wire [31:0] alu_to_mux_TosSel;
     wire alu_carry;
 
+    wire [31:0] extended_operand;
+    wire [31:0] pc_plus_one;
+    wire [31:0] jz_target;
+
+    assign opcode = IR[31:24];
+    assign zflag = (TOS == 32'd0);
+    assign pc_plus_one = PC + 32'd1;
+
+    extTo32 u_extTo32 (
+        .data_in(IR[23:0]),
+        .data_out(extended_operand)
+    );
+
+    // АЛУ
     alu u_alu (
         .a(NOS),
         .b(TOS),
@@ -41,6 +82,7 @@ module datapath (
         .carry_out(alu_carry)
     );
 
+    // DStack
     datastack u_datastack (
         .FROM_NOS(NOS),
         .DStackPush(DStackPush),
@@ -50,6 +92,7 @@ module datapath (
         .TO_NOS(dstack_to_nos)
     );
 
+    // RStack
     returnstack u_returnstack (
         .FROM_TORS(TORS),
         .RStackPush(RStackPush),
@@ -59,6 +102,39 @@ module datapath (
         .TO_TORS(rstack_to_tors)
     );
 
+    // MAR
+    mux2 #(
+        .WIDTH(32)
+    ) u_mar_mux (
+        .A(TOS),
+        .B(PC),
+        .SEL(MarSel),
+        .Y(mar_next)
+    );
+
+    // JZ
+    mux2 #(
+        .WIDTH(32)
+    ) u_jz_mux (
+        .A(pc_plus_one),
+        .B(extended_operand),
+        .SEL(zflag),
+        .Y(jz_target)
+    );
+
+    // TORS 
+    mux4 #(
+        .WIDTH(32)
+    ) u_tors_mux (
+        .A(TOS),
+        .B(PC),
+        .C(rstack_to_tors),
+        .D(32'd0),
+        .SEL(TorsSel),
+        .Y(tors_next)
+    );
+
+    // NOS 
     mux4 #(
         .WIDTH(32)
     ) u_nos_mux (
@@ -70,6 +146,7 @@ module datapath (
         .Y(nos_next)
     );
 
+    // TOS 
     mux4 #(
         .WIDTH(32)
     ) u_tos_mux (
@@ -83,14 +160,34 @@ module datapath (
 
     always @(posedge clk) begin
         if (rst) begin
-            TOS <= 32'd0;
-            NOS <= 32'd0;
+            TOS  <= 32'd0;
+            NOS  <= 32'd0;
+            TORS <= 32'd0;
+            MAR  <= 32'd0;
+            MDR  <= 32'd0;
+            PC   <= 32'd0;
+            IR   <= 32'd0;
         end else begin
             if (latchTOS)
                 TOS <= tos_next;
 
             if (latchNOS)
                 NOS <= nos_next;
+
+            if (latchTORS)
+                TORS <= tors_next;
+
+            if (latchMAR)
+                MAR <= mar_next;
+
+            if (latchMDR)
+                MDR <= mdr_next;
+
+            if (latchPC)
+                PC <= pc_next;
+
+            if (latchIR)
+                IR <= MDR;
         end
     end
 
