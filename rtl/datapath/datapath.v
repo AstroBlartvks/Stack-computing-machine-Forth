@@ -36,7 +36,7 @@ module datapath (
     output wire [31:0] mem_data_in,
 
     output wire [7:0] opcode,
-    output wire zflag
+    output wire zflag,
 );
 
     reg [31:0] TOS;
@@ -52,7 +52,7 @@ module datapath (
     wire [31:0] tors_next;
     wire [31:0] mar_next;
     wire [31:0] mdr_next;
-    reg  [31:0] pc_next;
+    wire [31:0] pc_next;
 
     wire [31:0] dstack_to_nos;
     wire [31:0] rstack_to_tors;
@@ -122,12 +122,40 @@ module datapath (
         .Y(jz_target)
     );
 
+    // PC
+    mux8 #(
+        .WIDTH(32)
+    ) u_pc_mux (
+        .A(pc_plus_one),
+        .B(TOS),
+        .C(TORS),
+        .D(extended_operand),
+        .E(jz_target),
+        .F(PC),
+        .G(32'd0),
+        .H(32'd0),
+        .SEL(PCSel),
+        .Y(pc_next)
+    );
+
+    // MDR
+    mux4 #(
+        .WIDTH(32)
+    ) u_mdr_mux (
+        .A(mem_data_out),
+        .B(NOS),
+        .C(TOS),
+        .D(extended_operand),
+        .SEL(MdrSel),
+        .Y(mdr_next)
+    );
+
     // TORS 
     mux4 #(
         .WIDTH(32)
     ) u_tors_mux (
         .A(TOS),
-        .B(PC),
+        .B(pc_plus_one),
         .C(rstack_to_tors),
         .D(32'd0),
         .SEL(TorsSel),
