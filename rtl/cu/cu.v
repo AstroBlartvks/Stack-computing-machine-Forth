@@ -160,7 +160,11 @@ module cu (
         .Y(next_to_mpc)
     );
 
+    integer i;
+
     initial begin
+        for (i = 0; i < 512; i = i + 1)
+            MPROGRAM[i] = HALT;
         // FETCH
         MPROGRAM[0] =   LATCH_MAR | MAR_PC | NEXT;
         MPROGRAM[1] =   MEM_READ | NEXT;
