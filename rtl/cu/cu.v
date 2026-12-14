@@ -162,17 +162,17 @@ module cu (
 
     initial begin
         // FETCH
-        MPROGRAM[0] = LATCH_MAR | MAR_PC | NEXT;
-        MPROGRAM[1] = MEM_READ | NEXT;
-        MPROGRAM[2] = LATCH_MDR | MDR_MEM | NEXT;
-        MPROGRAM[3] = LATCH_IR | NEXT;
-        MPROGRAM[4] = DISPATCH;
+        MPROGRAM[0] =   LATCH_MAR | MAR_PC | NEXT;
+        MPROGRAM[1] =   MEM_READ | NEXT;
+        MPROGRAM[2] =   LATCH_MDR | MDR_MEM | NEXT;
+        MPROGRAM[3] =   LATCH_IR | NEXT;
+        MPROGRAM[4] =   DISPATCH;
 
         // NOP
-        MPROGRAM[5] = LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[5] =   LATCH_PC | PC_INC | FETCH;
 
         // HALT
-        MPROGRAM[6] = HALT;
+        MPROGRAM[6] =   HALT;
 
         //LIT
         MPROGRAM[7]  =  LATCH_PC | PC_INC | NEXT;
@@ -193,11 +193,10 @@ module cu (
         
         //SWAP
         MPROGRAM[15] =  LATCH_NOS | LATCH_TOS | NOS_TOS | TOS_NOS |
-                        LATCH_PC | PC_INC FETCH;
+                        LATCH_PC | PC_INC | FETCH;
         
         //OVER
-        MPROGRAM[16] =  DS_PUSH | LATCH_NOS | NOS_TOS | LATCH_MDR | MDR_NOS | NEXT;
-        MPROGRAM[17] =  LATCH_TOS | TOS_MDR |  
+        MPROGRAM[16] =  DS_PUSH | LATCH_NOS | NOS_TOS | LATCH_TOS | TOS_NOS |
                         LATCH_PC | PC_INC | FETCH;
         
         //ADD
@@ -232,7 +231,7 @@ module cu (
                         LATCH_PC | PC_INC | FETCH;
 
         //OR
-        MPROGRAM[30] =  LATCH_TOS | TOS_ALU | ALU_OR | NEXT;
+        MPROGRAM[30] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_OR | NEXT;
         MPROGRAM[31] =  LATCH_NOS | NOS_DS |
                         LATCH_PC | PC_INC | FETCH;
 
@@ -269,11 +268,10 @@ module cu (
                         LATCH_PC | PC_INC | FETCH;
             
         //JMP
-        MPROGRAM[47] =  PC_OPERAND | LATCH_PC | 
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[47] =  PC_OPERAND | LATCH_PC | FETCH;
         
         //JZ
-        MPROGRAM[48] =  PC_JZ | DS_POP | LATCH_TOS | TOS_NOS | NEXT;
+        MPROGRAM[48] =  PC_JZ | LATCH_PC | DS_POP | LATCH_TOS | TOS_NOS | NEXT;
         MPROGRAM[49] =  LATCH_NOS | NOS_DS | FETCH;
 
         //CALL
@@ -293,13 +291,13 @@ module cu (
                         LATCH_PC | PC_INC | FETCH;
 
         //R_FROM
-        MPROGRAM[57] =  TOS_TORS | LATCH_TOS | RS_POP | NEXT;
-        MPROGRAM[58] =  TORS_RS | LATCH_TORS | 
+        MPROGRAM[57] =  DS_PUSH | LATCH_NOS | NOS_TOS | TOS_TORS | LATCH_TOS | RS_POP | NEXT;
+        MPROGRAM[58] =  TORS_RS | LATCH_TORS |
                         LATCH_PC | PC_INC | FETCH;
         
         //R_FETCH
-        MPROGRAM[59] =  TOS_TORS | LATCH_TORS | 
-                        LATCH_PC | PC_INC |FETCH ;
+        MPROGRAM[59] =  DS_PUSH | LATCH_NOS | NOS_TOS | TOS_TORS | LATCH_TOS |
+                        LATCH_PC | PC_INC | FETCH;
     end
 
     always @(posedge clk) begin
