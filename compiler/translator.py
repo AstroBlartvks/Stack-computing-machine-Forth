@@ -15,7 +15,7 @@ from collections.abc import Callable, Container, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from forth_syntax import (
+from .forth_syntax import (
     CHAR_PREFIX,
     MAX_IMAGE,
     MEMORY_SCOPE,
@@ -31,10 +31,10 @@ from forth_syntax import (
     read_character_literal,
     structure_layout,
 )
-from forth_syntax import (
+from .forth_syntax import (
     _TranslateError as _TranslateError,
 )
-from isa import Instruction, Opcode, to_bytes, to_hex
+from .isa import Instruction, Opcode, to_bytes, to_hex
 
 _MMIO_IN = 0xFE0
 _MMIO_IN_STATUS = 0xFE1
@@ -917,7 +917,13 @@ def _layout(
     if not main_code or main_code[-1].get("opcode") != Opcode.HALT:
         main_code.append({"opcode": Opcode.HALT, "operand": 0})
     data: list[Instruction] = [{"opcode": Opcode.NOP, "operand": w} for w in data_section]
-    return jmp + runtime + word_code + main_code + data
+    code = jmp + runtime + word_code + main_code
+
+    for instr in code:
+        if instr["opcode"] in (Opcode.JMP, Opcode.JZ, Opcode.CALL):
+            instr["operand"] //= _BYTES_PER_WORD
+
+    return code + data
 
 
 def _resolve_origin(tokens: list[str], origin: int | None) -> tuple[list[str], int]:

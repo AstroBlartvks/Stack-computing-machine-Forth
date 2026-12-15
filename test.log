@@ -1,0 +1,549 @@
+RUN  cu
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.147 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.015 s on 1 threads; allocated 9.375 MB
+make: Entering directory '/work/sim_build/verilator/cu/cu'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/cu/cu'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364866
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running cu.test_fetch_and_nop (1/5)
+    71.00ns INFO     cocotb.regression                  cu.test_fetch_and_nop passed
+    71.00ns INFO     cocotb.regression                  running cu.test_halt (2/5)
+   243.00ns INFO     cocotb.regression                  cu.test_halt passed
+   243.00ns INFO     cocotb.regression                  running cu.test_lit (3/5)
+   354.00ns INFO     cocotb.regression                  cu.test_lit passed
+   354.00ns INFO     cocotb.regression                  running cu.test_add (4/5)
+   435.00ns INFO     cocotb.regression                  cu.test_add passed
+   435.00ns INFO     cocotb.regression                  running cu.test_stall (5/5)
+   607.00ns INFO     cocotb.regression                  cu.test_stall passed
+   607.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** cu.test_fetch_and_nop          PASS          71.00           0.00      50439.63  **
+                                                        ** cu.test_halt                   PASS         172.00           0.00     137282.64  **
+                                                        ** cu.test_lit                    PASS         111.00           0.00     152395.33  **
+                                                        ** cu.test_add                    PASS          81.00           0.00     166620.22  **
+                                                        ** cu.test_stall                  PASS         172.00           0.00     123615.54  **
+                                                        **************************************************************************************
+                                                        ** TESTS=5 PASS=5 FAIL=0 SKIP=0                607.00           0.03      20773.84  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS cu (5 tests)
+RUN  lut
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.144 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.016 s on 1 threads; allocated 9.500 MB
+make: Entering directory '/work/sim_build/verilator/cu/lut'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/cu/lut'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364867
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running lut.test_known_opcodes (1/2)
+    28.00ns INFO     cocotb.lut                         Все 28 известных инструкций проверены
+    28.00ns INFO     cocotb.regression                  lut.test_known_opcodes passed
+    28.00ns INFO     cocotb.regression                  running lut.test_unknown_opcodes (2/2)
+   256.00ns INFO     cocotb.lut                         Все 228 неизвестных opcode проверены
+   256.00ns INFO     cocotb.regression                  lut.test_unknown_opcodes passed
+   256.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** lut.test_known_opcodes         PASS          28.00           0.00      19918.68  **
+                                                        ** lut.test_unknown_opcodes       PASS         228.00           0.00      46962.69  **
+                                                        **************************************************************************************
+                                                        ** TESTS=2 PASS=2 FAIL=0 SKIP=0                256.00           0.02      13791.61  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS lut (2 tests)
+RUN  alu
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.139 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.015 s on 1 threads; allocated 9.375 MB
+make: Entering directory '/work/sim_build/verilator/datapath/core/alu'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/datapath/core/alu'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364869
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running alu.test_arithmetic (1/6)
+     7.00ns INFO     cocotb.regression                  alu.test_arithmetic passed
+     7.00ns INFO     cocotb.regression                  running alu.test_bitwise (2/6)
+    14.00ns INFO     cocotb.regression                  alu.test_bitwise passed
+    14.00ns INFO     cocotb.regression                  running alu.test_shifts (3/6)
+    30.00ns INFO     cocotb.regression                  alu.test_shifts passed
+    30.00ns INFO     cocotb.regression                  running alu.test_signed_comparisons (4/6)
+    42.00ns INFO     cocotb.regression                  alu.test_signed_comparisons passed
+    42.00ns INFO     cocotb.regression                  running alu.test_undefined_opcodes (5/6)
+    48.00ns INFO     cocotb.regression                  alu.test_undefined_opcodes passed
+    48.00ns INFO     cocotb.regression                  running alu.test_random_operands (6/6)
+  1712.01ns INFO     cocotb.regression                  alu.test_random_operands passed
+  1712.01ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** alu.test_arithmetic            PASS           7.00           0.00       9189.40  **
+                                                        ** alu.test_bitwise               PASS           7.00           0.00      12077.39  **
+                                                        ** alu.test_shifts                PASS          16.00           0.00      16054.75  **
+                                                        ** alu.test_signed_comparisons    PASS          12.00           0.00      25191.02  **
+                                                        ** alu.test_undefined_opcodes     PASS           6.00           0.00      11444.21  **
+                                                        ** alu.test_random_operands       PASS        1664.00           0.07      24308.79  **
+                                                        **************************************************************************************
+                                                        ** TESTS=6 PASS=6 FAIL=0 SKIP=0               1712.01           0.10      16578.13  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS alu (6 tests)
+RUN  datapath
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.139 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.014 s on 1 threads; allocated 9.500 MB
+make: Entering directory '/work/sim_build/verilator/datapath/datapath'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/datapath/datapath'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364870
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running datapath.test_reset (1/7)
+    10.00ns INFO     cocotb.regression                  datapath.test_reset passed
+    10.00ns INFO     cocotb.regression                  running datapath.test_fetch_and_lit (2/7)
+    70.00ns INFO     cocotb.regression                  datapath.test_fetch_and_lit passed
+    70.00ns INFO     cocotb.regression                  running datapath.test_alu_and_swap (3/7)
+   150.00ns INFO     cocotb.regression                  datapath.test_alu_and_swap passed
+   150.00ns INFO     cocotb.regression                  running datapath.test_datastack (4/7)
+   220.00ns INFO     cocotb.regression                  datapath.test_datastack passed
+   220.00ns INFO     cocotb.regression                  running datapath.test_returnstack (5/7)
+   390.00ns INFO     cocotb.regression                  datapath.test_returnstack passed
+   390.00ns INFO     cocotb.regression                  running datapath.test_pc (6/7)
+   540.00ns INFO     cocotb.regression                  datapath.test_pc passed
+   540.00ns INFO     cocotb.regression                  running datapath.test_jz (7/7)
+   610.01ns INFO     cocotb.regression                  datapath.test_jz passed
+   610.01ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** datapath.test_reset            PASS          10.00           0.00      10328.25  **
+                                                        ** datapath.test_fetch_and_lit    PASS          60.00           0.00      45221.61  **
+                                                        ** datapath.test_alu_and_swap     PASS          80.00           0.00      80698.49  **
+                                                        ** datapath.test_datastack        PASS          70.00           0.00      58638.16  **
+                                                        ** datapath.test_returnstack      PASS         170.00           0.00      70402.02  **
+                                                        ** datapath.test_pc               PASS         150.00           0.00      66142.30  **
+                                                        ** datapath.test_jz               PASS          70.00           0.00      71750.07  **
+                                                        **************************************************************************************
+                                                        ** TESTS=7 PASS=7 FAIL=0 SKIP=0                610.01           0.04      15822.33  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS datapath (7 tests)
+RUN  extTo32
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.123 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.012 s on 1 threads; allocated 9.250 MB
+make: Entering directory '/work/sim_build/verilator/datapath/extTo32'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/datapath/extTo32'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364871
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running extTo32.test_ext32 (1/1)
+  2004.00ns INFO     cocotb.regression                  extTo32.test_ext32 passed
+  2004.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** extTo32.test_ext32             PASS        2004.00           0.05      38968.48  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               2004.00           0.06      32899.98  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS extTo32 (1 tests)
+RUN  datastack
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.137 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.015 s on 1 threads; allocated 9.750 MB
+make: Entering directory '/work/sim_build/verilator/datapath/stack/datastack'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/datapath/stack/datastack'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364872
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running datastack.test_push_pop (1/1)
+  5130.00ns INFO     cocotb.datastack                   Все 256 элементов верифнул DStack
+  5130.00ns INFO     cocotb.regression                  datastack.test_push_pop passed
+  5130.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** datastack.test_push_pop        PASS        5130.00           0.03     202318.54  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               5130.00           0.04     140360.08  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS datastack (1 tests)
+RUN  returnstack
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.142 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.014 s on 1 threads; allocated 9.375 MB
+make: Entering directory '/work/sim_build/verilator/datapath/stack/returnstack'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/datapath/stack/returnstack'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364873
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running returnstack.test_push_pop (1/1)
+  5130.00ns INFO     cocotb.returnstack                 Все 256 элементов верифнул RStack
+  5130.00ns INFO     cocotb.regression                  returnstack.test_push_pop passed
+  5130.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** returnstack.test_push_pop      PASS        5130.00           0.02     228571.21  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               5130.00           0.03     152782.23  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS returnstack (1 tests)
+RUN  main
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.133 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.014 s on 1 threads; allocated 9.375 MB
+make: Entering directory '/work/sim_build/verilator/main'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/main'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364874
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running main.test_compiled_program (1/28)
+   250.00ns INFO     cocotb.main                        HALT через 24 тактов
+   250.00ns WARNING  ..ed_program.test_compiled_program assert 0 == 42
+                                                         +  where 0 = int(LogicArray('00000000000000000000000000000000', Range(31, 'downto', 0)))
+                                                         +    where LogicArray('00000000000000000000000000000000', Range(31, 'downto', 0)) = LogicArrayObject(main.u_datapath.TOS).value
+                                                         +      where LogicArrayObject(main.u_datapath.TOS) = HierarchyObject(main.u_datapath with definition datapath).TOS
+                                                         +        where HierarchyObject(main.u_datapath with definition datapath) = HierarchyObject(main).u_datapath
+                                                        Traceback (most recent call last):
+                                                          File "/work/test/main.py", line 100, in test_compiled_program
+                                                            assert int(dut.u_datapath.TOS.value) == 42
+                                                        AssertionError: assert 0 == 42
+                                                         +  where 0 = int(LogicArray('00000000000000000000000000000000', Range(31, 'downto', 0)))
+                                                         +    where LogicArray('00000000000000000000000000000000', Range(31, 'downto', 0)) = LogicArrayObject(main.u_datapath.TOS).value
+                                                         +      where LogicArrayObject(main.u_datapath.TOS) = HierarchyObject(main.u_datapath with definition datapath).TOS
+                                                         +        where HierarchyObject(main.u_datapath with definition datapath) = HierarchyObject(main).u_datapath
+   250.00ns WARNING  cocotb.regression                  main.test_compiled_program failed
+   250.00ns INFO     cocotb.regression                  running main.test_nop (2/28)
+   690.00ns INFO     cocotb.main                        HALT через 43 тактов
+   690.00ns INFO     cocotb.regression                  main.test_nop passed
+   690.00ns INFO     cocotb.regression                  running main.test_dup (3/28)
+  1010.00ns INFO     cocotb.main                        HALT через 31 тактов
+  1010.00ns INFO     cocotb.regression                  main.test_dup passed
+  1010.00ns INFO     cocotb.regression                  running main.test_drop (4/28)
+  1440.00ns INFO     cocotb.main                        HALT через 42 тактов
+  1440.00ns INFO     cocotb.regression                  main.test_drop passed
+  1440.00ns INFO     cocotb.regression                  running main.test_swap (5/28)
+  1860.00ns INFO     cocotb.main                        HALT через 41 тактов
+  1860.00ns INFO     cocotb.regression                  main.test_swap passed
+  1860.00ns INFO     cocotb.regression                  running main.test_over (6/28)
+  2280.01ns INFO     cocotb.main                        HALT через 41 тактов
+  2280.01ns INFO     cocotb.regression                  main.test_over passed
+  2280.01ns INFO     cocotb.regression                  running main.test_sub (7/28)
+  2710.01ns INFO     cocotb.main                        HALT через 42 тактов
+  3140.01ns INFO     cocotb.main                        HALT через 42 тактов
+  3570.01ns INFO     cocotb.main                        HALT через 42 тактов
+  4000.01ns INFO     cocotb.main                        HALT через 42 тактов
+  4430.01ns INFO     cocotb.main                        HALT через 42 тактов
+  4430.01ns INFO     cocotb.regression                  main.test_sub passed
+  4430.01ns INFO     cocotb.regression                  running main.test_eq (8/28)
+  4860.01ns INFO     cocotb.main                        HALT через 42 тактов
+  5290.01ns INFO     cocotb.main                        HALT через 42 тактов
+  5720.01ns INFO     cocotb.main                        HALT через 42 тактов
+  6150.01ns INFO     cocotb.main                        HALT через 42 тактов
+  6580.01ns INFO     cocotb.main                        HALT через 42 тактов
+  6580.01ns INFO     cocotb.regression                  main.test_eq passed
+  6580.01ns INFO     cocotb.regression                  running main.test_lt (9/28)
+  7010.01ns INFO     cocotb.main                        HALT через 42 тактов
+  7440.01ns INFO     cocotb.main                        HALT через 42 тактов
+  7870.01ns INFO     cocotb.main                        HALT через 42 тактов
+  8300.01ns INFO     cocotb.main                        HALT через 42 тактов
+  8730.01ns INFO     cocotb.main                        HALT через 42 тактов
+  9160.01ns INFO     cocotb.main                        HALT через 42 тактов
+  9160.01ns INFO     cocotb.regression                  main.test_lt passed
+  9160.01ns INFO     cocotb.regression                  running main.test_gt (10/28)
+  9590.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 10020.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 10450.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 10880.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 11310.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 11740.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 11740.01ns INFO     cocotb.regression                  main.test_gt passed
+ 11740.01ns INFO     cocotb.regression                  running main.test_and (11/28)
+ 12170.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 12600.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 13030.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 13460.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 13460.01ns INFO     cocotb.regression                  main.test_and passed
+ 13460.01ns INFO     cocotb.regression                  running main.test_or (12/28)
+ 13890.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 14320.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 14750.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 15180.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 15180.01ns INFO     cocotb.regression                  main.test_or passed
+ 15180.01ns INFO     cocotb.regression                  running main.test_invert (13/28)
+ 15500.01ns INFO     cocotb.main                        HALT через 31 тактов
+ 15820.01ns INFO     cocotb.main                        HALT через 31 тактов
+ 16140.01ns INFO     cocotb.main                        HALT через 31 тактов
+ 16460.01ns INFO     cocotb.main                        HALT через 31 тактов
+ 16460.01ns INFO     cocotb.regression                  main.test_invert passed
+ 16460.01ns INFO     cocotb.regression                  running main.test_shl (14/28)
+ 16890.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 17320.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 17750.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 18180.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 18610.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 19040.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 19040.01ns INFO     cocotb.regression                  main.test_shl passed
+ 19040.01ns INFO     cocotb.regression                  running main.test_shr (15/28)
+ 19470.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 19900.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 20330.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 20760.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 21190.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 21190.01ns INFO     cocotb.regression                  main.test_shr passed
+ 21190.01ns INFO     cocotb.regression                  running main.test_sar (16/28)
+ 21620.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 22050.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 22480.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 22910.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 23340.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 23770.01ns INFO     cocotb.main                        HALT через 42 тактов
+ 23770.01ns INFO     cocotb.regression                  main.test_sar passed
+ 23770.01ns INFO     cocotb.regression                  running main.test_execute (17/28)
+ 24510.02ns INFO     cocotb.main                        HALT через 73 тактов
+ 24510.02ns INFO     cocotb.regression                  main.test_execute passed
+ 24510.02ns INFO     cocotb.regression                  running main.test_to_r (18/28)
+ 25010.02ns INFO     cocotb.main                        HALT через 49 тактов
+ 25010.02ns INFO     cocotb.regression                  main.test_to_r passed
+ 25010.02ns INFO     cocotb.regression                  running main.test_r_from (19/28)
+ 25650.02ns INFO     cocotb.main                        HALT через 63 тактов
+ 25650.02ns INFO     cocotb.regression                  main.test_r_from passed
+ 25650.02ns INFO     cocotb.regression                  running main.test_r_fetch (20/28)
+ 26100.02ns INFO     cocotb.main                        HALT через 44 тактов
+ 26100.02ns INFO     cocotb.regression                  main.test_r_fetch passed
+ 26100.02ns INFO     cocotb.regression                  running main.test_main (21/28)
+ 26610.02ns INFO     cocotb.main                        HALT через 50 тактов
+ 26610.02ns INFO     cocotb.regression                  main.test_main passed
+ 26610.02ns INFO     cocotb.regression                  running main.test_jmp (22/28)
+ 26830.02ns INFO     cocotb.main                        HALT через 21 тактов
+ 26830.02ns INFO     cocotb.regression                  main.test_jmp passed
+ 26830.02ns INFO     cocotb.regression                  running main.test_jz_taken (23/28)
+ 27260.02ns INFO     cocotb.main                        HALT через 42 тактов
+ 27260.02ns INFO     cocotb.regression                  main.test_jz_taken passed
+ 27260.02ns INFO     cocotb.regression                  running main.test_jz_not_taken (24/28)
+ 27690.02ns INFO     cocotb.main                        HALT через 42 тактов
+ 27690.02ns INFO     cocotb.regression                  main.test_jz_not_taken passed
+ 27690.02ns INFO     cocotb.regression                  running main.test_call_ret (25/28)
+ 28620.02ns INFO     cocotb.main                        HALT через 92 тактов
+ 28620.02ns INFO     cocotb.regression                  main.test_call_ret passed
+ 28620.02ns INFO     cocotb.regression                  running main.test_ram_load_store (26/28)
+ 29250.03ns INFO     cocotb.main                        HALT через 62 тактов
+ 29250.03ns INFO     cocotb.regression                  main.test_ram_load_store passed
+ 29250.03ns INFO     cocotb.regression                  running main.test_mmio_rx_tx (27/28)
+ 30060.03ns INFO     cocotb.main                        HALT через 80 тактов
+ 30060.03ns INFO     cocotb.regression                  main.test_mmio_rx_tx passed
+ 30060.03ns INFO     cocotb.regression                  running main.test_mmio_out_status (28/28)
+ 30780.03ns INFO     cocotb.main                        HALT через 71 тактов
+ 30890.03ns INFO     cocotb.regression                  main.test_mmio_out_status passed
+ 30890.03ns INFO     cocotb.regression                  ****************************************************************************************
+                                                        ** TEST                            STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ****************************************************************************************
+                                                        ** main.test_compiled_program       FAIL         250.00           0.01      31156.62  **
+                                                        ** main.test_nop                    PASS         440.00           0.00     183777.51  **
+                                                        ** main.test_dup                    PASS         320.00           0.00     192980.20  **
+                                                        ** main.test_drop                   PASS         430.00           0.00     154334.31  **
+                                                        ** main.test_swap                   PASS         420.00           0.00     185843.20  **
+                                                        ** main.test_over                   PASS         420.00           0.00     183596.42  **
+                                                        ** main.test_sub                    PASS        2150.00           0.01     173201.84  **
+                                                        ** main.test_eq                     PASS        2150.00           0.01     161212.68  **
+                                                        ** main.test_lt                     PASS        2580.00           0.02     148350.85  **
+                                                        ** main.test_gt                     PASS        2580.00           0.01     181559.42  **
+                                                        ** main.test_and                    PASS        1720.00           0.01     182749.09  **
+                                                        ** main.test_or                     PASS        1720.00           0.01     189842.45  **
+                                                        ** main.test_invert                 PASS        1280.00           0.01     182441.61  **
+                                                        ** main.test_shl                    PASS        2580.00           0.02     170858.20  **
+                                                        ** main.test_shr                    PASS        2150.00           0.01     159778.76  **
+                                                        ** main.test_sar                    PASS        2580.00           0.01     173260.07  **
+                                                        ** main.test_execute                PASS         740.00           0.00     216020.67  **
+                                                        ** main.test_to_r                   PASS         500.00           0.00     150193.51  **
+                                                        ** main.test_r_from                 PASS         640.00           0.00     201376.94  **
+                                                        ** main.test_r_fetch                PASS         450.00           0.00     144686.61  **
+                                                        ** main.test_main                   PASS         510.00           0.00     154748.97  **
+                                                        ** main.test_jmp                    PASS         220.00           0.00     106712.95  **
+                                                        ** main.test_jz_taken               PASS         430.00           0.00     192810.64  **
+                                                        ** main.test_jz_not_taken           PASS         430.00           0.00     107131.02  **
+                                                        ** main.test_call_ret               PASS         930.00           0.01     153142.90  **
+                                                        ** main.test_ram_load_store         PASS         630.00           0.00     173637.24  **
+                                                        ** main.test_mmio_rx_tx             PASS         810.00           0.00     224087.21  **
+                                                        ** main.test_mmio_out_status        PASS         830.00           0.00     174491.12  **
+                                                        ****************************************************************************************
+                                                        ** TESTS=28 PASS=27 FAIL=1 SKIP=0              30890.03           0.26     117811.31  **
+                                                        ****************************************************************************************
+- (null):0: Verilog $finish
+FAIL main (1 failed out of 28 tests)
+RUN  address_decoder
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.135 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.014 s on 1 threads; allocated 9.500 MB
+make: Entering directory '/work/sim_build/verilator/memory/address_decoder'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/memory/address_decoder'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364875
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running address_decoder.test_address_decoder (1/1)
+    23.00ns INFO     cocotb.address_decoder             Все 23 адресов проверены
+    23.00ns INFO     cocotb.regression                  address_decoder.test_address_decoder passed
+    23.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                        ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************
+                                                        ** address_decoder.test_address_decoder   PASS          23.00           0.00      20768.35  **
+                                                        **********************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                         23.00           0.01       2209.55  **
+                                                        **********************************************************************************************
+- (null):0: Verilog $finish
+PASS address_decoder (1 tests)
+RUN  ram
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.137 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.015 s on 1 threads; allocated 9.375 MB
+make: Entering directory '/work/sim_build/verilator/memory/mem/ram'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/memory/mem/ram'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364877
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running ram.test_ram (1/1)
+ 81920.00ns INFO     cocotb.regression                  ram.test_ram passed
+ 81920.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** ram.test_ram                   PASS       81920.00           0.37     219857.58  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0              81920.00           0.38     213200.13  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS ram (1 tests)
+RUN  mmio
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.133 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.014 s on 1 threads; allocated 9.500 MB
+make: Entering directory '/work/sim_build/verilator/memory/mmio/mmio'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/memory/mmio/mmio'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364878
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running mmio.test_reset (1/6)
+    10.00ns INFO     cocotb.regression                  mmio.test_reset passed
+    10.00ns INFO     cocotb.regression                  running mmio.test_input (2/6)
+  7976.00ns INFO     cocotb.mmio                        256 входных значений проверено
+  7976.00ns INFO     cocotb.regression                  mmio.test_input passed
+  7976.00ns INFO     cocotb.regression                  running mmio.test_output (3/6)
+ 18226.00ns INFO     cocotb.mmio                        256 выходных значений проверено
+ 18226.00ns INFO     cocotb.regression                  mmio.test_output passed
+ 18226.00ns INFO     cocotb.regression                  running mmio.test_output_busy (4/6)
+ 18276.00ns INFO     cocotb.regression                  mmio.test_output_busy passed
+ 18276.00ns INFO     cocotb.regression                  running mmio.test_reserved_addresses (5/6)
+ 18846.00ns INFO     cocotb.regression                  mmio.test_reserved_addresses passed
+ 18846.00ns INFO     cocotb.regression                  running mmio.test_read_write_conflict (6/6)
+ 18866.01ns INFO     cocotb.regression                  mmio.test_read_write_conflict passed
+ 18866.01ns INFO     cocotb.regression                  ***************************************************************************************
+                                                        ** TEST                           STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ***************************************************************************************
+                                                        ** mmio.test_reset                 PASS          10.00           0.00      11580.08  **
+                                                        ** mmio.test_input                 PASS        7966.00           0.06     140376.97  **
+                                                        ** mmio.test_output                PASS       10250.00           0.06     174960.39  **
+                                                        ** mmio.test_output_busy           PASS          50.00           0.00     136444.50  **
+                                                        ** mmio.test_reserved_addresses    PASS         570.00           0.00     140047.64  **
+                                                        ** mmio.test_read_write_conflict   PASS          20.00           0.00      66948.19  **
+                                                        ***************************************************************************************
+                                                        ** TESTS=6 PASS=6 FAIL=0 SKIP=0               18866.01           0.15     125083.00  **
+                                                        ***************************************************************************************
+- (null):0: Verilog $finish
+PASS mmio (6 tests)
+скип top.v (нет теста test/top.py)
+RUN  mux2_32b
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.135 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.014 s on 1 threads; allocated 9.500 MB
+make: Entering directory '/work/sim_build/verilator/universal/mux2_32b'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/universal/mux2_32b'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364879
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running mux.test_mux_2_32b (1/1)
+  2000.00ns INFO     cocotb.mux2                        Все 2000 комбинаций MUX2 проверены
+  2000.00ns INFO     cocotb.regression                  mux.test_mux_2_32b passed
+  2000.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** mux.test_mux_2_32b             PASS        2000.00           0.06      30843.19  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               2000.00           0.08      26243.84  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS mux2_32b (1 tests)
+RUN  mux4_1b
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.000 MB sources in 0 modules, into 0.000 MB in 0 C++ files needing 0.000 MB
+- Verilator: Walltime 0.137 s (elab=0.000, cvt=0.000, bld=0.000); cpu 0.014 s on 1 threads; allocated 9.500 MB
+make: Entering directory '/work/sim_build/verilator/universal/mux4_1b'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/work/sim_build/verilator/universal/mux4_1b'
+     -.--ns INFO     gpi                                ..mbed/gpi_embed.cpp:93   in _embed_init_python              Using Python 3.12.4 interpreter at /opt/venv/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:79   in gpi_print_registered_impl       VPI registered
+     0.00ns INFO     cocotb                             Running on Verilator version 5.054 2026-11-01
+     0.00ns INFO     cocotb                             Seeding Python random module with 1797364880
+     0.00ns INFO     cocotb                             Initialized cocotb v2.0.1 from /opt/venv/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running mux.test_mux_4_1b (1/1)
+    64.00ns INFO     cocotb.mux4                        Все 64 комбинации MUX4 проверены
+    64.00ns INFO     cocotb.regression                  mux.test_mux_4_1b passed
+    64.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** mux.test_mux_4_1b              PASS          64.00           0.00      31195.29  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0                 64.00           0.01       4650.57  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+PASS mux4_1b (1 tests)
+RTL конфигурации: 12 passed, 1 failed, 1 skipped
