@@ -54,9 +54,9 @@ async def test_bitwise(alu):
     await check(alu, 0x3, a, b, 0xFAFA5F5F)
     await check(alu, 0x4, a, b, 0x5A5A5A5A)
 
-    await check(alu, 0xB, a, b, 0x5555AAAA)
+    await check(alu, 0xB, a, b, 0x0F0FF0F0)
     await check(alu, 0xB, 0, 0, MASK)
-    await check(alu, 0xB, MASK, 0, 0)
+    await check(alu, 0xB, 0, MASK, 0)
 
 
 @cocotb.test()
@@ -115,7 +115,7 @@ async def test_random_operands(alu):
         lambda a, b: TRUE if signed(a) > signed(b) else FALSE,
         lambda a, b: TRUE if a == b else FALSE,
         lambda a, b: TRUE if a != b else FALSE,
-        lambda a, b: ~a,
+        lambda a, b: ~b,
         lambda a, b: signed(a) >> (b & 31),
     )
 
