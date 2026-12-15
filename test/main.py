@@ -1,6 +1,8 @@
 import cocotb
 from cocotb.triggers import Timer
 
+from compiler.translator import translate
+from compiler.isa import to_bytes
 
 NOP     = 0x00000000
 HALT    = 0x01000000
@@ -80,6 +82,22 @@ async def check_binary(dut, opcode, a, b, expected):
     ]
 
     await check_linear_program(dut, program, 123, expected)
+
+
+@cocotb.test()
+async def test_compiled_program(dut):
+    source = "20 22 +"
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 42
 
 
 @cocotb.test()
