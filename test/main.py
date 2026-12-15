@@ -88,7 +88,7 @@ async def check_binary(dut, opcode, a, b, expected):
 async def test_compiled_program(dut):
     source = "20 22 +"
 
-    binary = to_bytes(translate(source))
+    binary = to_bytes(translate(source, include_runtime=False))
 
     program = [
         int.from_bytes(binary[i:i + 4], "big")

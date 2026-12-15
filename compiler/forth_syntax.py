@@ -189,7 +189,6 @@ _MEMORY_HELPERS = {
     ),
     "_half_slot": ("dup 1 and if halt then _byte_slot 8 -", ("_byte_slot",)),
     "_fetch_bits": (">r swap @ swap >> r> and", ()),
-    # Keep the mask on R while placing the new bits and building the mask for the old word.
     "_store_bits": (">r rot r@ and over << swap r> swap << invert rot dup >r @ and or r> !", ()),
     "c@": ("_byte_slot 0xFF _fetch_bits", ("_byte_slot", "_fetch_bits")),
     "c!": ("_byte_slot 0xFF _store_bits", ("_byte_slot", "_store_bits")),

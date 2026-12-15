@@ -387,6 +387,19 @@ def _wait_mmio(
     _op(code, Opcode.JZ, loop)
 
 
+def _emit_tx(code: list[Instruction], base: int = 0) -> None:
+    _wait_mmio(code, _MMIO_OUT_STATUS, base)
+
+    _lit(code, _MMIO_OUT)
+    _op(code, Opcode.STORE)
+
+
+def _emit_rx(code: list[Instruction], base: int = 0) -> None:
+    _wait_mmio(code, _MMIO_IN_STATUS, base)
+
+    _lit(code, _MMIO_IN)
+    _op(code, Opcode.LOAD)
+
 
 def _build_print_cstr(offset: int) -> tuple[list[Instruction], int]:
     """Скомпилировать print_cstr ( addr -- ).
@@ -403,8 +416,7 @@ def _build_print_cstr(offset: int) -> tuple[list[Instruction], int]:
     _op(code, Opcode.DUP)
     jz_idx = len(code)
     _op(code, Opcode.JZ, 0)
-    _lit(code, _MMIO_OUT)
-    _op(code, Opcode.STORE)
+    _emit_tx(code, offset)
     _lit(code, 4)
     _op(code, Opcode.ADD)
     _op(code, Opcode.JMP, loop)
@@ -435,8 +447,7 @@ def _build_print_num(offset: int) -> tuple[list[Instruction], int]:
     _op(code, Opcode.JZ, 0)
     _op(code, Opcode.DROP)
     _lit(code, 48)
-    _lit(code, _MMIO_OUT)
-    _op(code, Opcode.STORE)
+    _emit_tx(code, offset)
     _op(code, Opcode.RET)
     code[jz_zero]["operand"] = w()
 
@@ -447,8 +458,7 @@ def _build_print_num(offset: int) -> tuple[list[Instruction], int]:
     jz_neg = len(code)
     _op(code, Opcode.JZ, 0)
     _lit(code, 45)
-    _lit(code, _MMIO_OUT)
-    _op(code, Opcode.STORE)
+    _emit_tx(code, offset)
     _op(code, Opcode.SWAP)
     _op(code, Opcode.INVERT)
     _lit(code, 1)
@@ -488,8 +498,7 @@ def _build_print_num(offset: int) -> tuple[list[Instruction], int]:
     _op(code, Opcode.R_FROM)
     _lit(code, 48)
     _op(code, Opcode.ADD)
-    _lit(code, _MMIO_OUT)
-    _op(code, Opcode.STORE)
+    _emit_tx(code, offset)
     _op(code, Opcode.JMP, pop_loop)
     code[jz_pop]["operand"] = w()
     _op(code, Opcode.DROP)
@@ -681,18 +690,18 @@ _SHORTHAND: dict[str, tuple[int, Opcode]] = {
 }
 
 
-def _emit_io_word(tok: str, cur: list[Instruction], addr_print_num: int) -> bool:
-    """I/O и прочие мета-слова. Возвращает True если обработано."""
+def _emit_io_word(
+    tok: str,
+    cur: list[Instruction],
+    addr_print_num: int,
+) -> bool:
     if tok == "emit":
-        _lit(cur, _MMIO_OUT)
-        _op(cur, Opcode.STORE)
+        _emit_tx(cur)
     elif tok == "key":
-        _lit(cur, _MMIO_IN)
-        _op(cur, Opcode.LOAD)
+        _emit_rx(cur)
     elif tok == "cr":
         _lit(cur, 10)
-        _lit(cur, _MMIO_OUT)
-        _op(cur, Opcode.STORE)
+        _emit_tx(cur)
     elif tok == ".":
         _op(cur, Opcode.CALL, addr_print_num)
     elif tok == "halt":
@@ -701,6 +710,7 @@ def _emit_io_word(tok: str, cur: list[Instruction], addr_print_num: int) -> bool
         _op(cur, Opcode.RET)
     else:
         return False
+
     return True
 
 
@@ -938,6 +948,7 @@ def translate(
     source_path: str | Path | None = None,
     symbols: dict[int, str] | None = None,
     origin: int | None = None,
+    include_runtime: bool = True,
 ) -> list[Instruction]:
     """Транслировать Forth-исходник в список инструкций.
 
@@ -954,15 +965,21 @@ def translate(
     >>> Opcode.MUL in [i["opcode"] for i in instrs2]
     True
     """
-    code, _ = _compile_source(source, source_path, symbols, origin)
+    code, _ = _compile_source(
+            source,
+            source_path,
+            symbols,
+            origin,
+            include_runtime=include_runtime,
+    )
     return code
-
 
 def _compile_source(
     source: str,
     source_path: str | Path | None,
     symbols: dict[int, str] | None,
     origin: int | None,
+    include_runtime: bool = True,
 ) -> tuple[list[Instruction], int]:
     source_tokens, origin = _resolve_origin(tokenize(source), origin)
     path = Path(source_path).resolve() if source_path is not None else None
@@ -971,28 +988,70 @@ def _compile_source(
     helper_scope = _Scope(MEMORY_SCOPE)
     tokens = [(tok, helper_scope) for tok in memory_helpers({tok for tok, _ in tokens})] + tokens
 
-    runtime_base = origin + _BYTES_PER_WORD  # после ведущего JMP
-    rt_cstr, addr_cstr = _build_print_cstr(runtime_base)
-    rt_num, addr_num = _build_print_num(runtime_base + _wlen(rt_cstr))
-    runtime = rt_cstr + rt_num
+    used_tokens = {tok for tok, _ in tokens}
+
+    need_cstr = any(
+        tok.startswith('." ')
+        for tok in used_tokens
+    )
+
+    need_num = "." in used_tokens
+
+    runtime_base = origin + _BYTES_PER_WORD
+    runtime: list[Instruction] = []
+
+    addr_cstr = 0
+    addr_num = 0
+
+    if include_runtime:
+        rt_cstr, addr_cstr = _build_print_cstr(runtime_base)
+        rt_num, addr_num = _build_print_num(runtime_base + _wlen(rt_cstr))
+        runtime = rt_cstr + rt_num
+    elif need_cstr or need_num:
+        raise _TranslateError(
+            "Для использования . или .\" необходимо включить runtime"
+        )
+
     word_code_base = runtime_base + _wlen(runtime)
 
-    wc1, mc1, _, _ = _compile_tokens(tokens, addr_cstr, addr_num, word_code_base, 0)
-    mc1_halt_extra = 0 if mc1 and mc1[-1].get("opcode") == Opcode.HALT else _BYTES_PER_WORD
-    data_base = word_code_base + _wlen(wc1) + _wlen(mc1) + mc1_halt_extra
+    wc1, mc1, _, _ = _compile_tokens(
+        tokens, addr_cstr, addr_num, word_code_base, 0
+    )
 
-    wc, mc, ds, words = _compile_tokens(tokens, addr_cstr, addr_num, word_code_base, data_base)
+    mc1_halt_extra = (
+        0 if mc1 and mc1[-1].get("opcode") == Opcode.HALT
+        else _BYTES_PER_WORD
+    )
+
+    data_base = (
+        word_code_base
+        + _wlen(wc1)
+        + _wlen(mc1)
+        + mc1_halt_extra
+    )
+
+    wc, mc, ds, words = _compile_tokens(
+        tokens, addr_cstr, addr_num, word_code_base, data_base
+    )
+
     if data_base + _BYTES_PER_WORD * len(ds) > _ADDRESS_LIMIT:
         message = "org: программа выходит за пределы 24-битного адресного пространства"
         raise _TranslateError(message)
+
     if symbols is not None:
-        symbols.update({addr_cstr: "print_cstr", addr_num: "print_num"})
+        if include_runtime:
+            symbols.update({
+                addr_cstr: "print_cstr",
+                addr_num: "print_num",
+            })
+
         symbols.update(
             {
                 address: name[1] if name[0] == MEMORY_SCOPE else ".".join(filter(None, name))
                 for name, address in words.items()
             }
         )
+
     return _layout(runtime, wc, mc, ds, word_code_base), origin
 
 
@@ -1007,6 +1066,7 @@ def main() -> None:
     parser.add_argument("--org", "--origin", type=lambda value: int(value, 0), help="byte address of the image")
     parser.add_argument("--debug", action="store_true", help="write the hexadecimal disassembly")
     parser.add_argument("--symbols", action="store_true", help="export word addresses")
+    parser.add_argument("--no-runtime", action="store_true", help="compile without runtime functions")
     args = parser.parse_args()
     src_path, bin_path = args.source, args.binary
 
@@ -1015,7 +1075,13 @@ def main() -> None:
 
     symbols: dict[int, str] | None = {} if args.symbols else None
     try:
-        code, origin = _compile_source(source, src_path, symbols, args.org)
+        code, origin = _compile_source(
+            source,
+            src_path,
+            symbols,
+            args.org,
+            include_runtime=not args.no_runtime,
+        )
     except _TranslateError as exc:
         sys.exit(f"{src_path}: {exc}")
     binary = to_bytes(code)
