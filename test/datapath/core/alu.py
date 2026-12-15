@@ -72,7 +72,6 @@ async def test_shifts(alu):
         await check(alu, 0x6, 0x80000001, amount, right)
         await check(alu, 0xC, 0x80000001, amount, arithmetic)
 
-    # SAR положительного числа
     await check(alu, 0xC, 0x40000000, 1, 0x20000000)
 
 

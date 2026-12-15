@@ -37,34 +37,34 @@
 
 ### Интеграционные тесты ISA
 
-- [ ] NOP
+- [x] NOP
 - [x] HALT
 - [x] LIT
-- [ ] DUP
-- [ ] DROP
-- [ ] SWAP
-- [ ] OVER
+- [x] DUP
+- [x] DROP
+- [x] SWAP
+- [x] OVER
 - [x] ADD
-- [ ] SUB
-- [ ] EQ
-- [ ] LT
-- [ ] GT
-- [ ] AND
-- [ ] OR
-- [ ] INVERT
-- [ ] SHL
-- [ ] SHR
-- [ ] SAR
+- [x] SUB
+- [x] EQ
+- [x] LT
+- [x] GT
+- [x] AND
+- [x] OR
+- [x] INVERT
+- [x] SHL
+- [x] SHR
+- [x] SAR
 - [x] LOAD
 - [x] STORE
 - [x] JMP
 - [x] JZ
 - [x] CALL
 - [x] RET
-- [ ] EXECUTE
-- [ ] TO_R
-- [ ] R_FROM
-- [ ] R_FETCH
+- [x] EXECUTE
+- [x] TO_R
+- [x] R_FROM
+- [x] R_FETCH
 
 ### Дополнительные интеграционные тесты
 
