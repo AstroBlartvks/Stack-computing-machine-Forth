@@ -18,7 +18,7 @@ module alu (
             4'b0010: result = a & b;
             4'b0011: result = a | b;
             4'b0100: result = a ^ b;
-            4'b1011: result = ~a;
+            4'b1011: result = ~b;
 
             4'b0101: result = a << b[4:0];
             4'b0110: result = a >> b[4:0];
