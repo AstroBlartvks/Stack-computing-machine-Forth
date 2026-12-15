@@ -1,6 +1,211 @@
 module main (
-    
+    input wire clk,
+    input wire rst,
+
+    input wire [31:0] rx_data,
+    input wire rx_valid,
+    output wire rx_pop,
+
+    output wire [31:0] tx_data,
+    output wire tx_valid,
+    input wire tx_ready,
+
+    output wire Halt
 );
-    
+
+    wire DStackPush;
+    wire DStackPop;
+    wire RStackPush;
+    wire RStackPop;
+
+    wire [3:0] alu_op;
+
+    wire [1:0] NosSel;
+    wire [1:0] TosSel;
+    wire MarSel;
+    wire [1:0] MdrSel;
+    wire [2:0] PcSel;
+    wire [1:0] TorsSel;
+
+    wire latchNOS;
+    wire latchTOS;
+    wire latchIR;
+    wire latchMAR;
+    wire latchMDR;
+    wire latchPC;
+    wire latchTORS;
+
+    wire [1:0] mem_request_rd_wr;
+    wire [1:0] stall_sel;
+
+    wire [7:0] opcode;
+    wire zflag;
+    wire stall;
+    wire mem_wait;
+    wire alu_wait;
+
+    wire [31:0] mem_addr;
+    wire [31:0] mem_data_in;
+    wire [31:0] mem_data_out;
+
+    wire mem_read;
+    wire mem_write;
+
+    wire select_mem_type;
+    wire address_valid;
+
+    wire ram_read;
+    wire ram_write;
+    wire [31:0] ram_data_out;
+
+    wire mmio_read;
+    wire mmio_write;
+    wire [31:0] mmio_data_out;
+
+    cu u_cu (
+        .clk(clk),
+        .rst(rst),
+        .stall(stall),
+        .opcode(opcode),
+
+        .DStackPush(DStackPush),
+        .DStackPop(DStackPop),
+        .RStackPush(RStackPush),
+        .RStackPop(RStackPop),
+
+        .alu_op(alu_op),
+
+        .NosSel(NosSel),
+        .TosSel(TosSel),
+        .MarSel(MarSel),
+        .MdrSel(MdrSel),
+        .PcSel(PcSel),
+        .TorsSel(TorsSel),
+
+        .latchNOS(latchNOS),
+        .latchTOS(latchTOS),
+        .latchIR(latchIR),
+        .latchMAR(latchMAR),
+        .latchMDR(latchMDR),
+        .latchPC(latchPC),
+        .latchTORS(latchTORS),
+
+        .mem_request_rd_wr(mem_request_rd_wr),
+        .stall_sel(stall_sel),
+        .Halt(Halt)
+    );
+
+    datapath u_datapath (
+        .clk(clk),
+        .rst(rst),
+
+        .alu_op(alu_op),
+
+        .latchNOS(latchNOS),
+        .NosSel(NosSel),
+
+        .latchTOS(latchTOS),
+        .TosSel(TosSel),
+
+        .latchIR(latchIR),
+
+        .latchMAR(latchMAR),
+        .MarSel(MarSel),
+
+        .latchMDR(latchMDR),
+        .MdrSel(MdrSel),
+
+        .latchPC(latchPC),
+        .PcSel(PcSel),
+
+        .latchTORS(latchTORS),
+        .TorsSel(TorsSel),
+
+        .DStackPush(DStackPush),
+        .DStackPop(DStackPop),
+        .RStackPush(RStackPush),
+        .RStackPop(RStackPop),
+
+        .mem_data_out(mem_data_out),
+        .mem_addr(mem_addr),
+        .mem_data_in(mem_data_in),
+
+        .opcode(opcode),
+        .zflag(zflag)
+    );
+
+    address_decoder u_address_decoder (
+        .address_from_MAR(mem_addr),
+        .select_mem_type(select_mem_type),
+        .address_valid(address_valid)
+    );
+
+    assign mem_read  = mem_request_rd_wr[0];
+    assign mem_write = mem_request_rd_wr[1];
+
+    assign ram_read  = mem_read  & address_valid & !select_mem_type;
+    assign ram_write = mem_write & address_valid & !select_mem_type;
+
+    assign mmio_read  = mem_read  & address_valid & select_mem_type;
+    assign mmio_write = mem_write & address_valid & select_mem_type;
+
+    ram u_ram (
+        .clk(clk),
+
+        .addr(mem_addr),
+        .data_in(mem_data_in),
+        .data_out(ram_data_out),
+
+        .mem_write(ram_write),
+        .mem_read(ram_read)
+    );
+
+    mmio u_mmio (
+        .clk(clk),
+        .rst(rst),
+
+        .addr(mem_addr[4:0]),
+        .data_in(mem_data_in),
+        .data_out(mmio_data_out),
+
+        .mem_write(mmio_write),
+        .mem_read(mmio_read),
+
+        .rx_data(rx_data),
+        .rx_valid(rx_valid),
+        .rx_pop(rx_pop),
+
+        .tx_data(tx_data),
+        .tx_valid(tx_valid),
+        .tx_ready(tx_ready)
+    );
+
+    wire [31:0] selected_mem_data;
+
+    mux2 #(
+        .WIDTH(32)
+    ) u_mem_mux (
+        .A(ram_data_out),
+        .B(mmio_data_out),
+        .SEL(select_mem_type),
+        .Y(selected_mem_data)
+    );
+
+    assign mem_data_out = address_valid ?
+                          selected_mem_data : 32'd0;
+
+    assign mem_wait = 1'b0;
+    assign alu_wait = 1'b0;
+
+    mux4 #(
+        .WIDTH(1)
+    ) u_stall_mux (
+        .A(1'b0),
+        .B(mem_wait),
+        .C(alu_wait),
+        .D(1'b0),
+        .SEL(stall_sel),
+        .Y(stall)
+    );
 
 endmodule
