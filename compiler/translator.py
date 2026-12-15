@@ -36,8 +36,10 @@ from forth_syntax import (
 )
 from isa import Instruction, Opcode, to_bytes, to_hex
 
-_MMIO_OUT = 0xFFFFFFF2
-_MMIO_IN = 0xFFFFFFF0
+_MMIO_IN = 0xFE0
+_MMIO_IN_STATUS = 0xFE1
+_MMIO_OUT = 0xFE2
+_MMIO_OUT_STATUS = 0xFE3
 _OPERAND_TOKS = frozenset({":", "variable", "constant", "'", "[char]"})
 _DIRECTIVE_OPERANDS = {"#include": 1, "usenamespace": 1, "static_string": 2, "#define": 2}
 
@@ -370,6 +372,20 @@ class _TypedData:
 def _wlen(code: list[Instruction]) -> int:
     """Размер списка инструкций в байтах (каждая инструкция = 4 байта, LIT = 8 байт)."""
     return sum(8 if i["opcode"] == Opcode.LIT else 4 for i in code)
+
+#у мя задержка есть в mmio, поэтому нужно спинлокаться. глупо? да...
+#но делать прерывания не хочу
+def _wait_mmio(
+    code: list[Instruction],
+    status: int,
+    base: int = 0,
+) -> None:
+    loop = base + _wlen(code)
+
+    _lit(code, status)
+    _op(code, Opcode.LOAD)
+    _op(code, Opcode.JZ, loop)
+
 
 
 def _build_print_cstr(offset: int) -> tuple[list[Instruction], int]:
