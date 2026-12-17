@@ -13,6 +13,9 @@ OPCODES = {
 
     0x20: 18,   # ADD
     0x21: 20,   # SUB
+    0x22: 60,   # MUL
+    0x23: 63,   # DIV
+    0x24: 66,   # MOD
 
     0x25: 22,   # EQ
     0x26: 24,   # LT

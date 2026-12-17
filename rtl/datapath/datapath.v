@@ -5,6 +5,8 @@ module datapath (
     input wire rst,
 
     input wire [3:0] alu_op,
+    input wire mdu_start,
+    output wire mdu_busy,
 
     input wire latchNOS,
     input wire [1:0] NosSel,
@@ -59,6 +61,9 @@ module datapath (
 
     wire [31:0] alu_to_mux_TosSel;
     wire alu_carry; // пока пофиг, потом EAM сделаю
+    wire [31:0] alu_result;
+    wire [31:0] mdu_result;
+    wire mdu_sel;
 
     wire [31:0] extended_operand;
     wire [31:0] pc_plus_one;
@@ -81,8 +86,36 @@ module datapath (
         .a(NOS),
         .b(TOS),
         .alu_op(alu_op),
-        .result(alu_to_mux_TosSel),
+        .result(alu_result),
         .carry_out(alu_carry)
+    );
+
+    // Контроллер для моих многотактовых вычислений, типо div/mod/mul
+    mdu u_mdu (
+        .clk(clk),
+        .rst(rst),
+
+        .start(mdu_start),
+        .alu_op(alu_op),
+
+        .a(NOS),
+        .b(TOS),
+
+        .busy(mdu_busy),
+        .done(),
+
+        .result(mdu_result)
+    );
+
+    // муха для тоса
+    assign mdu_sel = (alu_op >= 4'hD);
+    mux2 #(
+        .WIDTH(32)
+    ) u_alu_mdu_mux (
+        .A(alu_result),
+        .B(mdu_result),
+        .SEL(mdu_sel),
+        .Y(alu_to_mux_TosSel)
     );
 
     // DStack

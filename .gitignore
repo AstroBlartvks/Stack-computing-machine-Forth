@@ -17,3 +17,6 @@ db/
 incremental_db/
 output_files/
 *.qws
+
+#tests
+test.log

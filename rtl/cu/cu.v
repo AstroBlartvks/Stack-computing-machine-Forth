@@ -25,10 +25,12 @@ module cu (
     output wire latchPC,
     output wire latchTORS,
 
+    output wire mdu_start,
     output wire [1:0] mem_request_rd_wr,
     output wire [1:0] stall_sel,
     output wire Halt
 );
+
     reg [63:0] MPROGRAM [0:511];
     wire [63:0] microinstruction;
     reg [8:0] mpc;
@@ -56,6 +58,7 @@ module cu (
     assign RStackPop = microinstruction[9] & micro_commit;
     assign alu_op = microinstruction[13:10];
     assign mem_request_rd_wr = microinstruction[15:14] & {2{micro_commit}};
+    assign mdu_start = microinstruction[35] & micro_commit;
 
     assign mpc_sel = microinstruction[17:16];
     assign latchMpc = microinstruction[18] & micro_commit;
@@ -96,6 +99,9 @@ module cu (
     localparam ALU_NE     = 64'd10 << 10;
     localparam ALU_INVERT = 64'd11 << 10;
     localparam ALU_SAR    = 64'd12 << 10;
+    localparam ALU_MUL    = 64'd13 << 10;
+    localparam ALU_DIV    = 64'd14 << 10;
+    localparam ALU_MOD    = 64'd15 << 10;
 
     localparam MEM_READ  = 64'd1 << 14;
     localparam MEM_WRITE = 64'd1 << 15;
@@ -142,7 +148,8 @@ module cu (
     localparam TORS_RS     = 64'd2 << 31;
     localparam TORS_ZERO   = 64'd3 << 31;
 
-    localparam HALT = 64'd1 << 33;
+    localparam HALT      = 64'd1 << 33;
+    localparam MDU_START = 64'd1 << 35;
 
     lut u_lut(
         .opcode(opcode),
@@ -302,6 +309,25 @@ module cu (
         //R_FETCH
         MPROGRAM[59] =  DS_PUSH | LATCH_NOS | NOS_TOS | TOS_TORS | LATCH_TOS |
                         LATCH_PC | PC_INC | FETCH;
+
+        // MUL
+        MPROGRAM[60] =  MDU_START | ALU_MUL | NEXT;
+        MPROGRAM[61] =  WAIT_ALU | ALU_MUL | DS_POP | LATCH_TOS | TOS_ALU | NEXT;
+        MPROGRAM[62] =  LATCH_NOS | NOS_DS | 
+                        LATCH_PC | PC_INC | FETCH;
+
+        // DIV
+        MPROGRAM[63] =  MDU_START | ALU_DIV | NEXT;
+        MPROGRAM[64] =  WAIT_ALU | ALU_DIV | DS_POP | LATCH_TOS | TOS_ALU | NEXT;
+        MPROGRAM[65] =  LATCH_NOS | NOS_DS | 
+                        LATCH_PC | PC_INC | FETCH;
+
+        // MOD
+        MPROGRAM[66] =  MDU_START | ALU_MOD | NEXT;
+        MPROGRAM[67] =  WAIT_ALU | ALU_MOD | DS_POP | LATCH_TOS | TOS_ALU | NEXT;
+        MPROGRAM[68] =  LATCH_NOS | NOS_DS | 
+                        LATCH_PC | PC_INC | FETCH;
+                        
     end
 
     always @(posedge clk) begin

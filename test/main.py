@@ -101,6 +101,81 @@ async def test_compiled_program(dut):
 
 
 @cocotb.test()
+async def test_mul_main(dut):
+    source = "7 99 *"
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 7*99
+
+@cocotb.test()
+async def test_div_main(dut):
+    source = "17 4 /"
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 17//4
+
+@cocotb.test()
+async def test_mod_main(dut):
+    source = "1337 10 mod"
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 1337%10
+
+@cocotb.test()
+async def test_mul_div_mod_main(dut):
+    source = """13 3 / 13 3 mod 6 7 * halt"""
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    check_stack(dut, 4, 1, 42)
+
+@cocotb.test()
+async def test_mul_div_mod_sequence(dut):
+    source = """1337 10 mod 6 * 2 / halt"""
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == (1337 % 10 * 6) // 2
+
+@cocotb.test()
 async def test_nop(dut):
     program = [
         LIT, 10,

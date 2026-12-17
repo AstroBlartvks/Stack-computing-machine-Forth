@@ -13,6 +13,7 @@ module main (
     output wire Halt
 );
 
+    wire mdu_start;
     wire DStackPush;
     wire DStackPop;
     wire RStackPush;
@@ -90,6 +91,7 @@ module main (
         .latchPC(latchPC),
         .latchTORS(latchTORS),
 
+        .mdu_start(mdu_start),
         .mem_request_rd_wr(mem_request_rd_wr),
         .stall_sel(stall_sel),
         .Halt(Halt)
@@ -100,6 +102,8 @@ module main (
         .rst(rst),
 
         .alu_op(alu_op),
+        .mdu_start(mdu_start),
+        .mdu_busy(alu_wait),
 
         .latchNOS(latchNOS),
         .NosSel(NosSel),
@@ -195,7 +199,6 @@ module main (
                           selected_mem_data : 32'd0;
 
     assign mem_wait = 1'b0;
-    assign alu_wait = 1'b0;
 
     mux4 #(
         .WIDTH(1)

@@ -19,6 +19,9 @@ module lut (
     // АЛУ: арифметика
     localparam U_ADD     = 9'd18;
     localparam U_SUB     = 9'd20;
+    localparam U_MUL     = 9'd60;
+    localparam U_DIV     = 9'd63;
+    localparam U_MOD     = 9'd66;
 
     // АЛУ: сравнения
     localparam U_EQ      = 9'd22;
@@ -49,6 +52,8 @@ module lut (
     localparam U_R_FROM  = 9'd57;
     localparam U_R_FETCH = 9'd59;
 
+
+
     always @(*) begin
         case (opcode)
 
@@ -66,6 +71,9 @@ module lut (
             // АЛУ: арифметика
             8'h20: MPC_OF_OPCODE = U_ADD;
             8'h21: MPC_OF_OPCODE = U_SUB;
+            8'h22: MPC_OF_OPCODE = U_MUL;
+            8'h23: MPC_OF_OPCODE = U_DIV;
+            8'h24: MPC_OF_OPCODE = U_MOD;
 
             // АЛУ: сравнения
             8'h25: MPC_OF_OPCODE = U_EQ;
