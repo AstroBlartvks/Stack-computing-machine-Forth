@@ -417,7 +417,7 @@ def _build_print_cstr(offset: int) -> tuple[list[Instruction], int]:
     jz_idx = len(code)
     _op(code, Opcode.JZ, 0)
     _emit_tx(code, offset)
-    _lit(code, 4)
+    _lit(code, 1)
     _op(code, Opcode.ADD)
     _op(code, Opcode.JMP, loop)
     exit_pc = offset + _wlen(code)
@@ -562,7 +562,7 @@ def _handle_string_token(
     for ch in text:
         data_section.append(ord(ch))
     data_section.append(0)
-    _lit(cur, data_base + str_offset * _BYTES_PER_WORD)
+    _lit(cur, data_base // _BYTES_PER_WORD + str_offset)
     if is_dot:
         _op(cur, Opcode.CALL, addr_print_cstr)
 
@@ -640,7 +640,7 @@ def _handle_special(  # noqa: C901
         var_offset = len(data_section)
         data_section.append(0)
         _address_word(
-            scope.qualify(name), data_base + var_offset * _BYTES_PER_WORD, word_code, word_dict, word_code_base
+            scope.qualify(name), data_base // _BYTES_PER_WORD + var_offset, word_code, word_dict, word_code_base
         )
         return idx, in_def, cur
 
@@ -671,7 +671,7 @@ def _handle_special(  # noqa: C901
             key = MEMORY_SCOPE, name
         if key is None:
             raise _TranslateError(name)
-        _lit(cur, word_dict[key])
+        _lit(cur, word_dict[key] // _BYTES_PER_WORD)
         return idx, in_def, cur
 
     if tok.upper() == "[CHAR]":
@@ -686,7 +686,7 @@ def _handle_special(  # noqa: C901
 _SHORTHAND: dict[str, tuple[int, Opcode]] = {
     "1+": (1, Opcode.ADD),
     "1-": (1, Opcode.SUB),
-    "2*": (2, Opcode.MUL),
+    "2*": (1, Opcode.SHL),
 }
 
 
@@ -724,10 +724,10 @@ _COMPOUND: dict[str, list[tuple[bool, Opcode | int]]] = {
     "<=": [(False, Opcode.GT), (False, Opcode.INVERT)],
     "2dup": [(False, Opcode.OVER), (False, Opcode.OVER)],
     "2drop": [(False, Opcode.DROP), (False, Opcode.DROP)],
-    "cells": [(True, 4), (False, Opcode.MUL)],
-    "chars": [(True, 4), (False, Opcode.MUL)],
-    "cell+": [(True, 4), (False, Opcode.ADD)],
-    "char+": [(True, 4), (False, Opcode.ADD)],
+    "cells": [],
+    "chars": [],
+    "cell+": [(True, 1), (False, Opcode.ADD)],
+    "char+": [(True, 1), (False, Opcode.ADD)],
 }
 
 
