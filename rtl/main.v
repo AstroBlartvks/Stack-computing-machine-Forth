@@ -1,4 +1,4 @@
-module main (
+module main #(parameter DEBUG_ENABLE = 0)(
     input wire clk,
     input wire rst,
 
@@ -10,7 +10,13 @@ module main (
     output wire tx_valid,
     input wire tx_ready,
 
-    output wire Halt
+    output wire Halt,
+    input wire dbg_ram_en, dbg_ram_we,
+    input wire [11:0] dbg_ram_addr,
+    input wire [31:0] dbg_ram_wdata,
+    output wire [31:0] dbg_ram_rdata,
+    output wire [31:0] dbg_pc, dbg_tos, dbg_nos, dbg_tors
+
 );
 
     wire mdu_start;
@@ -135,7 +141,12 @@ module main (
         .mem_data_in(mem_data_in),
 
         .opcode(opcode),
-        .zflag(zflag)
+        .zflag(zflag),
+
+        .dbg_pc(dbg_pc), 
+        .dbg_tos(dbg_tos),
+        .dbg_nos(dbg_nos), 
+        .dbg_tors(dbg_tors)
     );
 
     address_decoder u_address_decoder (
@@ -153,15 +164,16 @@ module main (
     assign mmio_read  = mem_read  & address_valid & select_mem_type;
     assign mmio_write = mem_write & address_valid & select_mem_type;
 
+
+    wire dbg_sel = (DEBUG_ENABLE != 0) && dbg_ram_en;
+    assign dbg_ram_rdata = ram_data_out;
     ram u_ram (
         .clk(clk),
-
-        .addr(mem_addr),
-        .data_in(mem_data_in),
+        .addr(dbg_sel ? {20'd0, dbg_ram_addr} : mem_addr),
+        .data_in(dbg_sel ? dbg_ram_wdata : mem_data_in),
         .data_out(ram_data_out),
-
-        .mem_write(ram_write),
-        .mem_read(ram_read)
+        .mem_write(dbg_sel ? dbg_ram_we : ram_write),
+        .mem_read(dbg_sel ? !dbg_ram_we : ram_read)
     );
 
     mmio u_mmio (

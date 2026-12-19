@@ -38,8 +38,18 @@ module datapath (
     output wire [31:0] mem_data_in,
 
     output wire [7:0] opcode,
-    output wire zflag
+    output wire zflag,
+
+    output wire [31:0] dbg_pc, 
+    output wire [31:0] dbg_tos, 
+    output wire [31:0] dbg_nos, 
+    output wire [31:0] dbg_tors
 );
+
+    assign dbg_pc = PC;
+    assign dbg_tos = TOS;
+    assign dbg_nos = NOS;
+    assign dbg_tors = TORS;
 
     reg [31:0] TOS;
     reg [31:0] NOS;

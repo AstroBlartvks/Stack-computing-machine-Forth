@@ -2,7 +2,6 @@ import argparse
 from pathlib import Path
 from xml.etree import ElementTree
 
-from cocotb_tools.runner import get_runner
 from compiler.translator import translate
 from compiler.isa import to_bytes
 
@@ -18,6 +17,9 @@ def main():
     parser.add_argument("--max-cycles", type=int, default=100_000)
     parser.add_argument("--no-runtime", action="store_true")
     parser.add_argument("--waves", action="store_true")
+    parser.add_argument("--port", default=None)
+    parser.add_argument("--baud", type=int, default=115200)
+    parser.add_argument("--timeout", type=float, default=30)
 
     args = parser.parse_args()
 
@@ -32,6 +34,20 @@ def main():
 
     if len(binary) > 0xFE0 * 4:
         parser.error("Программа пересекает MMIO")
+
+    if args.port:
+        from loader import run_hardware
+
+        run_hardware(
+            binary,
+            args.port,
+            args.input,
+            args.baud,
+            args.timeout,
+        )
+        return
+
+    from cocotb_tools.runner import get_runner
 
     build = ROOT / "sim_build" / (
         "run_waves" if args.waves else "run"
