@@ -182,9 +182,18 @@ def member(layout: Layout, parts: list[str], number: Callable[[str], int], *, on
 
 MEMORY_SCOPE = "\0memory"
 _MEMORY_HELPERS = {
-    "_ram_address": ("dup 4 >> 0x0FFFFFFF = if halt then", ()),
+    "_ram_address": (
+        "dup 0 < if halt then "
+        "dup 0x3F80 < 0= if halt then",
+        (),
+    ),
+    "_ram_word_address": (
+        "dup 0 < if halt then "
+        "dup 0xFE0 < 0= if halt then",
+        (),
+    ),
     "_byte_slot": (
-        "_ram_address dup 0xFFFFFFFC and swap 3 and 3 swap - 8 *",
+        "_ram_address dup 2 >> swap 3 and 3 swap - 8 *",
         ("_ram_address",),
     ),
     "_half_slot": ("dup 1 and if halt then _byte_slot 8 -", ("_byte_slot",)),
@@ -196,11 +205,36 @@ _MEMORY_HELPERS = {
     "w!": ("_half_slot 0xFFFF _store_bits", ("_half_slot", "_store_bits")),
     "c+!": ("dup >r c@ + r> c!", ("c@", "c!")),
     "c-!": ("dup >r c@ swap - r> c!", ("c@", "c!")),
-    "+!": ("_ram_address dup >r @ + r> !", ("_ram_address",)),
-    "-!": ("_ram_address dup >r @ swap - r> !", ("_ram_address",)),
-}
-MEMORY_WORDS = frozenset(("c@", "c!", "w@", "w!", "c+!", "c-!", "+!", "-!"))
+    "+!": (
+        "_ram_word_address dup >r @ + r> !",
+        ("_ram_word_address",),
+    ),
+    "-!": (
+        "_ram_word_address dup >r @ swap - r> !",
+        ("_ram_word_address",),
+    ),
+    "_cell_slot": (
+        "_ram_address dup 3 and if halt then 2 >>",
+        ("_ram_address",),
+    ),
 
+    "cell@": (
+        "_cell_slot @",
+        ("_cell_slot",),
+    ),
+
+    "cell!": (
+        "_cell_slot !",
+        ("_cell_slot",),
+    ),
+}
+MEMORY_WORDS = frozenset((
+    "c@", "c!",
+    "w@", "w!",
+    "cell@", "cell!",
+    "c+!", "c-!",
+    "+!", "-!",
+))
 
 def memory_helpers(words: set[str]) -> Iterator[str]:
     generated: set[str] = set()
