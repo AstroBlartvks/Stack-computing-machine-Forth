@@ -17,7 +17,7 @@ ENV PATH="/opt/venv/bin:${PATH}"
 ENV LANG=C.UTF-8
 ENV LC_ALL=C.UTF-8
 
-RUN python -m pip install cocotb==2.0.1 pytest
+RUN python -m pip install cocotb==2.0.1 pytest pyserial
 
 WORKDIR /work
 
