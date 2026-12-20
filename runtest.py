@@ -51,6 +51,7 @@ def run_module(simulator, relative, test_file, sources, config):
         always=True,
         timescale=("1ns", "1ps"),
         waves=True,
+        build_args=["-Wno-fatal"] if simulator == "verilator" else [],
     )
 
     sys.path.insert(0, str(test_file.parent))
