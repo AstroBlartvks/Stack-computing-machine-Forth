@@ -12,7 +12,7 @@ module datapath (
     input wire [1:0] NosSel,
 
     input wire latchTOS,
-    input wire [1:0] TosSel,
+    input wire [2:0] TosSel,
 
     input wire latchIR,
 
@@ -43,8 +43,32 @@ module datapath (
     output wire [31:0] dbg_pc, 
     output wire [31:0] dbg_tos, 
     output wire [31:0] dbg_nos, 
-    output wire [31:0] dbg_tors
+    output wire [31:0] dbg_tors,
+
+    input wire MODE,
+    input wire [31:0] MSTATUS,
+
+    input wire latchMEPC,
+    input wire latchMTVEC,
+    input wire latchMSCRATCH,
+    input wire latchMCAUSE,
+    input wire [2:0] CsrSel,
+    input wire MepcSel,
+    input wire [3:0] CauseSel
 );
+    reg [31:0] MEPC;
+    wire [31:0] next_to_EMPC;
+
+    reg [31:0] MTVEC;
+    wire [31:0] next_to_MTVEC;
+
+    reg [31:0] MSCRATCH;
+    wire [31:0] next_to_MSCRATCH;
+
+    reg [31:0] MCAUSE;
+    wire [31:0] next_to_MCAUSE;
+
+    wire [31:0] CSR;
 
     assign dbg_pc = PC;
     assign dbg_tos = TOS;
@@ -178,8 +202,8 @@ module datapath (
         .D(extended_operand),
         .E(jz_target),
         .F(PC),
-        .G(PC),
-        .H(32'd0),
+        .G(MEPC),
+        .H(MTVEC),
         .SEL(PcSel),
         .Y(pc_next)
     );
@@ -221,15 +245,41 @@ module datapath (
     );
 
     // TOS 
-    mux4 #(
+    mux8 #(
         .WIDTH(32)
     ) u_tos_mux (
         .A(alu_to_mux_TosSel),
         .B(MDR),
         .C(NOS),
         .D(TORS),
+        .E(CSR),
+        .F(32'd0),
+        .G(32'd0),
+        .H(32'd0),
         .SEL(TosSel),
         .Y(tos_next)
+    );
+
+    // все для ecall'ов
+    assign next_to_EMPC = MepcSel ? TOS : PC;
+    assign next_to_MTVEC = TOS;
+    assign next_to_MSCRATCH = TOS;
+    assign next_to_MCAUSE = {28'd0, CauseSel};
+    
+    // CSR Mux
+    mux8 #(
+        .WIDTH(32)
+    ) u_csr_mux (
+        .A(MSTATUS),
+        .B(MEPC),
+        .C(MTVEC),
+        .D(MSCRATCH),
+        .E(MCAUSE),
+        .F(32'd0),
+        .G(32'd0),
+        .H(32'd0),
+        .SEL(CsrSel),
+        .Y(CSR)
     );
 
     always @(posedge clk) begin
@@ -262,6 +312,18 @@ module datapath (
 
             if (latchIR)
                 IR <= MDR;
+
+            if (latchMEPC)
+                MEPC <= next_to_EMPC;
+            
+            if (latchMTVEC)
+                MTVEC <= next_to_MTVEC;
+            
+            if (latchMSCRATCH)
+                MSCRATCH <= next_to_MSCRATCH;
+            
+            if (latchMCAUSE)
+                MCAUSE <= next_to_MCAUSE;
         end
     end
 

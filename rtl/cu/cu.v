@@ -31,7 +31,15 @@ module cu (
     output wire Halt,
 
     output wire out_MODE,
-    output wire [31:0] out_MSTATUS
+    output wire [31:0] out_MSTATUS,
+
+    output wire latchMEPC,
+    output wire latchMTVEC,
+    output wire latchMSCRATCH,
+    output wire latchMCAUSE,
+    output wire [2:0] CsrSel,
+    output wire MepcSel,
+    output wire [3:0] CauseSel
 );
 
     reg [63:0] MPROGRAM [0:511];
@@ -82,7 +90,7 @@ module cu (
     assign stall_sel = microinstruction[20:19];
 
     assign NosSel = microinstruction[22:21];
-    // вот и свободный бит пригодился
+    // мне впадлу двигать все
     assign TosSel = {microinstruction[39], microinstruction[24:23]};
     assign MarSel = microinstruction[25];
     assign MdrSel = microinstruction[27:26];
@@ -92,6 +100,13 @@ module cu (
 
     assign SetMode = microinstruction[37:36];
     assign latchMPP = microinstruction[38];
+    assign latchMEPC = microinstruction[40];
+    assign latchMTVEC = microinstruction[41];
+    assign latchMSCRATCH = microinstruction[42];
+    assign latchMCAUSE = microinstruction[43];
+    assign CsrSel = microinstruction[46:44];
+    assign MepcSel = microinstruction[47];
+    assign CauseSel = microinstruction[51:48]
 
     localparam LATCH_PC   = 64'd1 << 0;
     localparam LATCH_IR   = 64'd1 << 1;
@@ -179,6 +194,23 @@ module cu (
     localparam SETMODE_LOAD_MPP = 64'd3 << 36;
 
     localparam LATCH_MPP = 64'd1 << 38;
+
+    localparam LATCH_EMPC = 64'd1 << 40;
+    localparam LATCH_MTVEC = 64'd1 << 41;
+    localparam LATCH_MSCRATCH = 64'd1 << 42;
+    localparam LATCH_MCAUSE = 64'd1 << 43;
+    localparam CSR_MSTATUS = 64'd0 << 44;
+    localparam CSR_EMPC = 64'd1 << 44;
+    localparam CSR_MTVEC = 64'd2 << 44;
+    localparam CSR_MSCRATCH = 64'd3 << 44;
+    localparam CSR_MSCAUSE = 64'd4 << 44;
+
+    localparam MEPC_PC = 64'd0 << 47;
+    localparam MEPC_TOS = 64'd1 << 47;
+
+    localparam ECALL_ILLEGAL = 32'd2 << 48;
+    localparam ECALL_UMODE = 32'd8 << 48;
+    localparam ECALL_MMODE = 32'd11 << 48;
     
 
     lut u_lut(
