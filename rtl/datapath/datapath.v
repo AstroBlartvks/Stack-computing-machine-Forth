@@ -57,7 +57,7 @@ module datapath (
     input wire [3:0] CauseSel
 );
     reg [31:0] MEPC;
-    wire [31:0] next_to_EMPC;
+    wire [31:0] next_to_MEPC;
 
     reg [31:0] MTVEC;
     wire [31:0] next_to_MTVEC;
@@ -69,11 +69,6 @@ module datapath (
     wire [31:0] next_to_MCAUSE;
 
     wire [31:0] CSR;
-
-    assign dbg_pc = PC;
-    assign dbg_tos = TOS;
-    assign dbg_nos = NOS;
-    assign dbg_tors = TORS;
 
     reg [31:0] TOS;
     reg [31:0] NOS;
@@ -109,6 +104,11 @@ module datapath (
 
     assign mem_addr = MAR;
     assign mem_data_in = MDR;
+
+    assign dbg_pc = PC;
+    assign dbg_tos = TOS;
+    assign dbg_nos = NOS;
+    assign dbg_tors = TORS;
 
     extTo32 u_extTo32 (
         .data_in(IR[23:0]),
@@ -201,7 +201,7 @@ module datapath (
         .C(TORS),
         .D(extended_operand),
         .E(jz_target),
-        .F(PC),
+        .F(32'd0),
         .G(MEPC),
         .H(MTVEC),
         .SEL(PcSel),
@@ -261,11 +261,14 @@ module datapath (
     );
 
     // все для ecall'ов
-    assign next_to_EMPC = MepcSel ? TOS : PC;
+    assign next_to_MEPC = MepcSel ? TOS : PC;
     assign next_to_MTVEC = TOS;
     assign next_to_MSCRATCH = TOS;
     assign next_to_MCAUSE = {28'd0, CauseSel};
-    
+
+    wire [2:0] csr_addr;
+    assign csr_addr = IR[2:0];
+
     // CSR Mux
     mux8 #(
         .WIDTH(32)
@@ -278,7 +281,7 @@ module datapath (
         .F(32'd0),
         .G(32'd0),
         .H(32'd0),
-        .SEL(CsrSel),
+        .SEL(csr_addr),
         .Y(CSR)
     );
 
@@ -291,6 +294,10 @@ module datapath (
             MDR  <= 32'd0;
             PC   <= 32'd0;
             IR   <= 32'd0;
+            MEPC     <= 32'd0;
+            MTVEC    <= 32'd0;
+            MSCRATCH <= 32'd0;
+            MCAUSE   <= 32'd0;
         end else begin
             if (latchTOS)
                 TOS <= tos_next;
@@ -314,7 +321,7 @@ module datapath (
                 IR <= MDR;
 
             if (latchMEPC)
-                MEPC <= next_to_EMPC;
+                MEPC <= next_to_MEPC;
             
             if (latchMTVEC)
                 MTVEC <= next_to_MTVEC;

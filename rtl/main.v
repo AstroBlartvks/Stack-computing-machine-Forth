@@ -18,9 +18,8 @@ module main #(parameter DEBUG_ENABLE = 0)(
     output wire [31:0] dbg_pc, dbg_tos, dbg_nos, dbg_tors
 
 );
-    wire [3:0] CauseSel,
-    wire MepcSel,
-    wire latchMEPC;
+    wire [3:0] CauseSel;
+    wire MepcSel;
     wire latchMEPC;
     wire latchMTVEC;
     wire latchMSCRATCH;

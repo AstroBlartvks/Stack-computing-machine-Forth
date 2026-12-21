@@ -54,11 +54,12 @@ module lut (
     localparam U_R_FETCH = 9'd59;
 
     // Системные вызовы
-    localparam U_ECALL     = 9'd69;
+    localparam U_ECALL_U   = 9'd69;
     localparam U_MRET      = 9'd70;
     localparam U_CSR_READ  = 9'd71;
     localparam U_CSR_WRITE = 9'd72;
     localparam U_ILLEGAL   = 9'd74;
+    localparam U_ECALL_M   = 9'd75;
 
 
 
@@ -113,7 +114,7 @@ module lut (
             8'h52: MPC_OF_OPCODE = U_R_FETCH;
 
             // Системные вызовы
-            8'h60: MPC_OF_OPCODE = U_ECALL;
+            8'h60: MPC_OF_OPCODE = MODE ? U_ECALL_M : U_ECALL_U;
             8'h61: MPC_OF_OPCODE = MODE ? U_MRET : U_ILLEGAL;
             8'h62: MPC_OF_OPCODE = MODE ? U_CSR_READ : U_ILLEGAL;
             8'h63: MPC_OF_OPCODE = MODE ? U_CSR_WRITE : U_ILLEGAL;
