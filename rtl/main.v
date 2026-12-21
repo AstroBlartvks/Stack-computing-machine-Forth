@@ -24,7 +24,6 @@ module main #(parameter DEBUG_ENABLE = 0)(
     wire latchMTVEC;
     wire latchMSCRATCH;
     wire latchMCAUSE;
-    wire [2:0] CsrSel;
 
     wire MODE;
     wire [31:0] MSTATUS;
@@ -119,7 +118,6 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .latchMTVEC(latchMTVEC),
         .latchMSCRATCH(latchMSCRATCH),
         .latchMCAUSE(latchMCAUSE),
-        .CsrSel(CsrSel),
         .MepcSel(MepcSel),
         .CauseSel(CauseSel)
     );
@@ -176,7 +174,6 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .latchMTVEC(latchMTVEC),
         .latchMSCRATCH(latchMSCRATCH),
         .latchMCAUSE(latchMCAUSE),
-        .CsrSel(CsrSel),
         .MepcSel(MepcSel),
         .CauseSel(CauseSel)
     );

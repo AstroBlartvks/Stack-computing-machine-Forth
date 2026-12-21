@@ -52,7 +52,6 @@ module datapath (
     input wire latchMTVEC,
     input wire latchMSCRATCH,
     input wire latchMCAUSE,
-    input wire [2:0] CsrSel,
     input wire MepcSel,
     input wire [3:0] CauseSel
 );

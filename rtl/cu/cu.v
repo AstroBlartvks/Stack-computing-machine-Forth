@@ -37,7 +37,6 @@ module cu (
     output wire latchMTVEC,
     output wire latchMSCRATCH,
     output wire latchMCAUSE,
-    output wire [2:0] CsrSel,
     output wire MepcSel,
     output wire [3:0] CauseSel
 );
@@ -100,7 +99,6 @@ module cu (
     assign latchMTVEC = microinstruction[41] & micro_commit;
     assign latchMSCRATCH = microinstruction[42] & micro_commit;
     assign latchMCAUSE = microinstruction[43] & micro_commit;
-    assign CsrSel = microinstruction[46:44];
     assign MepcSel = microinstruction[47];
     assign CauseSel = microinstruction[51:48];
 
@@ -414,10 +412,7 @@ module cu (
                LATCH_MCAUSE | CAUSE_MMODE |
                LATCH_MPP | SETMODE_SET_M |
                LATCH_PC | PC_MTVEC | FETCH;
-        
-
-
-                        
+                   
     end
 
     always @(posedge clk) begin
