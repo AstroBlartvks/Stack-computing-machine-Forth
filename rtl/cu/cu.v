@@ -39,7 +39,7 @@ module cu (
     output wire latchMCAUSE,
     output wire MepcSel,
     output wire [3:0] CauseSel,
-    input wire [23:0] csr_operand,
+    input wire [23:0] csr_operand
 );
     reg [63:0] MPROGRAM [0:511];
 
@@ -50,7 +50,6 @@ module cu (
     wire [1:0] SetMode;
     wire latchMPP;
 
-    assign next_to_MODE = MSTATUS[0];
     assign out_MODE = MODE;
     assign out_MSTATUS = MSTATUS;
 

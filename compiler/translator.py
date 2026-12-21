@@ -34,7 +34,7 @@ from .forth_syntax import (
 from .forth_syntax import (
     _TranslateError as _TranslateError,
 )
-from .isa import Instruction, Opcode, to_bytes, to_hex
+from .isa import CSR, WRITABLE_CSRS, Instruction, Opcode, to_bytes, to_hex
 
 _MMIO_IN = 0xFE0
 _MMIO_IN_STATUS = 0xFE1
@@ -533,19 +533,8 @@ _BUILTINS: dict[str, Opcode] = {
     "r@": Opcode.R_FETCH,
     "execute": Opcode.EXECUTE,
     "nop": Opcode.NOP,
-    "set_ptbr": Opcode.SET_PTBR,
-    "set_fault_vector": Opcode.SET_FAULT_VECTOR,
-    "enter_user": Opcode.ENTER_USER,
-    "fault_va": Opcode.FAULT_VA,
-    "fault_access": Opcode.FAULT_ACCESS,
-    "fault_cause": Opcode.FAULT_CAUSE,
-    "fault_pc": Opcode.FAULT_PC,
-    "trap_ret": Opcode.TRAP_RET,
-    "trap_abort": Opcode.TRAP_ABORT,
-    "set_syscall_page": Opcode.SET_SYSCALL_PAGE,
-    "syscall": Opcode.SYSCALL,
-    "sysret": Opcode.SYSRET,
-    "tlb_flush": Opcode.TLB_FLUSH,
+    "ecall": Opcode.ECALL,
+    "mret": Opcode.MRET,
 }
 
 
@@ -836,6 +825,29 @@ def _compile_tokens(  # noqa: C901
                 else:
                     cur = new_cur
             continue
+
+        if i < len(tokens) and tokens[i][0].lower() in ("csr@", "csr!"):
+            reg = CSR.__members__.get(tok.upper())
+
+            if reg is None:
+                raise _TranslateError(f"Неизвестный CSR: {tok}")
+
+            write = tokens[i][0].lower() == "csr!"
+
+            if write and reg not in WRITABLE_CSRS:
+                raise _TranslateError(
+                    f"{reg.name} доступен только для чтения"
+                )
+
+            opcode = Opcode.CSR_WRITE if write else Opcode.CSR_READ
+
+            _op(cur, opcode, int(reg))
+
+            i += 1
+            continue
+
+        if tok.lower() in ("csr@", "csr!"):
+            raise _TranslateError(f"Перед {tok} нужно имя CSR")
 
         if _emit_builtin_word(tok, cur, addr_print_num):
             continue
