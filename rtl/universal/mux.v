@@ -1,14 +1,15 @@
 module mux2 #(
     parameter WIDTH = 32
-)
-(
+)(
     input wire [WIDTH-1:0] A,
     input wire [WIDTH-1:0] B,
     input wire SEL,
-    output reg [WIDTH-1:0] Y
+    output wire [WIDTH-1:0] Y
 );
+
     assign Y = SEL ? B : A;
 endmodule
+
 
 module mux4 #(
     parameter WIDTH = 32

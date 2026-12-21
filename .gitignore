@@ -1,3 +1,17 @@
+# Quartus
+db/
+incremental_db/
+output_files/
+*.qws
+*.bak
+*.smsg
+*.summary
+*.rpt
+*.jdi
+*.pin
+*.done
+*.sld
+
 # Python
 __pycache__/
 *.pyc
@@ -11,12 +25,6 @@ obj_dir/
 results.xml
 *.vcd
 *.fst
-
-# Quartus
-db/
-incremental_db/
-output_files/
-*.qws
 
 #tests
 test.log
