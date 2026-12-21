@@ -226,11 +226,10 @@ module cu (
         for (i = 0; i < 512; i = i + 1)
             MPROGRAM[i] = HALT;
         // FETCH
-        MPROGRAM[0] =   LATCH_MAR | MAR_PC | NEXT;
-        MPROGRAM[1] =   MEM_READ | NEXT;
-        MPROGRAM[2] =   LATCH_MDR | MDR_MEM | NEXT;
-        MPROGRAM[3] =   LATCH_IR | NEXT;
-        MPROGRAM[4] =   DISPATCH;
+        MPROGRAM[0] = LATCH_MAR | MAR_PC | NEXT;
+        MPROGRAM[1] = MEM_READ | NEXT;
+        MPROGRAM[2] = LATCH_IR | NEXT;
+        MPROGRAM[3] = DISPATCH;
 
         // NOP
         MPROGRAM[5] =   LATCH_PC | PC_INC | FETCH;

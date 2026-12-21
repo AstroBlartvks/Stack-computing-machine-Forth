@@ -319,7 +319,7 @@ module datapath (
                 PC <= pc_next;
 
             if (latchIR)
-                IR <= MDR;
+                IR <= mem_data_out;
 
             if (latchMEPC)
                 MEPC <= next_to_MEPC;

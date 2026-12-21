@@ -49,21 +49,12 @@ async def test_fetch_and_lit(dut):
     await tick(dut, latchMAR=1, MarSel=1)
     assert int(dut.mem_addr.value) == 0
 
-    # mem_data -> MDR
-    await tick(
-        dut,
-        latchMDR=1,
-        MdrSel=0,
-        mem_data_out=0x10000539
-    )
-
-    assert int(dut.MDR.value) == 0x10000539
-
-    # MDR -> IR
-    await tick(dut, latchIR=1)
-
+    # mem_data -> IR
+    await tick(dut, latchIR=1, mem_data_out=0x10000539)
+    assert int(dut.IR.value) == 0x10000539
     assert int(dut.opcode.value) == 0x10
     assert int(dut.extended_operand.value) == 1337
+    assert int(dut.MDR.value) == 0
 
     # операнд -> MDR
     await tick(dut, latchMDR=1, MdrSel=3)
@@ -189,8 +180,7 @@ async def test_jz(dut):
     await reset(dut)
 
     # JZ на адр 100
-    await tick(dut, latchMDR=1, mem_data_out=0x41000064)
-    await tick(dut, latchIR=1)
+    await tick(dut, latchIR=1, mem_data_out=0x41000064)
 
     # TOS = 0 переход
     await tick(dut, latchPC=1, PcSel=4)

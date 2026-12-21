@@ -23,7 +23,7 @@ async def reset(dut):
 async def fetch(dut, opcode):
     dut.opcode.value = opcode
 
-    for _ in range(5):
+    for _ in range(4):
         await tick(dut)
 
 
@@ -46,19 +46,13 @@ async def test_fetch_and_nop(dut):
 
     # FETCH2
     assert int(dut.mpc.value) == 2
-    assert int(dut.latchMDR.value) == 1
-    assert int(dut.MdrSel.value) == 0
+    assert int(dut.latchIR.value) == 1
+    assert int(dut.latchMDR.value) == 0
 
     await tick(dut)
 
     # FETCH3
     assert int(dut.mpc.value) == 3
-    assert int(dut.latchIR.value) == 1
-
-    await tick(dut)
-
-    # FETCH4
-    assert int(dut.mpc.value) == 4
 
     await tick(dut)
 
