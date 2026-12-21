@@ -17,24 +17,30 @@ module divider (
     reg [31:0] r;
     reg [31:0] divisor;
 
-    reg [4:0] counter;
+    reg [3:0] counter;
 
     reg neg_q;
     reg neg_r;
 
-    wire [32:0] trial;
-    wire take;
+    // Первый бит
+    wire [32:0] trial_1 = {r, q[31]};
 
-    wire [31:0] q_next;
-    wire [31:0] r_next;
+    wire take_1 = trial_1 >= {1'b0, divisor};
 
-    assign trial = {r, q[31]};
+    wire [31:0] r_mid = take_1 ?
+        trial_1[31:0] - divisor :
+        trial_1[31:0];
 
-    assign take = trial >= {1'b0, divisor};
+    // Второй бит
+    wire [32:0] trial_2 = {r_mid, q[30]};
 
-    assign r_next = take ? trial[31:0] - divisor : trial[31:0];
+    wire take_2 = trial_2 >= {1'b0, divisor};
 
-    assign q_next = {q[30:0], take};
+    wire [31:0] r_next = take_2 ?
+        trial_2[31:0] - divisor :
+        trial_2[31:0];
+
+    wire [31:0] q_next = {q[29:0], take_1, take_2};
 
     always @(posedge clk) begin
         if (rst) begin
@@ -48,7 +54,7 @@ module divider (
             r <= 32'd0;
             divisor <= 32'd0;
 
-            counter <= 5'd0;
+            counter <= 4'd0;
 
             neg_q <= 1'b0;
             neg_r <= 1'b0;
@@ -71,15 +77,15 @@ module divider (
                     neg_r <= a[31];
 
                     r <= 32'd0;
-                    counter <= 5'd0;
+                    counter <= 4'd0;
 
                     busy <= 1'b1;
                 end
-            end             else if (busy) begin
+            end else if (busy) begin
                 q <= q_next;
                 r <= r_next;
 
-                if (counter == 5'd31) begin
+                if (counter == 4'd15) begin
                     quotient <= neg_q ? -q_next : q_next;
                     remainder <= neg_r ? -r_next : r_next;
 

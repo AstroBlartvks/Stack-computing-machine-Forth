@@ -64,10 +64,10 @@ async def check(dut, a, b):
         assert int(dut.busy.value) == 1
         assert int(dut.done.value) == 0
 
-        for cycle in range(32):
+        for cycle in range(16):
             await tick(dut)
 
-            if cycle < 31:
+            if cycle < 15:
                 assert int(dut.busy.value) == 1
                 assert int(dut.done.value) == 0
 
@@ -186,4 +186,3 @@ async def test_div_reset(dut):
     assert int(dut.remainder.value) == 0
 
     await check(dut, 42, 6)
-    

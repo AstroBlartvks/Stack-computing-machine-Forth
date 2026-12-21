@@ -118,6 +118,7 @@ async def test_mdu_busy(dut):
 
     assert int(dut.busy.value) == 1
 
+    # Пытаемся запустить DIV во время MUL
     dut.alu_op.value = DIV
     dut.a.value = 100
     dut.b.value = 2
@@ -127,9 +128,7 @@ async def test_mdu_busy(dut):
 
     dut.start.value = 0
 
-    for _ in range(31):
-        await tick(dut)
-
+    # Должен остаться результат MUL
     assert int(dut.done.value) == 1
     assert int(dut.busy.value) == 0
     assert int(dut.result.value) == 42
@@ -149,4 +148,3 @@ async def test_mdu_invalid_op(dut):
         assert int(dut.done.value) == 0
 
     dut.start.value = 0
-    

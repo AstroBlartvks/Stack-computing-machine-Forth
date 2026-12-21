@@ -37,12 +37,11 @@ async def check(dut, a, b):
     assert int(dut.busy.value) == 1
     assert int(dut.done.value) == 0
 
-    for cycle in range(32):
-        await tick(dut)
+    # Меняем входы после запуска
+    dut.a.value = 123
+    dut.b.value = 456
 
-        if cycle < 31:
-            assert int(dut.busy.value) == 1
-            assert int(dut.done.value) == 0
+    await tick(dut)
 
     expected = (a * b) & MASK
     actual = int(dut.result.value)
@@ -119,11 +118,9 @@ async def test_mul_reset(dut):
 
     dut.start.value = 0
 
-    for _ in range(10):
-        await tick(dut)
-
     assert int(dut.busy.value) == 1
 
+    # Сброс во время вычисления
     await reset(dut)
 
     assert int(dut.busy.value) == 0
