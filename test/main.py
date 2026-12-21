@@ -1,0 +1,830 @@
+import cocotb
+from cocotb.triggers import Timer
+
+from compiler.translator import translate
+from compiler.isa import to_bytes
+
+NOP     = 0x00000000
+HALT    = 0x01000000
+LIT     = 0x10000000
+ADD     = 0x20000000
+SUB     = 0x21000000
+LOAD    = 0x30000000
+STORE   = 0x31000000
+JMP     = 0x40000000
+JZ      = 0x41000000
+CALL    = 0x42000000
+RET     = 0x43000000
+
+DUP     = 0x11000000
+DROP    = 0x12000000
+SWAP    = 0x13000000
+OVER    = 0x14000000
+
+EQ      = 0x25000000
+LT      = 0x26000000
+GT      = 0x2A000000
+
+AND     = 0x27000000
+OR      = 0x28000000
+INVERT  = 0x29000000
+
+SHL     = 0x2B000000
+SHR     = 0x2C000000
+SAR     = 0x2D000000
+
+EXECUTE = 0x44000000
+TO_R    = 0x50000000
+R_FROM  = 0x51000000
+R_FETCH = 0x52000000
+
+ECALL     = 0x60000000
+MRET      = 0x61000000
+CSR_READ  = 0x62000000
+CSR_WRITE = 0x63000000
+
+MSTATUS  = 0
+MEPC     = 1
+MTVEC    = 2
+MSCRATCH = 3
+MCAUSE   = 4
+
+IN_PORT    = 0xFE0
+IN_STATUS  = 0xFE1
+OUT_PORT   = 0xFE2
+OUT_STATUS = 0xFE3
+
+MASK = 0xFFFFFFFF
+TRUE = MASK
+FALSE = 0
+
+
+def compile_words(source):
+    data = to_bytes(translate(source, include_runtime=False))
+
+    return [
+        int.from_bytes(data[i:i + 4], "big")
+        for i in range(0, len(data), 4)
+    ]
+
+
+def check_trap(dut, cause, mepc, mpp):
+    assert int(dut.u_cu.MODE.value) == 1
+    assert (int(dut.u_cu.MSTATUS.value) & 1) == mpp
+    assert int(dut.u_datapath.MCAUSE.value) == cause
+    assert int(dut.u_datapath.MEPC.value) == mepc
+
+
+def check_stack(dut, *expected):
+    dp = dut.u_datapath
+    ds = dp.u_datastack
+
+    assert int(ds.DSP.value) == len(expected)
+
+    if len(expected) >= 1:
+        assert int(dp.TOS.value) == expected[-1]
+
+    if len(expected) >= 2:
+        assert int(dp.NOS.value) == expected[-2]
+
+    for index, value in enumerate(expected[:-2], start=2):
+        assert int(ds.stack[index].value) == value
+
+
+async def check_linear_program(dut, program, *expected):
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.PC.value) == len(program) - 1
+
+    check_stack(dut, *expected)
+
+
+async def check_binary(dut, opcode, a, b, expected):
+    program = [
+        LIT, 123,
+        LIT, a,
+        LIT, b,
+        opcode,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 123, expected)
+
+
+@cocotb.test()
+async def test_compiled_program(dut):
+    source = "20 22 +"
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 42
+
+
+@cocotb.test()
+async def test_mul_main(dut):
+    source = "7 99 *"
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 7*99
+
+@cocotb.test()
+async def test_div_main(dut):
+    source = "17 4 /"
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 17//4
+
+@cocotb.test()
+async def test_mod_main(dut):
+    source = "1337 10 mod"
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 1337%10
+
+@cocotb.test()
+async def test_mul_div_mod_main(dut):
+    source = """13 3 / 13 3 mod 6 7 * halt"""
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    check_stack(dut, 4, 1, 42)
+
+@cocotb.test()
+async def test_mul_div_mod_sequence(dut):
+    source = """1337 10 mod 6 * 2 / halt"""
+
+    binary = to_bytes(translate(source, include_runtime=False))
+
+    program = [
+        int.from_bytes(binary[i:i + 4], "big")
+        for i in range(0, len(binary), 4)
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == (1337 % 10 * 6) // 2
+
+@cocotb.test()
+async def test_nop(dut):
+    program = [
+        LIT, 10,
+        LIT, 20,
+        NOP,
+        NOP,
+        NOP,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 10, 20)
+
+
+@cocotb.test()
+async def test_dup(dut):
+    program = [
+        LIT, 10,
+        LIT, 20,
+        DUP,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 10, 20, 20)
+
+
+@cocotb.test()
+async def test_drop(dut):
+    program = [
+        LIT, 10,
+        LIT, 20,
+        LIT, 30,
+        DROP,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 10, 20)
+
+
+@cocotb.test()
+async def test_swap(dut):
+    program = [
+        LIT, 10,
+        LIT, 20,
+        LIT, 30,
+        SWAP,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 10, 30, 20)
+
+
+@cocotb.test()
+async def test_over(dut):
+    program = [
+        LIT, 10,
+        LIT, 20,
+        LIT, 30,
+        OVER,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 10, 20, 30, 20)
+
+
+@cocotb.test()
+async def test_sub(dut):
+    for a, b, expected in (
+        (20, 5, 15),
+        (5, 20, 0xFFFFFFF1),
+        (10, 10, 0),
+        (0, 1, MASK),
+        (MASK, 1, 0xFFFFFFFE),
+    ):
+        await check_binary(dut, SUB, a, b, expected)
+
+
+@cocotb.test()
+async def test_eq(dut):
+    for a, b, expected in (
+        (10, 10, TRUE),
+        (10, 20, FALSE),
+        (20, 10, FALSE),
+        (MASK, MASK, TRUE),
+        (0, 0, TRUE),
+    ):
+        await check_binary(dut, EQ, a, b, expected)
+
+
+@cocotb.test()
+async def test_lt(dut):
+    for a, b, expected in (
+        (10, 20, TRUE),
+        (20, 10, FALSE),
+        (10, 10, FALSE),
+        (MASK, 0, TRUE),
+        (0, MASK, FALSE),
+        (0x80000000, 0x7FFFFFFF, TRUE),
+    ):
+        await check_binary(dut, LT, a, b, expected)
+
+
+@cocotb.test()
+async def test_gt(dut):
+    for a, b, expected in (
+        (20, 10, TRUE),
+        (10, 20, FALSE),
+        (10, 10, FALSE),
+        (0, MASK, TRUE),
+        (MASK, 0, FALSE),
+        (0x7FFFFFFF, 0x80000000, TRUE),
+    ):
+        await check_binary(dut, GT, a, b, expected)
+
+
+@cocotb.test()
+async def test_and(dut):
+    for a, b, expected in (
+        (0xAAAAAAAA, 0x55555555, 0),
+        (MASK, MASK, MASK),
+        (MASK, 0, 0),
+        (0xAAAA5555, 0xF0F00F0F, 0xA0A00505),
+    ):
+        await check_binary(dut, AND, a, b, expected)
+
+
+@cocotb.test()
+async def test_or(dut):
+    for a, b, expected in (
+        (0xAAAAAAAA, 0x55555555, MASK),
+        (MASK, 0, MASK),
+        (0, 0, 0),
+        (0xAAAA5555, 0xF0F00F0F, 0xFAFA5F5F),
+    ):
+        await check_binary(dut, OR, a, b, expected)
+
+
+@cocotb.test()
+async def test_invert(dut):
+    for value, expected in (
+        (0, MASK),
+        (MASK, 0),
+        (0xAAAAAAAA, 0x55555555),
+        (0x12345678, 0xEDCBA987),
+    ):
+        program = [
+            LIT, 123,
+            LIT, value,
+            INVERT,
+            HALT,
+        ]
+
+        await check_linear_program(
+            dut, program, 123, expected
+        )
+
+
+@cocotb.test()
+async def test_shl(dut):
+    for a, b, expected in (
+        (1, 0, 1),
+        (1, 1, 2),
+        (1, 31, 0x80000000),
+        (1, 32, 1),
+        (0x80000000, 1, 0),
+        (MASK, 4, 0xFFFFFFF0),
+    ):
+        await check_binary(dut, SHL, a, b, expected)
+
+
+@cocotb.test()
+async def test_shr(dut):
+    for a, b, expected in (
+        (0x80000000, 0, 0x80000000),
+        (0x80000000, 1, 0x40000000),
+        (0x80000000, 31, 1),
+        (0x80000000, 32, 0x80000000),
+        (MASK, 4, 0x0FFFFFFF),
+    ):
+        await check_binary(dut, SHR, a, b, expected)
+
+
+@cocotb.test()
+async def test_sar(dut):
+    for a, b, expected in (
+        (0x80000000, 1, 0xC0000000),
+        (0x80000000, 31, MASK),
+        (0x80000000, 32, 0x80000000),
+        (0x40000000, 1, 0x20000000),
+        (MASK, 10, MASK),
+        (0xFFFFFFF8, 1, 0xFFFFFFFC),
+    ):
+        await check_binary(dut, SAR, a, b, expected)
+
+
+@cocotb.test()
+async def test_execute(dut):
+    program = [
+        LIT, 10,
+        LIT, 9,
+        EXECUTE,
+        LIT, 2,
+        ADD,
+        HALT,
+        LIT, 20,
+        ADD,
+        RET,
+    ]
+
+    await run_program(dut, program)
+
+    check_stack(dut, 32)
+
+    assert int(dut.u_datapath.PC.value) == 8
+    assert int(dut.u_datapath.TORS.value) == 0
+    assert int(dut.u_datapath.u_returnstack.RSP.value) == 0
+
+
+@cocotb.test()
+async def test_to_r(dut):
+    program = [
+        LIT, 10,
+        LIT, 20,
+        LIT, 30,
+        TO_R,
+        TO_R,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 10)
+
+    assert int(dut.u_datapath.TORS.value) == 20
+    assert int(dut.u_datapath.u_returnstack.RSP.value) == 2
+
+
+@cocotb.test()
+async def test_r_from(dut):
+    program = [
+        LIT, 10,
+        LIT, 20,
+        LIT, 30,
+        TO_R,
+        TO_R,
+        R_FROM,
+        R_FROM,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 10, 20, 30)
+
+    assert int(dut.u_datapath.TORS.value) == 0
+    assert int(dut.u_datapath.u_returnstack.RSP.value) == 0
+
+
+@cocotb.test()
+async def test_r_fetch(dut):
+    program = [
+        LIT, 10,
+        LIT, 20,
+        TO_R,
+        R_FETCH,
+        R_FETCH,
+        HALT,
+    ]
+
+    await check_linear_program(dut, program, 10, 20, 20)
+
+    assert int(dut.u_datapath.TORS.value) == 20
+    assert int(dut.u_datapath.u_returnstack.RSP.value) == 1
+
+
+async def tick(dut):
+    dut.clk.value = 0
+    await Timer(5, unit="ns")
+
+    rx_pop = int(dut.rx_pop.value)
+
+    dut.clk.value = 1
+    await Timer(5, unit="ns")
+
+    return rx_pop
+
+
+async def reset(dut):
+    dut.rst.value = 1
+    dut.rx_data.value = 0
+    dut.rx_valid.value = 0
+    dut.tx_ready.value = 0
+
+    await tick(dut)
+
+    dut.rst.value = 0
+
+
+async def run_program(dut, program, rx_data=None):
+    await reset(dut)
+
+    for addr, word in enumerate(program):
+        dut.u_ram.memory[addr].value = word
+
+    if rx_data is not None:
+        dut.rx_data.value = rx_data
+        dut.rx_valid.value = 1
+
+    rx_count = 0
+
+    for cycle in range(1000):
+        rx_pop = await tick(dut)
+
+        if rx_pop:
+            rx_count += 1
+            dut.rx_valid.value = 0
+
+        if int(dut.Halt.value) == 1:
+            dut._log.info(
+                f"HALT через {cycle + 1} тактов"
+            )
+            return rx_count
+
+    raise AssertionError("Процессор не остановился")
+
+
+@cocotb.test()
+async def test_main(dut):
+    program = [
+        LIT, 20,
+        LIT, 22,
+        ADD,
+        LIT, OUT_PORT,
+        STORE,
+        HALT,
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.tx_valid.value) == 1
+    assert int(dut.tx_data.value) == 42
+
+
+@cocotb.test()
+async def test_jmp(dut):
+    program = [
+        JMP | 3,    
+        HALT,       
+        NOP,        
+        LIT,        
+        42,         
+        HALT,       
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 42
+    assert int(dut.u_datapath.PC.value) == 5
+
+
+@cocotb.test()
+async def test_jz_taken(dut):
+    program = [
+        LIT,        
+        123,        
+
+        LIT,        
+        0,          
+
+        JZ | 8,     
+
+        LIT,        
+        11,         
+        HALT,       
+
+        LIT,        
+        22,         
+        HALT,       
+]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 22
+    assert int(dut.u_datapath.NOS.value) == 123
+    assert int(dut.u_datapath.PC.value) == 10
+
+
+@cocotb.test()
+async def test_jz_not_taken(dut):
+    program = [
+        LIT,        
+        123,        
+
+        LIT,        
+        1,          
+
+        JZ | 8,     
+
+        LIT,        
+        11,         
+        HALT,       
+
+        LIT,        
+        22,         
+        HALT,       
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 11
+    assert int(dut.u_datapath.NOS.value) == 123
+    assert int(dut.u_datapath.PC.value) == 7
+
+
+@cocotb.test()
+async def test_call_ret(dut):
+    program = [
+        LIT,        
+        10,         
+        CALL | 7,   
+
+        LIT,        
+        2,          
+        ADD,        
+        HALT,       
+
+        LIT,        
+        20,         
+        ADD,        
+        CALL | 12,  
+        RET,
+
+        LIT,        
+        3,          
+        ADD,        
+        RET,
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.TOS.value) == 35
+    assert int(dut.u_datapath.PC.value) == 6
+
+    assert int(dut.u_datapath.TORS.value) == 0
+    assert int(dut.u_datapath.u_returnstack.RSP.value) == 0
+
+
+@cocotb.test()
+async def test_ram_load_store(dut):
+    address = 0x100
+    value = 0xDEADBEEF
+
+    program = [
+        LIT, 123,     
+
+        LIT, value,
+        LIT, address,
+        STORE,
+
+        LIT, address,
+        LOAD,
+
+        HALT,
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_ram.memory[address].value) == value
+    assert int(dut.u_datapath.TOS.value) == value
+    assert int(dut.u_datapath.NOS.value) == 123
+
+
+@cocotb.test()
+async def test_mmio_rx_tx(dut):
+    value = 0x12345678
+
+    program = [
+        LIT, IN_STATUS,
+        LOAD,
+        LIT, IN_PORT,
+        LOAD,
+        LIT, OUT_PORT,
+        STORE,
+        LIT, IN_STATUS,
+        LOAD,
+        HALT,
+    ]
+
+    rx_count = await run_program(
+        dut, program, rx_data=value
+    )
+
+    assert rx_count == 1
+
+    assert int(dut.tx_valid.value) == 1
+    assert int(dut.tx_data.value) == value
+
+    assert int(dut.u_datapath.NOS.value) == 1
+    assert int(dut.u_datapath.TOS.value) == 0
+
+
+@cocotb.test()
+async def test_mmio_out_status(dut):
+    program = [
+        LIT, OUT_STATUS,
+        LOAD,
+        LIT, 42,
+        LIT, OUT_PORT,
+        STORE,
+        LIT, OUT_STATUS,
+        LOAD,
+        HALT,
+    ]
+
+    await run_program(dut, program)
+
+    assert int(dut.u_datapath.NOS.value) == 1
+    assert int(dut.u_datapath.TOS.value) == 0
+
+    assert int(dut.tx_valid.value) == 1
+    assert int(dut.tx_data.value) == 42
+
+    for _ in range(10):
+        await tick(dut)
+
+        assert int(dut.tx_valid.value) == 1
+        assert int(dut.tx_data.value) == 42
+
+    dut.tx_ready.value = 1
+
+    await tick(dut)
+    assert int(dut.tx_valid.value) == 0
+    assert int(dut.Halt.value) == 1
+
+
+@cocotb.test()
+async def test_csr_stack(dut):
+    program = compile_words("""
+        10 20 30
+        1337 mscratch csr!
+        mscratch csr@
+        halt
+    """)
+
+    await run_program(dut, program)
+    check_stack(dut, 10, 20, 30, 1337)
+    assert int(dut.u_datapath.MSCRATCH.value) == 1337
+
+
+@cocotb.test()
+async def test_ecall_machine(dut):
+    program = compile_words("""
+        : handler
+            mcause csr@
+            mepc csr@ 1 + mepc csr!
+            mret
+        ;
+        ' handler mtvec csr!
+        31 ecall +
+        halt""")
+
+    await run_program(dut, program)
+    check_stack(dut, 42)
+    check_trap(dut, 11, program.index(ECALL) + 1, 1)
+    assert int(dut.u_datapath.PC.value) == len(program) - 1
+
+
+@cocotb.test()
+async def test_ecall_user_return(dut):
+    program = compile_words("""
+        : handler
+            dup 0 = if
+                drop halt
+            then
+            drop 1 +
+            mcause csr@
+            mepc csr@ 1 + mepc csr!
+            mret
+        ;
+        : user
+            41 1 ecall
+            0 ecall
+        ;
+        ' handler mtvec csr!
+        ' user mepc csr!
+        mret""")
+
+    await run_program(dut, program)
+    check_stack(dut, 42, 8)
+    second = program.index(ECALL, program.index(ECALL) + 1)
+    check_trap(dut, 8, second, 0)
+
+
+@cocotb.test()
+async def test_user_illegal(dut):
+    for op in (HALT, MRET, CSR_READ | MEPC, CSR_WRITE | MSCRATCH,):
+        program = [
+            LIT, 10,
+            CSR_WRITE | MTVEC,
+            LIT, 9,
+            CSR_WRITE | MEPC,
+            LIT, 42,
+            MRET,
+            op,
+            HALT,
+        ]
+
+        await run_program(dut, program)
+        check_trap(dut, 2, 9, 0)
+        check_stack(dut, 42)
+        assert int(dut.u_datapath.MSCRATCH.value) == 0
+
+
+@cocotb.test()
+async def test_machine_illegal(dut):
+    for op in (0xFF000000, CSR_WRITE | MSTATUS, CSR_WRITE | MCAUSE, CSR_READ | 5, CSR_READ | 8, CSR_WRITE | 11,):
+        program = [
+            LIT, 7,
+            CSR_WRITE | MTVEC,
+            LIT, 42,
+            op,
+            NOP,
+            HALT,
+        ]
+
+        await run_program(dut, program)
+        check_trap(dut, 2, 5, 1)
+        check_stack(dut, 42)
+        assert int(dut.u_datapath.MSCRATCH.value) == 0
+
