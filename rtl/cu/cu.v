@@ -38,10 +38,12 @@ module cu (
     output wire latchMSCRATCH,
     output wire latchMCAUSE,
     output wire MepcSel,
-    output wire [3:0] CauseSel
+    output wire [3:0] CauseSel,
+    input wire [23:0] csr_operand,
 );
-
     reg [63:0] MPROGRAM [0:511];
+
+    wire csr_write;
 
     reg MODE;
     reg [31:0] MSTATUS;
@@ -95,12 +97,13 @@ module cu (
 
     assign SetMode = microinstruction[37:36];
     assign latchMPP = microinstruction[38];
-    assign latchMEPC = microinstruction[40] & micro_commit;
-    assign latchMTVEC = microinstruction[41] & micro_commit;
-    assign latchMSCRATCH = microinstruction[42] & micro_commit;
+    assign latchMEPC = (microinstruction[40] & micro_commit) | (csr_write && csr_operand == 24'd1);
+    assign latchMTVEC = csr_write && csr_operand == 24'd2;
+    assign latchMSCRATCH = csr_write && csr_operand == 24'd3;
     assign latchMCAUSE = microinstruction[43] & micro_commit;
     assign MepcSel = microinstruction[47];
     assign CauseSel = microinstruction[51:48];
+    assign csr_write = microinstruction[44] & micro_commit;
 
     localparam LATCH_PC   = 64'd1 << 0;
     localparam LATCH_IR   = 64'd1 << 1;
@@ -193,11 +196,7 @@ module cu (
     localparam LATCH_MTVEC = 64'd1 << 41;
     localparam LATCH_MSCRATCH = 64'd1 << 42;
     localparam LATCH_MCAUSE = 64'd1 << 43;
-    localparam CSR_MSTATUS = 64'd0 << 44;
-    localparam CSR_MEPC = 64'd1 << 44;
-    localparam CSR_MTVEC = 64'd2 << 44;
-    localparam CSR_MSCRATCH = 64'd3 << 44;
-    localparam CSR_MCAUSE = 64'd4 << 44;
+    localparam CSR_WRITE_EN = 64'd1 << 44;
 
     localparam MEPC_PC = 64'd0 << 47;
     localparam MEPC_TOS = 64'd1 << 47;
@@ -205,11 +204,11 @@ module cu (
     localparam CAUSE_ILLEGAL = 64'd2  << 48;
     localparam CAUSE_UMODE   = 64'd8  << 48;
     localparam CAUSE_MMODE   = 64'd11 << 48;
-    
 
     lut u_lut(
         .opcode(opcode),
         .MODE(MODE),
+        .csr_operand(csr_operand),
         .MPC_OF_OPCODE(next_to_mpcSel)
     );
 
@@ -386,32 +385,33 @@ module cu (
                         LATCH_PC | PC_INC | FETCH;
 
         // ECALL UM
-        MPROGRAM[69] = LATCH_MEPC | MEPC_PC |
-               LATCH_MCAUSE | CAUSE_UMODE |
-               LATCH_MPP | SETMODE_SET_M |
-               LATCH_PC | PC_MTVEC | FETCH;
+        MPROGRAM[69] =  LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | CAUSE_UMODE | LATCH_MPP | SETMODE_SET_M |
+                        LATCH_PC | PC_MTVEC | FETCH;
         
         // MRET
-        MPROGRAM[70] = SETMODE_LOAD_MPP |
-               LATCH_PC | PC_MEPC | FETCH;
+        MPROGRAM[70] =  SETMODE_LOAD_MPP |
+                        LATCH_PC | PC_MEPC | FETCH;
 
         // CSR_READ
-        MPROGRAM[71] = DS_PUSH |
-               LATCH_NOS | NOS_TOS |
-               LATCH_TOS | TOS_CSR |
-               LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[71] =  DS_PUSH | LATCH_NOS | NOS_TOS | LATCH_TOS | TOS_CSR |
+                        LATCH_PC | PC_INC | FETCH;
+
+        // CSR_WRITE
+        MPROGRAM[72] =  CSR_WRITE_EN | MEPC_TOS | DS_POP | LATCH_TOS | TOS_NOS | NEXT;
+        MPROGRAM[73] =  LATCH_NOS | NOS_DS |
+                        LATCH_PC | PC_INC | FETCH;
 
         //illegal
-        MPROGRAM[74] = LATCH_MEPC | MEPC_PC |
-               LATCH_MCAUSE | CAUSE_ILLEGAL |
-               LATCH_MPP | SETMODE_SET_M |
-               LATCH_PC | PC_MTVEC | FETCH;
+        MPROGRAM[74] =  LATCH_MEPC | MEPC_PC |
+                        LATCH_MCAUSE | CAUSE_ILLEGAL |
+                        LATCH_MPP | SETMODE_SET_M |
+                        LATCH_PC | PC_MTVEC | FETCH;
 
         // ECALL MM
-        MPROGRAM[75] = LATCH_MEPC | MEPC_PC |
-               LATCH_MCAUSE | CAUSE_MMODE |
-               LATCH_MPP | SETMODE_SET_M |
-               LATCH_PC | PC_MTVEC | FETCH;
+        MPROGRAM[75] =  LATCH_MEPC | MEPC_PC |
+                        LATCH_MCAUSE | CAUSE_MMODE |
+                        LATCH_MPP | SETMODE_SET_M |
+                        LATCH_PC | PC_MTVEC | FETCH;
                    
     end
 

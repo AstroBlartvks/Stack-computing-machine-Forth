@@ -53,7 +53,8 @@ module datapath (
     input wire latchMSCRATCH,
     input wire latchMCAUSE,
     input wire MepcSel,
-    input wire [3:0] CauseSel
+    input wire [3:0] CauseSel,
+    output wire [23:0] csr_operand,
 );
     reg [31:0] MEPC;
     wire [31:0] next_to_MEPC;
@@ -76,6 +77,7 @@ module datapath (
     reg [31:0] MDR;
     reg [31:0] PC;
     reg [31:0] IR;
+    assign csr_operand = IR[23:0];
 
     wire [31:0] tos_next;
     wire [31:0] nos_next;

@@ -18,6 +18,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
     output wire [31:0] dbg_pc, dbg_tos, dbg_nos, dbg_tors
 
 );
+    wire [23:0] csr_operand;
     wire [3:0] CauseSel;
     wire MepcSel;
     wire latchMEPC;
@@ -119,7 +120,8 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .latchMSCRATCH(latchMSCRATCH),
         .latchMCAUSE(latchMCAUSE),
         .MepcSel(MepcSel),
-        .CauseSel(CauseSel)
+        .CauseSel(CauseSel),
+        .csr_operand(csr_operand)
     );
 
     datapath u_datapath (
@@ -175,7 +177,8 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .latchMSCRATCH(latchMSCRATCH),
         .latchMCAUSE(latchMCAUSE),
         .MepcSel(MepcSel),
-        .CauseSel(CauseSel)
+        .CauseSel(CauseSel),
+        .csr_operand(csr_operand)
     );
 
     address_decoder u_address_decoder (
