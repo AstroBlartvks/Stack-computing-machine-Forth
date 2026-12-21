@@ -11,7 +11,7 @@ module cu (
 
     output wire [3:0] alu_op,
     output wire [1:0] NosSel,
-    output wire [1:0] TosSel,
+    output wire [2:0] TosSel,
     output wire MarSel,
     output wire [1:0] MdrSel,
     output wire [2:0] PcSel,
@@ -24,14 +24,31 @@ module cu (
     output wire latchMDR,
     output wire latchPC,
     output wire latchTORS,
-
+    
     output wire mdu_start,
     output wire [1:0] mem_request_rd_wr,
     output wire [1:0] stall_sel,
-    output wire Halt
+    output wire Halt,
+
+    output wire out_MODE,
+    output wire [31:0] out_MSTATUS
 );
 
     reg [63:0] MPROGRAM [0:511];
+
+    reg MODE;
+    wire next_to_MODE;
+    reg [31:0] MSTATUS;
+    wire [31:0] next_to_MSTATUS;
+    wire next_to_MSTATUS_MPP;
+    wire [1:0] SetMode;
+    wire latchMPP;
+
+    assign next_to_MSTATUS_MPP = MODE;
+    assign next_to_MODE = MSTATUS[0];
+    assign out_MODE = MODE;
+    assign out_MSTATUS = MSTATUS;
+
     wire [63:0] microinstruction;
     reg [8:0] mpc;
     wire [8:0] next_to_mpc;
@@ -65,12 +82,16 @@ module cu (
     assign stall_sel = microinstruction[20:19];
 
     assign NosSel = microinstruction[22:21];
-    assign TosSel = microinstruction[24:23];
+    // вот и свободный бит пригодился
+    assign TosSel = {microinstruction[39], microinstruction[24:23]};
     assign MarSel = microinstruction[25];
     assign MdrSel = microinstruction[27:26];
     assign PcSel = microinstruction[30:28];
     assign TorsSel = microinstruction[32:31];
     assign latchTORS = microinstruction[34] & micro_commit;
+
+    assign SetMode = microinstruction[37:36];
+    assign latchMPP = microinstruction[38];
 
     localparam LATCH_PC   = 64'd1 << 0;
     localparam LATCH_IR   = 64'd1 << 1;
@@ -125,6 +146,7 @@ module cu (
     localparam TOS_MDR   = 64'd1 << 23;
     localparam TOS_NOS   = 64'd2 << 23;
     localparam TOS_TORS  = 64'd3 << 23;
+    localparam TOS_CSR   = 64'd1 << 39;
 
     localparam MAR_TOS = 64'd0 << 25;
     localparam MAR_PC  = 64'd1 << 25;
@@ -151,8 +173,17 @@ module cu (
     localparam HALT      = 64'd1 << 33;
     localparam MDU_START = 64'd1 << 35;
 
+    localparam SETMODE_HOLD     = 64'd0 << 36;
+    localparam SETMODE_SET_U    = 64'd1 << 36;
+    localparam SETMODE_SET_M    = 64'd2 << 36;
+    localparam SETMODE_LOAD_MPP = 64'd3 << 36;
+
+    localparam LATCH_MPP = 64'd1 << 38;
+    
+
     lut u_lut(
         .opcode(opcode),
+        .MODE(MODE),
         .MPC_OF_OPCODE(next_to_mpcSel)
     );
 
@@ -331,10 +362,25 @@ module cu (
     end
 
     always @(posedge clk) begin
-        if (rst)
+        if (rst) begin
             mpc <= 9'd0;
-        else if (latchMpc)
-            mpc <= next_to_mpc;
+            MODE <= 1'b1;
+            MSTATUS <= 32'd0;
+
+        end else if (micro_commit) begin
+            if (latchMpc)
+                mpc <= next_to_mpc;
+
+            case (SetMode)
+                2'b01: MODE <= 1'b0;
+                2'b10: MODE <= 1'b1;
+                2'b11: MODE <= MSTATUS[0];
+                default: ;
+            endcase
+
+            if (latchMPP)
+                MSTATUS[0] <= MODE;
+        end
     end
 
 
