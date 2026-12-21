@@ -38,6 +38,17 @@ TO_R    = 0x50000000
 R_FROM  = 0x51000000
 R_FETCH = 0x52000000
 
+ECALL     = 0x60000000
+MRET      = 0x61000000
+CSR_READ  = 0x62000000
+CSR_WRITE = 0x63000000
+
+MSTATUS  = 0
+MEPC     = 1
+MTVEC    = 2
+MSCRATCH = 3
+MCAUSE   = 4
+
 IN_PORT    = 0xFE0
 IN_STATUS  = 0xFE1
 OUT_PORT   = 0xFE2
@@ -46,6 +57,22 @@ OUT_STATUS = 0xFE3
 MASK = 0xFFFFFFFF
 TRUE = MASK
 FALSE = 0
+
+
+def compile_words(source):
+    data = to_bytes(translate(source, include_runtime=False))
+
+    return [
+        int.from_bytes(data[i:i + 4], "big")
+        for i in range(0, len(data), 4)
+    ]
+
+
+def check_trap(dut, cause, mepc, mpp):
+    assert int(dut.u_cu.MODE.value) == 1
+    assert (int(dut.u_cu.MSTATUS.value) & 1) == mpp
+    assert int(dut.u_datapath.MCAUSE.value) == cause
+    assert int(dut.u_datapath.MEPC.value) == mepc
 
 
 def check_stack(dut, *expected):
@@ -650,16 +677,12 @@ async def test_mmio_rx_tx(dut):
     program = [
         LIT, IN_STATUS,
         LOAD,
-
         LIT, IN_PORT,
         LOAD,
-
         LIT, OUT_PORT,
         STORE,
-        
         LIT, IN_STATUS,
         LOAD,
-
         HALT,
     ]
 
@@ -681,14 +704,11 @@ async def test_mmio_out_status(dut):
     program = [
         LIT, OUT_STATUS,
         LOAD,
-
         LIT, 42,
         LIT, OUT_PORT,
         STORE,
-
         LIT, OUT_STATUS,
         LOAD,
-
         HALT,
     ]
 
@@ -709,6 +729,102 @@ async def test_mmio_out_status(dut):
     dut.tx_ready.value = 1
 
     await tick(dut)
-
     assert int(dut.tx_valid.value) == 0
     assert int(dut.Halt.value) == 1
+
+
+@cocotb.test()
+async def test_csr_stack(dut):
+    program = compile_words("""
+        10 20 30
+        1337 mscratch csr!
+        mscratch csr@
+        halt
+    """)
+
+    await run_program(dut, program)
+    check_stack(dut, 10, 20, 30, 1337)
+    assert int(dut.u_datapath.MSCRATCH.value) == 1337
+
+
+@cocotb.test()
+async def test_ecall_machine(dut):
+    program = compile_words("""
+        : handler
+            mcause csr@
+            mepc csr@ 1 + mepc csr!
+            mret
+        ;
+        ' handler mtvec csr!
+        31 ecall +
+        halt""")
+
+    await run_program(dut, program)
+    check_stack(dut, 42)
+    check_trap(dut, 11, program.index(ECALL) + 1, 1)
+    assert int(dut.u_datapath.PC.value) == len(program) - 1
+
+
+@cocotb.test()
+async def test_ecall_user_return(dut):
+    program = compile_words("""
+        : handler
+            dup 0 = if
+                drop halt
+            then
+            drop 1 +
+            mcause csr@
+            mepc csr@ 1 + mepc csr!
+            mret
+        ;
+        : user
+            41 1 ecall
+            0 ecall
+        ;
+        ' handler mtvec csr!
+        ' user mepc csr!
+        mret""")
+
+    await run_program(dut, program)
+    check_stack(dut, 42, 8)
+    second = program.index(ECALL, program.index(ECALL) + 1)
+    check_trap(dut, 8, second, 0)
+
+
+@cocotb.test()
+async def test_user_illegal(dut):
+    for op in (HALT, MRET, CSR_READ | MEPC, CSR_WRITE | MSCRATCH,):
+        program = [
+            LIT, 10,
+            CSR_WRITE | MTVEC,
+            LIT, 9,
+            CSR_WRITE | MEPC,
+            LIT, 42,
+            MRET,
+            op,
+            HALT,
+        ]
+
+        await run_program(dut, program)
+        check_trap(dut, 2, 9, 0)
+        check_stack(dut, 42)
+        assert int(dut.u_datapath.MSCRATCH.value) == 0
+
+
+@cocotb.test()
+async def test_machine_illegal(dut):
+    for op in (0xFF000000, CSR_WRITE | MSTATUS, CSR_WRITE | MCAUSE, CSR_READ | 5, CSR_READ | 8, CSR_WRITE | 11,):
+        program = [
+            LIT, 7,
+            CSR_WRITE | MTVEC,
+            LIT, 42,
+            op,
+            NOP,
+            HALT,
+        ]
+
+        await run_program(dut, program)
+        check_trap(dut, 2, 5, 1)
+        check_stack(dut, 42)
+        assert int(dut.u_datapath.MSCRATCH.value) == 0
+

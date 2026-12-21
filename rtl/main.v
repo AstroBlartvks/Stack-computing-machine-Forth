@@ -18,6 +18,16 @@ module main #(parameter DEBUG_ENABLE = 0)(
     output wire [31:0] dbg_pc, dbg_tos, dbg_nos, dbg_tors
 
 );
+    wire [23:0] csr_operand;
+    wire [3:0] CauseSel;
+    wire MepcSel;
+    wire latchMEPC;
+    wire latchMTVEC;
+    wire latchMSCRATCH;
+    wire latchMCAUSE;
+
+    wire MODE;
+    wire [31:0] MSTATUS;
 
     wire mdu_start;
     wire DStackPush;
@@ -28,7 +38,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
     wire [3:0] alu_op;
 
     wire [1:0] NosSel;
-    wire [1:0] TosSel;
+    wire [2:0] TosSel;
     wire MarSel;
     wire [1:0] MdrSel;
     wire [2:0] PcSel;
@@ -100,7 +110,18 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .mdu_start(mdu_start),
         .mem_request_rd_wr(mem_request_rd_wr),
         .stall_sel(stall_sel),
-        .Halt(Halt)
+        .Halt(Halt),
+
+        .out_MODE(MODE),
+        .out_MSTATUS(MSTATUS),
+
+        .latchMEPC(latchMEPC),
+        .latchMTVEC(latchMTVEC),
+        .latchMSCRATCH(latchMSCRATCH),
+        .latchMCAUSE(latchMCAUSE),
+        .MepcSel(MepcSel),
+        .CauseSel(CauseSel),
+        .csr_operand(csr_operand)
     );
 
     datapath u_datapath (
@@ -146,7 +167,18 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .dbg_pc(dbg_pc), 
         .dbg_tos(dbg_tos),
         .dbg_nos(dbg_nos), 
-        .dbg_tors(dbg_tors)
+        .dbg_tors(dbg_tors),
+
+        .MODE(MODE),
+        .MSTATUS(MSTATUS),
+
+        .latchMEPC(latchMEPC),
+        .latchMTVEC(latchMTVEC),
+        .latchMSCRATCH(latchMSCRATCH),
+        .latchMCAUSE(latchMCAUSE),
+        .MepcSel(MepcSel),
+        .CauseSel(CauseSel),
+        .csr_operand(csr_operand)
     );
 
     address_decoder u_address_decoder (

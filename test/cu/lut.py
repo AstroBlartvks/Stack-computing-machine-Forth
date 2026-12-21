@@ -40,20 +40,27 @@ OPCODES = {
     0x50: 55,   # TO_R
     0x51: 57,   # R_FROM
     0x52: 59,   # R_FETCH
+
+    0x60: 75,   #ECALL MM
+    0x61: 70,   #MRET
+    0x62: 71,   #CSR_READ
+    0x63: 72,   #CSR_WRITE
 }
 
-U_HALT = 6
+U_ILLEGAL = 74
 
 
-async def check(dut, opcode, expected):
+async def check(dut, opcode, expected, mode=1, operand=1):
     dut.opcode.value = opcode
+    dut.MODE.value = mode
+    dut.csr_operand.value = operand
 
     await Timer(1, unit="ns")
 
     actual = int(dut.MPC_OF_OPCODE.value)
 
     assert actual == expected, (
-        f"LUT ошибка: opcode=0x{opcode:02X}, "
+        f"opcode={opcode:#04x}, MODE={mode}, "
         f"ожидал mPC={expected}, получил mPC={actual}"
     )
 
@@ -74,9 +81,24 @@ async def test_unknown_opcodes(dut):
 
     for opcode in range(256):
         if opcode not in OPCODES:
-            await check(dut, opcode, U_HALT)
+            await check(dut, opcode, U_ILLEGAL)
             count += 1
 
     dut._log.info(
         f"Все {count} неизвестных opcode проверены"
     )
+
+@cocotb.test()
+async def test_privileges(dut):
+    await check(dut, 0x60, 69, mode=0)
+    await check(dut, 0x60, 75, mode=1)
+
+    for op in (0x01, 0x61, 0x62, 0x63):
+        await check(dut, op, U_ILLEGAL, mode=0)
+
+    for addr in (0, 1, 2, 3, 4, 5, 8, 11, 0xFFFFFF):
+        read = 71 if addr <= 4 else U_ILLEGAL
+        write = 72 if addr in (1, 2, 3) else U_ILLEGAL
+
+        await check(dut, 0x62, read, operand=addr)
+        await check(dut, 0x63, write, operand=addr)

@@ -2,6 +2,8 @@
 
 module lut (
     input wire [7:0] opcode,
+    input wire MODE,
+    input wire [23:0] csr_operand,
     output reg [8:0] MPC_OF_OPCODE
 );
 
@@ -52,6 +54,14 @@ module lut (
     localparam U_R_FROM  = 9'd57;
     localparam U_R_FETCH = 9'd59;
 
+    // Системные вызовы
+    localparam U_ECALL_U   = 9'd69;
+    localparam U_MRET      = 9'd70;
+    localparam U_CSR_READ  = 9'd71;
+    localparam U_CSR_WRITE = 9'd72;
+    localparam U_ILLEGAL   = 9'd74;
+    localparam U_ECALL_M   = 9'd75;
+
 
 
     always @(*) begin
@@ -59,7 +69,7 @@ module lut (
 
             // Системные
             8'h00: MPC_OF_OPCODE = U_NOP;
-            8'h01: MPC_OF_OPCODE = U_HALT;
+            8'h01: MPC_OF_OPCODE = MODE ? U_HALT : U_ILLEGAL;
 
             // Стек данных
             8'h10: MPC_OF_OPCODE = U_LIT;
@@ -104,7 +114,13 @@ module lut (
             8'h51: MPC_OF_OPCODE = U_R_FROM;
             8'h52: MPC_OF_OPCODE = U_R_FETCH;
 
-            default: MPC_OF_OPCODE = U_HALT;
+            // Системные вызовы
+            8'h60: MPC_OF_OPCODE = MODE ? U_ECALL_M : U_ECALL_U;
+            8'h61: MPC_OF_OPCODE = MODE ? U_MRET : U_ILLEGAL;
+            8'h62: MPC_OF_OPCODE = (MODE && csr_operand <= 24'd4) ? U_CSR_READ : U_ILLEGAL;
+            8'h63: MPC_OF_OPCODE = (MODE && csr_operand >= 24'd1 && csr_operand <= 24'd3) ? U_CSR_WRITE : U_ILLEGAL;
+
+            default: MPC_OF_OPCODE = U_ILLEGAL;
 
         endcase
     end

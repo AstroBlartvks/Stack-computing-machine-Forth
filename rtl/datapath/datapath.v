@@ -12,7 +12,7 @@ module datapath (
     input wire [1:0] NosSel,
 
     input wire latchTOS,
-    input wire [1:0] TosSel,
+    input wire [2:0] TosSel,
 
     input wire latchIR,
 
@@ -43,13 +43,32 @@ module datapath (
     output wire [31:0] dbg_pc, 
     output wire [31:0] dbg_tos, 
     output wire [31:0] dbg_nos, 
-    output wire [31:0] dbg_tors
-);
+    output wire [31:0] dbg_tors,
 
-    assign dbg_pc = PC;
-    assign dbg_tos = TOS;
-    assign dbg_nos = NOS;
-    assign dbg_tors = TORS;
+    input wire MODE,
+    input wire [31:0] MSTATUS,
+
+    input wire latchMEPC,
+    input wire latchMTVEC,
+    input wire latchMSCRATCH,
+    input wire latchMCAUSE,
+    input wire MepcSel,
+    input wire [3:0] CauseSel,
+    output wire [23:0] csr_operand
+);
+    reg [31:0] MEPC;
+    wire [31:0] next_to_MEPC;
+
+    reg [31:0] MTVEC;
+    wire [31:0] next_to_MTVEC;
+
+    reg [31:0] MSCRATCH;
+    wire [31:0] next_to_MSCRATCH;
+
+    reg [31:0] MCAUSE;
+    wire [31:0] next_to_MCAUSE;
+
+    wire [31:0] CSR;
 
     reg [31:0] TOS;
     reg [31:0] NOS;
@@ -58,6 +77,7 @@ module datapath (
     reg [31:0] MDR;
     reg [31:0] PC;
     reg [31:0] IR;
+    assign csr_operand = IR[23:0];
 
     wire [31:0] tos_next;
     wire [31:0] nos_next;
@@ -85,6 +105,11 @@ module datapath (
 
     assign mem_addr = MAR;
     assign mem_data_in = MDR;
+
+    assign dbg_pc = PC;
+    assign dbg_tos = TOS;
+    assign dbg_nos = NOS;
+    assign dbg_tors = TORS;
 
     extTo32 u_extTo32 (
         .data_in(IR[23:0]),
@@ -177,9 +202,9 @@ module datapath (
         .C(TORS),
         .D(extended_operand),
         .E(jz_target),
-        .F(PC),
-        .G(PC),
-        .H(32'd0),
+        .F(32'd0),
+        .G(MEPC),
+        .H(MTVEC),
         .SEL(PcSel),
         .Y(pc_next)
     );
@@ -221,15 +246,44 @@ module datapath (
     );
 
     // TOS 
-    mux4 #(
+    mux8 #(
         .WIDTH(32)
     ) u_tos_mux (
         .A(alu_to_mux_TosSel),
         .B(MDR),
         .C(NOS),
         .D(TORS),
+        .E(CSR),
+        .F(32'd0),
+        .G(32'd0),
+        .H(32'd0),
         .SEL(TosSel),
         .Y(tos_next)
+    );
+
+    // все для ecall'ов
+    assign next_to_MEPC = MepcSel ? TOS : PC;
+    assign next_to_MTVEC = TOS;
+    assign next_to_MSCRATCH = TOS;
+    assign next_to_MCAUSE = {28'd0, CauseSel};
+
+    wire [2:0] csr_addr;
+    assign csr_addr = IR[2:0];
+
+    // CSR Mux
+    mux8 #(
+        .WIDTH(32)
+    ) u_csr_mux (
+        .A(MSTATUS),
+        .B(MEPC),
+        .C(MTVEC),
+        .D(MSCRATCH),
+        .E(MCAUSE),
+        .F(32'd0),
+        .G(32'd0),
+        .H(32'd0),
+        .SEL(csr_addr),
+        .Y(CSR)
     );
 
     always @(posedge clk) begin
@@ -241,6 +295,10 @@ module datapath (
             MDR  <= 32'd0;
             PC   <= 32'd0;
             IR   <= 32'd0;
+            MEPC     <= 32'd0;
+            MTVEC    <= 32'd0;
+            MSCRATCH <= 32'd0;
+            MCAUSE   <= 32'd0;
         end else begin
             if (latchTOS)
                 TOS <= tos_next;
@@ -262,6 +320,18 @@ module datapath (
 
             if (latchIR)
                 IR <= MDR;
+
+            if (latchMEPC)
+                MEPC <= next_to_MEPC;
+            
+            if (latchMTVEC)
+                MTVEC <= next_to_MTVEC;
+            
+            if (latchMSCRATCH)
+                MSCRATCH <= next_to_MSCRATCH;
+            
+            if (latchMCAUSE)
+                MCAUSE <= next_to_MCAUSE;
         end
     end
 
