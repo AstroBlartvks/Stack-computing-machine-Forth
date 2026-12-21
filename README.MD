@@ -1,5 +1,7 @@
 [![RTL Tests](https://github.com/AstroBlartvks/Stack-computing-machine-Forth/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/AstroBlartvks/Stack-computing-machine-Forth/actions/workflows/ci.yml)
 
+Релиз версии 0.1.0 - 21.12.2026
+
 # Stack Computing Machine - Forth
 
 Проект аппаратной реализации стекового процессора из
