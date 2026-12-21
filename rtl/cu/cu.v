@@ -192,8 +192,6 @@ module cu (
     localparam LATCH_MPP = 64'd1 << 38;
 
     localparam LATCH_MEPC = 64'd1 << 40;
-    localparam LATCH_MTVEC = 64'd1 << 41;
-    localparam LATCH_MSCRATCH = 64'd1 << 42;
     localparam LATCH_MCAUSE = 64'd1 << 43;
     localparam CSR_WRITE_EN = 64'd1 << 44;
 
