@@ -39,6 +39,9 @@ module returnstack (
             pop_valid <= 1'b0;
         end else if (push) begin
             RSP <= RSP + 9'd1;
+        end else if (pop) begin
+            RSP <= RSP - 9'd1;
+            pop_valid <= 1'b1;
         end
     end
 
