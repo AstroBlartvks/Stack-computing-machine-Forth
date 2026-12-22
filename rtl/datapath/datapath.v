@@ -48,6 +48,9 @@ module datapath (
     input wire MODE,
     input wire [31:0] MSTATUS,
 
+    input wire latchPTBR,
+    input wire page_fault,
+    output reg [31:0] PTBR,
     input wire latchMEPC,
     input wire latchMTVEC,
     input wire latchMSCRATCH,
@@ -56,6 +59,7 @@ module datapath (
     input wire [3:0] CauseSel,
     output wire [23:0] csr_operand
 );
+    reg [31:0] MTVAL;
     reg [31:0] MEPC;
     wire [31:0] next_to_MEPC;
 
@@ -283,8 +287,8 @@ module datapath (
         .C(MTVEC),
         .D(MSCRATCH),
         .E(MCAUSE),
-        .F(32'd0),
-        .G(32'd0),
+        .F(PTBR),
+        .G(MTVAL),
         .H(32'd0),
         .SEL(csr_addr),
         .Y(CSR)
@@ -303,7 +307,15 @@ module datapath (
             MTVEC    <= 32'd0;
             MSCRATCH <= 32'd0;
             MCAUSE   <= 32'd0;
+            PTBR     <= 32'd0;
+            MTVAL    <= 32'd0;
         end else begin
+            if (page_fault)
+                MTVAL <= MAR;
+            else if (latchMCAUSE && CauseSel < 4'd12)
+                MTVAL <= 32'd0;
+            if (latchPTBR)
+                PTBR <= {TOS[31:6], 4'd0, TOS[1:0]};
             if (latchTOS)
                 TOS <= tos_next;
 

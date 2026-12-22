@@ -12,6 +12,8 @@ async def tick(dut):
 async def reset(dut):
     dut.rst.value = 1
     dut.stall.value = 0
+    dut.page_fault.value = 0
+    dut.fault_cause.value = 0
     dut.opcode.value = 0
 
     await tick(dut)

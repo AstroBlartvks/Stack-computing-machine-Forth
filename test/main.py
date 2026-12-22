@@ -813,7 +813,7 @@ async def test_user_illegal(dut):
 
 @cocotb.test()
 async def test_machine_illegal(dut):
-    for op in (0xFF000000, CSR_WRITE | MSTATUS, CSR_WRITE | MCAUSE, CSR_READ | 5, CSR_READ | 8, CSR_WRITE | 11,):
+    for op in (0xFF000000, CSR_WRITE | MSTATUS, CSR_WRITE | MCAUSE, CSR_READ | 7, CSR_READ | 8, CSR_WRITE | 11,):
         program = [
             LIT, 7,
             CSR_WRITE | MTVEC,
@@ -828,3 +828,123 @@ async def test_machine_illegal(dut):
         check_stack(dut, 42)
         assert int(dut.u_datapath.MSCRATCH.value) == 0
 
+
+PTBR, MTVAL = 5, 6
+ROOT = 8 * 64
+HANDLER = 96
+CODE = 4 * 64
+UX = 0x33
+URW = 0x2f
+
+
+async def boot_mmu(dut, pc, words, handler=(HALT,), four=False):
+    await reset(dut)
+    ram = dut.u_ram.memory
+    boot = [LIT, HANDLER, CSR_WRITE | MTVEC, LIT, pc, CSR_WRITE | MEPC,
+            LIT, ROOT | (3 if four else 1), CSR_WRITE | PTBR, MRET]
+    for base, block in [(0, boot), (HANDLER, handler), (CODE, words)]:
+        for i, word in enumerate(block):
+            ram[base + i].value = word
+    for i in range(64):
+        ram[ROOT+i].value = 0
+    ram[ROOT].value = CODE | UX
+    return ram
+
+
+async def until_halt(dut):
+    for _ in range(500):
+        await tick(dut)
+        if int(dut.Halt.value):
+            return
+    raise AssertionError("MMU timeout")
+
+
+@cocotb.test()
+async def test_mmu_lit_cross_page_and_retry(dut):
+    handler = [LIT, 5*64 | UX, LIT, ROOT+1, STORE,
+               CSR_READ | PTBR, CSR_WRITE | PTBR, MRET]
+    ram = await boot_mmu(dut, 63, [NOP]*63 + [LIT], handler)
+    ram[320].value = 1337
+    ram[321].value = ECALL
+    for _ in range(300):
+        await tick(dut)
+        if int(dut.u_datapath.PC.value) == HANDLER:
+            break
+    check_trap(dut, 12, 63, 0)
+    assert int(dut.u_datapath.MTVAL.value) == 64
+    check_stack(dut)
+    for _ in range(300):
+        await tick(dut)
+        if int(dut.u_datapath.PC.value) == 65:
+            break
+    assert int(dut.u_datapath.PC.value) == 65
+    assert int(dut.u_cu.MODE.value) == 0
+    check_stack(dut, 1337)
+
+
+@cocotb.test()
+async def test_mmu_store_protection(dut):
+    ram = await boot_mmu(dut, 0, [LIT, 123, LIT, 1337, LIT, 65, STORE])
+    ram[ROOT+1].value = 320 | 0x27  # U, R, L, V
+    ram[321].value = 999
+    await until_halt(dut)
+    check_trap(dut, 15, 6, 0)
+    assert int(dut.u_datapath.MTVAL.value) == 65
+    assert int(ram[321].value) == 999
+    check_stack(dut, 123, 1337, 65)
+
+
+@cocotb.test()
+async def test_mmu_load_fault_read_mtval(dut):
+    await boot_mmu(dut, 0, [LIT, 128, LOAD], [CSR_READ | MTVAL, HALT])
+    await until_halt(dut)
+    check_trap(dut, 13, 2, 0)
+    check_stack(dut, 128, 128)
+
+
+@cocotb.test()
+async def test_mmu_store_load(dut):
+    ram = await boot_mmu(dut, 0, [LIT, 1337, LIT, 65, STORE, LIT, 65, LOAD, ECALL])
+    ram[ROOT+1].value = 320 | URW
+    await until_halt(dut)
+    check_trap(dut, 8, 8, 0)
+    assert int(ram[321].value) == 1337
+    check_stack(dut, 1337)
+
+
+@cocotb.test()
+async def test_mmu_four_levels(dut):
+    pc = (1<<24) | (2<<18) | (3<<12) | (4<<6)
+    ram = await boot_mmu(dut, pc, [LIT, 42, ECALL], four=True)
+    for frame, index in [(8, 1), (9, 2), (10, 3)]:
+        ram[64*frame+index].value = ((frame+1)<<6) | 1
+    ram[11*64+4].value = CODE | UX
+    await until_halt(dut)
+    check_trap(dut, 8, pc+2, 0)
+    check_stack(dut, 42)
+
+
+@cocotb.test()
+async def test_mmu_store_retry(dut):
+    handler = [LIT, 320 | URW, LIT, ROOT+1, STORE,
+               CSR_READ | PTBR, CSR_WRITE | PTBR, MRET]
+    ram = await boot_mmu(dut, 0, [LIT, 17, LIT, 1337, LIT, 65, STORE, ECALL], handler)
+    ram[321].value = 0
+    writes = 0
+    for _ in range(500):
+        await Timer(1, unit="ns")
+        if int(dut.ram_write.value) and int(dut.pa.value) == 321:
+            writes += 1
+        await tick(dut)
+        if int(dut.u_datapath.PC.value) == 7 and not int(dut.u_cu.MODE.value):
+            break
+    assert int(dut.u_datapath.PC.value) == 7
+    assert writes == 1 and int(ram[321].value) == 1337
+    check_stack(dut, 17)
+
+
+@cocotb.test()
+async def test_ptbr_compiler(dut):
+    program = compile_words('575 ptbr csr! ptbr csr@ mtval csr@ halt')
+    await run_program(dut, program)
+    check_stack(dut, 515, 0)
