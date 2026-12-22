@@ -29,7 +29,7 @@ OPCODES = {
     0x2D: 38,   # SAR
 
     0x30: 40,   # LOAD
-    0x31: 44,   # STORE
+    0x31: 76,   # STORE
 
     0x40: 47,   # JMP
     0x41: 48,   # JZ

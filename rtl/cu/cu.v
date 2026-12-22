@@ -200,6 +200,9 @@ module cu (
     localparam CAUSE_ILLEGAL = 64'd2  << 48;
     localparam CAUSE_UMODE   = 64'd8  << 48;
     localparam CAUSE_MMODE   = 64'd11 << 48;
+    localparam CAUSE_INST_PAGE_FAULT  = 64'd12 << 48;
+    localparam CAUSE_LOAD_PAGE_FAULT  = 64'd13 << 48;
+    localparam CAUSE_STORE_PAGE_FAULT = 64'd15 << 48;
 
     localparam MAR_TOS    = 64'd0 << 25;
     localparam MAR_PC     = 64'd1 << 25;
@@ -230,7 +233,7 @@ module cu (
             MPROGRAM[i] = HALT;
         // FETCH
         MPROGRAM[0] = LATCH_MAR | MAR_PC | NEXT;
-        MPROGRAM[1] = MEM_READ | NEXT;
+        MPROGRAM[1] = MEM_READ | WAIT_MEM | NEXT;
         MPROGRAM[2] = LATCH_IR | NEXT;
         MPROGRAM[3] = DISPATCH;
 
@@ -320,18 +323,19 @@ module cu (
                         LATCH_PC | PC_INC | FETCH;
 
         //LOAD
-        MPROGRAM[40] =  MAR_TOS | LATCH_MAR | NEXT;
-        MPROGRAM[41] =  MEM_READ | NEXT;
-        MPROGRAM[42] =  LATCH_MDR | MDR_MEM | NEXT;
-        MPROGRAM[43] =  LATCH_TOS | TOS_MDR | 
-                        LATCH_PC | PC_INC | FETCH;
-         
+        MPROGRAM[40] = MAR_TOS | LATCH_MAR | NEXT;
+        MPROGRAM[41] = MEM_READ | WAIT_MEM | NEXT;
+        MPROGRAM[42] = LATCH_MDR | MDR_MEM | NEXT;
+        MPROGRAM[43] = LATCH_TOS | TOS_MDR |
+                    LATCH_PC | PC_INC | FETCH;
+
         //STORE 
-        MPROGRAM[44] =  DS_POP | MAR_TOS | LATCH_MAR | MDR_NOS | LATCH_MDR | NEXT;
-        MPROGRAM[45] =  MEM_WRITE | LATCH_NOS | NOS_DS | DS_POP | NEXT;
-        MPROGRAM[46] =  LATCH_NOS | NOS_DS | TOS_NOS | LATCH_TOS |
-                        LATCH_PC | PC_INC | FETCH;
-            
+        MPROGRAM[76] = MAR_TOS | LATCH_MAR | MDR_NOS | LATCH_MDR | NEXT;
+        MPROGRAM[77] = MEM_WRITE | WAIT_MEM | DS_POP | NEXT;
+        MPROGRAM[78] = LATCH_NOS | NOS_DS | DS_POP | NEXT;
+        MPROGRAM[79] = LATCH_NOS | NOS_DS | TOS_NOS | LATCH_TOS |
+                    LATCH_PC | PC_INC | FETCH;
+
         //JMP
         MPROGRAM[47] =  PC_OPERAND | LATCH_PC | FETCH;
         

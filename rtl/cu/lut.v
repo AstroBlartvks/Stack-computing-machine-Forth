@@ -40,7 +40,7 @@ module lut (
 
     // Память
     localparam U_LOAD    = 9'd40;
-    localparam U_STORE   = 9'd44;
+    localparam U_STORE   = 9'd76;
 
     // Переходы
     localparam U_JMP     = 9'd47;
