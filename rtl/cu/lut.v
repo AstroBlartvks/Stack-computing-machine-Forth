@@ -117,8 +117,8 @@ module lut (
             // Системные вызовы
             8'h60: MPC_OF_OPCODE = MODE ? U_ECALL_M : U_ECALL_U;
             8'h61: MPC_OF_OPCODE = MODE ? U_MRET : U_ILLEGAL;
-            8'h62: MPC_OF_OPCODE = (MODE && csr_operand <= 24'd4) ? U_CSR_READ : U_ILLEGAL;
-            8'h63: MPC_OF_OPCODE = (MODE && csr_operand >= 24'd1 && csr_operand <= 24'd3) ? U_CSR_WRITE : U_ILLEGAL;
+            8'h62: MPC_OF_OPCODE = (MODE && csr_operand <= 24'd6) ? U_CSR_READ : U_ILLEGAL;
+            8'h63: MPC_OF_OPCODE = (MODE && ((csr_operand >= 24'd1 && csr_operand <= 24'd3) || csr_operand == 24'd5)) ? U_CSR_WRITE : U_ILLEGAL;
 
             default: MPC_OF_OPCODE = U_ILLEGAL;
 

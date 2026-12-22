@@ -80,11 +80,14 @@ class CSR(IntEnum):
     MTVEC = 2
     MSCRATCH = 3
     MCAUSE = 4
+    PTBR = 5
+    MTVAL = 6
 
 WRITABLE_CSRS = frozenset({
     CSR.MEPC,
     CSR.MTVEC,
     CSR.MSCRATCH,
+    CSR.PTBR,
 })
 
 

@@ -96,9 +96,9 @@ async def test_privileges(dut):
     for op in (0x01, 0x61, 0x62, 0x63):
         await check(dut, op, U_ILLEGAL, mode=0)
 
-    for addr in (0, 1, 2, 3, 4, 5, 8, 11, 0xFFFFFF):
-        read = 71 if addr <= 4 else U_ILLEGAL
-        write = 72 if addr in (1, 2, 3) else U_ILLEGAL
+    for addr in (0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 0xFFFFFF):
+        read = 71 if addr <= 6 else U_ILLEGAL
+        write = 72 if addr in (1, 2, 3, 5) else U_ILLEGAL
 
         await check(dut, 0x62, read, operand=addr)
         await check(dut, 0x63, write, operand=addr)

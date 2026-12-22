@@ -52,6 +52,9 @@ set_global_assignment -name NOMINAL_CORE_SUPPLY_VOLTAGE 1.2V
 # Top
 set_global_assignment -name VERILOG_FILE ../../rtl/top.v
 set_global_assignment -name VERILOG_FILE ../../rtl/main.v
+set_global_assignment -name VERILOG_FILE ../../rtl/mmu/mmu.v
+set_global_assignment -name VERILOG_FILE ../../rtl/mmu/fsm_mmu.v
+set_global_assignment -name VERILOG_FILE ../../rtl/mmu/tlb.v
 
 # Control Unit
 set_global_assignment -name VERILOG_FILE ../../rtl/cu/cu.v

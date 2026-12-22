@@ -2,6 +2,11 @@ module cu (
     input wire clk,
     input wire rst,
     input wire stall,
+    input wire page_fault,
+    input wire [3:0] fault_cause,
+    output wire latchPTBR,
+    output wire raw_req,
+    output wire [1:0] mem_op,
     input wire [7:0] opcode,
 
     output wire DStackPush,
@@ -63,7 +68,12 @@ module cu (
 
     wire micro_commit;
     assign Halt = microinstruction[33];
-    assign micro_commit = !stall && !Halt && !rst;
+    assign micro_commit = !stall && !Halt && !rst && !page_fault;
+    // The MMU must see the request even while the microsequencer is stalled.
+    assign raw_req = |microinstruction[15:14] && !rst;
+    assign mem_op = microinstruction[15] ? 2'd2 :
+                    microinstruction[53] ? 2'd0 : 2'd1;
+    assign latchPTBR = csr_write && csr_operand == 24'd5;
 
     assign microinstruction = MPROGRAM[mpc];
 
@@ -103,7 +113,7 @@ module cu (
     assign MepcSel = microinstruction[47];
     assign CauseSel = microinstruction[51:48];
     assign csr_write = microinstruction[44] & micro_commit;
-    // last 52
+    localparam EXEC_READ = 64'd1 << 53;
 
 
     localparam LATCH_PC   = 64'd1 << 0;
@@ -233,7 +243,7 @@ module cu (
             MPROGRAM[i] = HALT;
         // FETCH
         MPROGRAM[0] = LATCH_MAR | MAR_PC | NEXT;
-        MPROGRAM[1] = MEM_READ | WAIT_MEM | NEXT;
+        MPROGRAM[1] = EXEC_READ | MEM_READ | WAIT_MEM | NEXT;
         MPROGRAM[2] = LATCH_IR | NEXT;
         MPROGRAM[3] = DISPATCH;
 
@@ -245,7 +255,7 @@ module cu (
 
         // LIT
         MPROGRAM[7]  = LATCH_MAR | MAR_PC_INC | NEXT;
-        MPROGRAM[8]  = MEM_READ | WAIT_MEM | NEXT;
+        MPROGRAM[8]  = EXEC_READ | MEM_READ | WAIT_MEM | NEXT;
         MPROGRAM[9]  = LATCH_MDR | MDR_MEM | NEXT;
         MPROGRAM[10] = DS_PUSH | LATCH_NOS | NOS_TOS |
                     LATCH_TOS | TOS_MDR |
@@ -415,6 +425,12 @@ module cu (
                         LATCH_MPP | SETMODE_SET_M |
                         LATCH_PC | PC_MTVEC | FETCH;
                    
+        MPROGRAM[80] = LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | CAUSE_INST_PAGE_FAULT |
+                       LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
+        MPROGRAM[81] = LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | CAUSE_LOAD_PAGE_FAULT |
+                       LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
+        MPROGRAM[82] = LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | CAUSE_STORE_PAGE_FAULT |
+                       LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
     end
 
     always @(posedge clk) begin
@@ -423,6 +439,13 @@ module cu (
             MODE <= 1'b1;
             MSTATUS <= 32'd0;
 
+        end else if (page_fault) begin
+            case (fault_cause)
+                4'd12: mpc <= 9'd80;
+                4'd13: mpc <= 9'd81;
+                4'd15: mpc <= 9'd82;
+                default: mpc <= 9'd74;
+            endcase
         end else if (micro_commit) begin
             if (latchMpc)
                 mpc <= next_to_mpc;

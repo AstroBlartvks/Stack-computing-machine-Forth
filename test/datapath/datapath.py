@@ -4,7 +4,7 @@ from cocotb.triggers import Timer
 
 async def tick(dut, **signals):
     controls = [
-        "rst", "alu_op",
+        "rst", "alu_op", "latchPTBR", "page_fault",
         "latchNOS", "NosSel",
         "latchTOS", "TosSel",
         "latchIR",

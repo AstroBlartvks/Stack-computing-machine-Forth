@@ -19,6 +19,10 @@ module main #(parameter DEBUG_ENABLE = 0)(
 
 );
     wire [23:0] csr_operand;
+    wire page_fault, latchPTBR, raw_req;
+    wire [31:0] PTBR, pa, wdata, read_bus;
+    wire [3:0] fault_cause;
+    wire [1:0] mem_op;
     wire [3:0] CauseSel;
     wire MepcSel;
     wire latchMEPC;
@@ -83,6 +87,8 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .clk(clk),
         .rst(rst),
         .stall(stall),
+        .raw_req(raw_req), .mem_op(mem_op), .page_fault(page_fault),
+        .fault_cause(fault_cause), .latchPTBR(latchPTBR),
         .opcode(opcode),
 
         .DStackPush(DStackPush),
@@ -158,6 +164,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .RStackPop(RStackPop),
 
         .mem_data_out(mem_data_out),
+        .PTBR(PTBR), .latchPTBR(latchPTBR), .page_fault(page_fault),
         .mem_addr(mem_addr),
         .mem_data_in(mem_data_in),
 
@@ -182,13 +189,23 @@ module main #(parameter DEBUG_ENABLE = 0)(
     );
 
     address_decoder u_address_decoder (
-        .address_from_MAR(mem_addr),
+        .address_from_MAR(pa),
         .select_mem_type(select_mem_type),
         .address_valid(address_valid)
     );
 
-    assign mem_read  = mem_request_rd_wr[0];
-    assign mem_write = mem_request_rd_wr[1];
+    wire dbg_sel = (DEBUG_ENABLE != 0) && dbg_ram_en;
+    wire rd, wr;
+    mmu u_mmu (
+        .clk(clk), .rst(rst), .MAR(mem_addr), .MDR(mem_data_in),
+        .req(raw_req), .op(mem_op), .user(!MODE), .PTBR(PTBR[31:6]),
+        .page_type(PTBR[1]), .en(PTBR[0]), .inv(latchPTBR),
+        .PA(pa), .wdata(wdata), .rd(rd), .wr(wr), .ready(!dbg_sel),
+        .in_rdata(read_bus), .out_rdata(mem_data_out),
+        .stall(mem_wait), .fault(page_fault), .cause(fault_cause)
+    );
+    assign mem_read = rd && !dbg_sel;
+    assign mem_write = wr && !dbg_sel;
 
     assign ram_read  = mem_read  & address_valid & !select_mem_type;
     assign ram_write = mem_write & address_valid & !select_mem_type;
@@ -197,12 +214,11 @@ module main #(parameter DEBUG_ENABLE = 0)(
     assign mmio_write = mem_write & address_valid & select_mem_type;
 
 
-    wire dbg_sel = (DEBUG_ENABLE != 0) && dbg_ram_en;
     assign dbg_ram_rdata = ram_data_out;
     ram u_ram (
         .clk(clk),
-        .addr(dbg_sel ? {20'd0, dbg_ram_addr} : mem_addr),
-        .data_in(dbg_sel ? dbg_ram_wdata : mem_data_in),
+        .addr(dbg_sel ? {20'd0, dbg_ram_addr} : pa),
+        .data_in(dbg_sel ? dbg_ram_wdata : wdata),
         .data_out(ram_data_out),
         .mem_write(dbg_sel ? dbg_ram_we : ram_write),
         .mem_read(dbg_sel ? !dbg_ram_we : ram_read)
@@ -212,8 +228,8 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .clk(clk),
         .rst(rst),
 
-        .addr(mem_addr[4:0]),
-        .data_in(mem_data_in),
+        .addr(pa[4:0]),
+        .data_in(wdata),
         .data_out(mmio_data_out),
 
         .mem_write(mmio_write),
@@ -228,6 +244,17 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .tx_ready(tx_ready)
     );
 
+    // RAM and MMIO return data after the request edge. Keep its select.
+    reg read_mmio, read_valid;
+    always @(posedge clk) begin
+        if (rst) begin
+            read_mmio <= 1'b0;
+            read_valid <= 1'b0;
+        end else if (mem_read) begin
+            read_mmio <= select_mem_type;
+            read_valid <= address_valid;
+        end
+    end
     wire [31:0] selected_mem_data;
 
     mux2 #(
@@ -235,14 +262,14 @@ module main #(parameter DEBUG_ENABLE = 0)(
     ) u_mem_mux (
         .A(ram_data_out),
         .B(mmio_data_out),
-        .SEL(select_mem_type),
+        .SEL(read_mmio),
         .Y(selected_mem_data)
     );
 
-    assign mem_data_out = address_valid ?
+    assign read_bus = read_valid ?
                           selected_mem_data : 32'd0;
 
-    assign mem_wait = 1'b0;
+
 
     mux4 #(
         .WIDTH(1)
