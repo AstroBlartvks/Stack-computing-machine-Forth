@@ -31,11 +31,9 @@ variable physical_result
 : setup
     ' handler mtvec csr!
 
-    ' user page_base code_flags or
-    ' user pte_addr !
+    ' user page_base code_flags or ' user pte_addr !
 
-    physical_result page_base data_flags or
-    result pte_addr !
+    physical_result page_base data_flags or result pte_addr !
 
     page_table 1 or ptbr csr!
 
