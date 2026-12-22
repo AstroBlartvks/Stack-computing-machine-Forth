@@ -166,7 +166,7 @@ async def test_pc(dut):
     assert int(dut.PC.value) == 10
 
     await tick(dut, latchPC=1, PcSel=5)
-    assert int(dut.PC.value) == 0
+    assert int(dut.PC.value) == 12
 
     await tick(dut, latchPC=1, PcSel=6)
     assert int(dut.PC.value) == dut.MEPC.value

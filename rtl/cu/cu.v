@@ -12,7 +12,7 @@ module cu (
     output wire [3:0] alu_op,
     output wire [1:0] NosSel,
     output wire [2:0] TosSel,
-    output wire MarSel,
+    output wire [1:0] MarSel,
     output wire [1:0] MdrSel,
     output wire [2:0] PcSel,
     output wire [1:0] TorsSel,
@@ -88,7 +88,7 @@ module cu (
     assign NosSel = microinstruction[22:21];
     // мне впадлу двигать все
     assign TosSel = {microinstruction[39], microinstruction[24:23]};
-    assign MarSel = microinstruction[25];
+    assign MarSel = {microinstruction[52], microinstruction[25]};
     assign MdrSel = microinstruction[27:26];
     assign PcSel = microinstruction[30:28];
     assign TorsSel = microinstruction[32:31];
@@ -103,6 +103,8 @@ module cu (
     assign MepcSel = microinstruction[47];
     assign CauseSel = microinstruction[51:48];
     assign csr_write = microinstruction[44] & micro_commit;
+    // last 52
+
 
     localparam LATCH_PC   = 64'd1 << 0;
     localparam LATCH_IR   = 64'd1 << 1;
@@ -159,9 +161,6 @@ module cu (
     localparam TOS_TORS  = 64'd3 << 23;
     localparam TOS_CSR   = 64'd1 << 39;
 
-    localparam MAR_TOS = 64'd0 << 25;
-    localparam MAR_PC  = 64'd1 << 25;
-
     localparam MDR_MEM     = 64'd0 << 26;
     localparam MDR_NOS     = 64'd1 << 26;
     localparam MDR_TOS     = 64'd2 << 26;
@@ -172,7 +171,7 @@ module cu (
     localparam PC_TORS    = 64'd2 << 28;
     localparam PC_OPERAND = 64'd3 << 28;
     localparam PC_JZ      = 64'd4 << 28;
-    localparam PC_ZERO  = 64'd5 << 28;
+    localparam PC_PLUS_TWO = 64'd5 << 28;
     localparam PC_MEPC  = 64'd6 << 28;
     localparam PC_MTVEC = 64'd7 << 28;
 
@@ -201,6 +200,10 @@ module cu (
     localparam CAUSE_ILLEGAL = 64'd2  << 48;
     localparam CAUSE_UMODE   = 64'd8  << 48;
     localparam CAUSE_MMODE   = 64'd11 << 48;
+
+    localparam MAR_TOS    = 64'd0 << 25;
+    localparam MAR_PC     = 64'd1 << 25;
+    localparam MAR_PC_INC = 64'd1 << 52;
 
     lut u_lut(
         .opcode(opcode),
@@ -237,14 +240,13 @@ module cu (
         // HALT
         MPROGRAM[6] =   HALT;
 
-        //LIT
-        MPROGRAM[7]  =  LATCH_PC | PC_INC | NEXT;
-        MPROGRAM[8]  =  LATCH_MAR | MAR_PC | NEXT;
-        MPROGRAM[9]  =  MEM_READ | NEXT;
-        MPROGRAM[10] =  LATCH_MDR | MDR_MEM | NEXT;
-        MPROGRAM[11] =  DS_PUSH | LATCH_NOS | NOS_TOS | 
-                        LATCH_TOS | TOS_MDR |
-                        LATCH_PC | PC_INC | FETCH;
+        // LIT
+        MPROGRAM[7]  = LATCH_MAR | MAR_PC_INC | NEXT;
+        MPROGRAM[8]  = MEM_READ | WAIT_MEM | NEXT;
+        MPROGRAM[9]  = LATCH_MDR | MDR_MEM | NEXT;
+        MPROGRAM[10] = DS_PUSH | LATCH_NOS | NOS_TOS |
+                    LATCH_TOS | TOS_MDR |
+                    LATCH_PC | PC_PLUS_TWO | FETCH;
         
         // DUP
         MPROGRAM[12] =  DS_PUSH | LATCH_NOS | NOS_TOS | LATCH_PC | PC_INC | FETCH;

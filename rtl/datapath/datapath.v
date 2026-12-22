@@ -17,7 +17,7 @@ module datapath (
     input wire latchIR,
 
     input wire latchMAR,
-    input wire MarSel,
+    input wire [1:0] MarSel,
 
     input wire latchMDR,
     input wire [1:0] MdrSel,
@@ -97,11 +97,13 @@ module datapath (
 
     wire [31:0] extended_operand;
     wire [31:0] pc_plus_one;
+    wire [31:0] pc_plus_two;
     wire [31:0] jz_target;
 
     assign opcode = IR[31:24];
     assign zflag = (TOS == 32'd0);
     assign pc_plus_one = PC + 32'd1;
+    assign pc_plus_two = PC + 32'd2;
 
     assign mem_addr = MAR;
     assign mem_data_in = MDR;
@@ -174,11 +176,13 @@ module datapath (
     );
 
     // MAR
-    mux2 #(
+    mux4 #(
         .WIDTH(32)
     ) u_mar_mux (
         .A(TOS),
         .B(PC),
+        .C(pc_plus_one),
+        .D(32'd0),
         .SEL(MarSel),
         .Y(mar_next)
     );
@@ -202,7 +206,7 @@ module datapath (
         .C(TORS),
         .D(extended_operand),
         .E(jz_target),
-        .F(32'd0),
+        .F(pc_plus_two),
         .G(MEPC),
         .H(MTVEC),
         .SEL(PcSel),

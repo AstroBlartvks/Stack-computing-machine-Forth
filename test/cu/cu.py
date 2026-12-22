@@ -94,28 +94,29 @@ async def test_lit(dut):
     await reset(dut)
     await fetch(dut, 0x10)
 
+    # MAR = PC + 1
     assert int(dut.mpc.value) == 7
-    assert int(dut.latchPC.value) == 1
-
-    await tick(dut)
-
-    assert int(dut.mpc.value) == 8
+    assert int(dut.latchPC.value) == 0
     assert int(dut.latchMAR.value) == 1
-    assert int(dut.MarSel.value) == 1
+    assert int(dut.MarSel.value) == 2
 
     await tick(dut)
 
-    assert int(dut.mpc.value) == 9
+    # MEM READ
+    assert int(dut.mpc.value) == 8
     assert int(dut.mem_request_rd_wr.value) == 1
 
     await tick(dut)
 
-    assert int(dut.mpc.value) == 10
+    # MDR = MEM
+    assert int(dut.mpc.value) == 9
     assert int(dut.latchMDR.value) == 1
 
     await tick(dut)
 
-    assert int(dut.mpc.value) == 11
+    # PUSH + PC = PC + 2
+    assert int(dut.mpc.value) == 10
+    assert int(dut.PcSel.value) == 5
     assert int(dut.DStackPush.value) == 1
     assert int(dut.latchNOS.value) == 1
     assert int(dut.NosSel.value) == 0

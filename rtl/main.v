@@ -39,7 +39,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
 
     wire [1:0] NosSel;
     wire [2:0] TosSel;
-    wire MarSel;
+    wire [1:0] MarSel;
     wire [1:0] MdrSel;
     wire [2:0] PcSel;
     wire [1:0] TorsSel;
