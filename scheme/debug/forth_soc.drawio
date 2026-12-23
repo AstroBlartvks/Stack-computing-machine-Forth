@@ -5,53 +5,11 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <object id="m0" label="" tooltip="forth_soc&#10;rtl/debug/forth_soc.v" module="forth_soc" source="rtl/debug/forth_soc.v" parameters="[]" instances="[{&quot;type&quot;: &quot;udm&quot;, &quot;name&quot;: &quot;host&quot;, &quot;connections&quot;: {&quot;clk_i&quot;: &quot;clk&quot;, &quot;rst_i&quot;: &quot;rst&quot;, &quot;rx_i&quot;: &quot;rx_sync&quot;, &quot;tx_o&quot;: &quot;uart_tx&quot;, &quot;rst_o&quot;: &quot;host_reset&quot;, &quot;bus_req_o&quot;: &quot;req&quot;, &quot;bus_ack_i&quot;: &quot;ack&quot;, &quot;bus_we_o&quot;: &quot;we&quot;, &quot;bus_addr_bo&quot;: &quot;addr&quot;, &quot;bus_be_bo&quot;: &quot;be&quot;, &quot;bus_wdata_bo&quot;: &quot;wdata&quot;, &quot;bus_resp_i&quot;: &quot;resp&quot;, &quot;bus_rdata_bi&quot;: &quot;rdata&quot;}}, {&quot;type&quot;: &quot;forth_soc_bus&quot;, &quot;name&quot;: &quot;system_bus&quot;, &quot;connections&quot;: {&quot;clk&quot;: &quot;clk&quot;, &quot;rst&quot;: &quot;rst&quot;, &quot;host_reset&quot;: &quot;host_reset&quot;, &quot;req&quot;: &quot;req&quot;, &quot;we&quot;: &quot;we&quot;, &quot;addr&quot;: &quot;addr&quot;, &quot;wdata&quot;: &quot;wdata&quot;, &quot;be&quot;: &quot;be&quot;, &quot;ack&quot;: &quot;ack&quot;, &quot;resp&quot;: &quot;resp&quot;, &quot;rdata&quot;: &quot;rdata&quot;, &quot;halted&quot;: &quot;halted&quot;}}]">
-          <mxCell parent="1" vertex="1" connectable="1" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;recursiveResize=0;points=[[0,0.48863636,0],[0,0.65909091,0],[0,0.82954545,0],[1,0.48863636,0],[1,0.65909091,0]];">
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="forth_soc&#10;rtl/debug/forth_soc.v" module="forth_soc" source="rtl/debug/forth_soc.v" parameters="[]" instances="[{&quot;type&quot;: &quot;udm&quot;, &quot;name&quot;: &quot;host&quot;, &quot;connections&quot;: {&quot;clk_i&quot;: &quot;clk&quot;, &quot;rst_i&quot;: &quot;rst&quot;, &quot;rx_i&quot;: &quot;rx_sync&quot;, &quot;tx_o&quot;: &quot;uart_tx&quot;, &quot;rst_o&quot;: &quot;host_reset&quot;, &quot;bus_req_o&quot;: &quot;req&quot;, &quot;bus_ack_i&quot;: &quot;ack&quot;, &quot;bus_we_o&quot;: &quot;we&quot;, &quot;bus_addr_bo&quot;: &quot;addr&quot;, &quot;bus_be_bo&quot;: &quot;be&quot;, &quot;bus_wdata_bo&quot;: &quot;wdata&quot;, &quot;bus_resp_i&quot;: &quot;resp&quot;, &quot;bus_rdata_bi&quot;: &quot;rdata&quot;}}, {&quot;type&quot;: &quot;forth_soc_bus&quot;, &quot;name&quot;: &quot;system_bus&quot;, &quot;connections&quot;: {&quot;clk&quot;: &quot;clk&quot;, &quot;rst&quot;: &quot;rst&quot;, &quot;host_reset&quot;: &quot;host_reset&quot;, &quot;req&quot;: &quot;req&quot;, &quot;we&quot;: &quot;we&quot;, &quot;addr&quot;: &quot;addr&quot;, &quot;wdata&quot;: &quot;wdata&quot;, &quot;be&quot;: &quot;be&quot;, &quot;ack&quot;: &quot;ack&quot;, &quot;resp&quot;: &quot;resp&quot;, &quot;rdata&quot;: &quot;rdata&quot;, &quot;halted&quot;: &quot;halted&quot;}}]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1VZNc4MgEP01HptBMJYcO2k700vbQ3vuUCWRCYEMkq/++q5iEzFmNEk7k8pBdll8y3MfEJBxnrEFDzBSbM4Dch9gPNHGZh+5TqAPA2vnjRBydubs8DZ2NssXPLHOuWJGsE/J3UhujZ7xtUhtNUeojBthi1HyEJBxopWCuUKrfOeASUwoiEEbN6mC3VbWIKI0JtCcewEfnHPLjRe8X0wiZ84V4Mf+GPFwhKCF/TBMbs/AoHg0jKD1w1gyYz/MpgdOeBFfJY49B+c0zjImLU8bMNA5KIlPlsymRi9V6mxTFNsxUvtVbB2v+Xkofu7ZQkpXx/WJE63shM2F3IK36pQYd1D/soFSBCdaagNO9y5DA0xQ+bSE5+KrwCtfLnfaFmW3sgwr3/WfsguzfGOdElu1XbGIERr4TGJSiVuKqaqUxFXxO0v3quafizT9UXzHIvDvLOLp+fX9zVtAGHvZD6OD7CWf2GvI/eX9rZk8oVFX9kZMs97pQ8WeUG5cSrHI+T6dGz8bij1RUU9StAW7m8qoH5Wog8rd1t5eBDS+pAi6aAnDq+Vldxy18xKGf0tMdLXEeGfoEXKi3yWHjOJ/oibv4D+yM7VI6pSdqZOdKxZV/b5yhJ02YZ1CD3Satw9wufs5efgG);aspect=fixed;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.48863636,0],[0,0.65909091,0],[0,0.82954545,0],[1,0.48863636,0],[1,0.65909091,0]];">
             <mxGeometry x="40" y="40" width="400" height="176" as="geometry" />
           </mxCell>
         </object>
-        <mxCell id="m0_title" parent="m0" value="forth_soc" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=center;fontSize=18;fontStyle=1;" vertex="1" connectable="0">
-          <mxGeometry x="12" y="8" width="376" height="30" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_inputs" parent="m0" value="INPUT" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=12;fontStyle=1;" vertex="1" connectable="0">
-          <mxGeometry x="16" y="43" width="180" height="23" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_outputs" parent="m0" value="OUTPUT" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=12;fontStyle=1;" vertex="1" connectable="0">
-          <mxGeometry x="300" y="43" width="84" height="23" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_description" parent="m0" value="Название модуля&#10;Описание" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;editable=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="108" y="72" width="184" height="88" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in0_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="-4" y="82" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in0_label" parent="m0" value="clk" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="16" y="74" width="84" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in1_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="-4" y="112" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in1_label" parent="m0" value="rst" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="16" y="104" width="84" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in2_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="-4" y="142" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in2_label" parent="m0" value="uart_rx" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="16" y="134" width="84" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_out0_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="396" y="82" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_out0_label" parent="m0" value="uart_tx" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="300" y="74" width="84" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_out1_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="396" y="112" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_out1_label" parent="m0" value="halted" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="300" y="104" width="84" height="24" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

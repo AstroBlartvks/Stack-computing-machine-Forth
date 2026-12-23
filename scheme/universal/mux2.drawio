@@ -5,47 +5,11 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <object id="m0" label="" tooltip="mux2&#10;rtl/universal/mux.v" module="mux2" source="rtl/universal/mux.v" parameters="[{&quot;name&quot;: &quot;WIDTH&quot;, &quot;value&quot;: &quot;32&quot;}]" instances="[]">
-          <mxCell parent="1" vertex="1" connectable="1" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;recursiveResize=0;points=[[0,0.48863636,0],[0,0.65909091,0],[0,0.82954545,0],[1,0.48863636,0]];">
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="mux2&#10;rtl/universal/mux.v" module="mux2" source="rtl/universal/mux.v" parameters="[{&quot;name&quot;: &quot;WIDTH&quot;, &quot;value&quot;: &quot;32&quot;}]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1VZbT4MwFP41PLrQC9g9bm5GE6MmbjE+Iuu2xlKWUnfx13vg4Bw4hXlJJn1oz9dTztev5xQ8dpbNo4X0qG+iRHps4FGaPK8pdICtEAh8H+052uQ0RDvKFjJ2CC4jq6JHLXEmczZ9kis1ceUaZebSKpfPsqHHzuLUGFirUpNtAVgUKQM+/hoXlWE3pdXhQoQMGsILeGEinbQV5/d99BDw6Hn7CGHQ9aGRdhH634ggaDfg0NpFuBtetYhBfqTTQy0CDD6czmMUP81s+mwmaNv83D/bY7vk2Y1Xf/00tbJiK60xpXYXTlPjplGi9AbQcoAnD6moa1Fy5zjVqQUQ+8LVo8wvnj3umXrJ4xUdchf7vNxGF25Fv3seWzcn1w6Lol5hpYCgUqcqImVliWk1MwjF0uSHWMDLHTxRk8lb3TXwp7/D//L6djyqbICEFfYB/8Bey6k7Bu4341GdPBe8ib1Vs3lr+pCsB2Sa1FotMvlO56TKRlQvY1GpJrEndrOUvJ2UfoOUvXwy6N9fDkYXJ8RjPbAGX6WFCH+SFk1CEXK0SvUPVYqQv5WKH61U2y/eJ8Lw3xWGd8N/Um0PjTlUv8f2lNsh9xgM6t9hgPB/kQ1fAQ==);aspect=fixed;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.48863636,0],[0,0.65909091,0],[0,0.82954545,0],[1,0.48863636,0]];">
             <mxGeometry x="40" y="40" width="500" height="176" as="geometry" />
           </mxCell>
         </object>
-        <mxCell id="m0_title" parent="m0" value="mux2" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=center;fontSize=18;fontStyle=1;" vertex="1" connectable="0">
-          <mxGeometry x="12" y="8" width="476" height="30" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_inputs" parent="m0" value="INPUT" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=12;fontStyle=1;" vertex="1" connectable="0">
-          <mxGeometry x="16" y="43" width="230" height="23" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_outputs" parent="m0" value="OUTPUT" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=12;fontStyle=1;" vertex="1" connectable="0">
-          <mxGeometry x="350" y="43" width="134" height="23" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_description" parent="m0" value="Название модуля&#10;Описание" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;editable=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="158" y="72" width="184" height="88" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in0_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="-4" y="82" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in0_label" parent="m0" value="A [WIDTH-1:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="16" y="74" width="134" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in1_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="-4" y="112" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in1_label" parent="m0" value="B [WIDTH-1:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="16" y="104" width="134" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in2_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="-4" y="142" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_in2_label" parent="m0" value="SEL" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="16" y="134" width="134" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_out0_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
-          <mxGeometry x="496" y="82" width="8" height="8" as="geometry" />
-        </mxCell>
-        <mxCell id="m0_out0_label" parent="m0" value="Y [WIDTH-1:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
-          <mxGeometry x="350" y="74" width="134" height="24" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

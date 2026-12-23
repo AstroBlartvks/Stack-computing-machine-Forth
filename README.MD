@@ -19,7 +19,7 @@ TLB и MMU. Процессор предназначен для запуска н
 - Жёлтый - реализовано частично.
 
 
-![CPU](scheme/CPU.drawio.svg)
+![CPU-sheme](scheme/scheme.drawio.svg)
 
 
 ## Текущее состояние

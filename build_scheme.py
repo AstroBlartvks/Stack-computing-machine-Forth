@@ -4,10 +4,13 @@ Python 3.10+, только стандартная библиотека. SVG бе
 Запуск: python build.py [--root PATH]
 """
 import argparse
+import base64
 import html
 import json
 import re
 import xml.etree.ElementTree as ET
+import zlib
+from urllib.parse import quote
 from pathlib import Path
 
 ID = r'[A-Za-z_$][\w$]*'
@@ -292,29 +295,71 @@ def new_drawio(name):
     return mx, root
 
 
-def cell(parent, ident, owner, value, style, x, y, w, h, connectable=False):
-    c = ET.SubElement(parent, 'mxCell', {
-        'id': ident, 'parent': owner, 'value': value, 'style': style,
-        'vertex': '1', 'connectable': '1' if connectable else '0'})
-    ET.SubElement(c, 'mxGeometry', {'x': str(x), 'y': str(y),
-                                   'width': str(w), 'height': str(h), 'as': 'geometry'})
-    return c
+def compress_stencil(shape):
+    """Формат Graph.compress: URI-кодирование, raw DEFLATE, Base64."""
+    xml = ET.tostring(shape, encoding='unicode')
+    encoded = quote(xml, safe="~!*'()-._").encode('ascii')
+    compressor = zlib.compressobj(level=9, wbits=-15)
+    data = compressor.compress(encoded) + compressor.flush()
+    return base64.b64encode(data).decode('ascii')
+
+
+def make_stencil(m):
+    """Нативная масштабируемая фигура draw.io, без дочерних mxCell."""
+    left, right, w, h, _, _ = columns(m)
+    shape = ET.Element('shape', {'name': m['name'], 'w': str(w), 'h': str(h),
+                                 'aspect': 'variable', 'strokewidth': 'inherit'})
+    connections = ET.SubElement(shape, 'connections')
+    for side, pp in ((0, left), (1, right)):
+        for i, port in enumerate(pp):
+            ET.SubElement(connections, 'constraint', {
+                'x': str(side), 'y': str(round((FIRST+i*ROW)/h, 8)),
+                'perimeter': '0', 'name': port['name']})
+    background = ET.SubElement(shape, 'background')
+    ET.SubElement(background, 'rect', {'x': '0', 'y': '0', 'w': str(w), 'h': str(h)})
+    fg = ET.SubElement(shape, 'foreground')
+    ET.SubElement(fg, 'fillstroke')
+    ET.SubElement(fg, 'fontfamily', {'family': FONT})
+    ET.SubElement(fg, 'fontcolor', {'color': '#000000'})
+
+    def txt(value, x, y, size, align='center', bold=False):
+        ET.SubElement(fg, 'fontsize', {'size': str(size)})
+        ET.SubElement(fg, 'fontstyle', {'style': '1' if bold else '0'})
+        ET.SubElement(fg, 'text', {'str': value, 'x': str(x), 'y': str(y),
+                                   'align': align, 'valign': 'middle'})
+
+    txt(m['name'], w/2, 23, 18, bold=True)
+    txt('INPUT', 16, 54, 12, 'left', True)
+    txt('OUTPUT', w-16, 54, 12, 'right', True)
+    ET.SubElement(fg, 'fillcolor', {'color': '#000000'})
+    for side, pp in ((0, left), (1, right)):
+        for i, port in enumerate(pp):
+            yy = FIRST+i*ROW
+            ET.SubElement(fg, 'ellipse', {'x': str(side*w-4), 'y': str(yy-4),
+                                          'w': '8', 'h': '8'})
+            ET.SubElement(fg, 'fill')
+            txt(label(port), 16 if side == 0 else w-16, yy, 14,
+                'left' if side == 0 else 'right')
+    return shape
 
 
 def add_symbol(root, m, uid, x=40, y=40):
-    left, right, w, h, side_w, center_w = columns(m)
-    # Фиксированные координаты подключения на периметре основного блока.
-    # Формат diagrams.net points: [x, y, perimeter], координаты относительные.
+    left, right, w, h, _, center_w = columns(m)
     points = [[side, round((FIRST+i*ROW)/h, 8), 0]
               for side, ports_ in ((0, left), (1, right))
               for i in range(len(ports_))]
-    style = ('shape=rectangle;rounded=0;whiteSpace=wrap;html=0;'
+    # Все линии, названия и точки являются частью единственной фигуры.
+    # aspect=fixed сохраняет пропорции при обычном перетаскивании угла.
+    # Центральная подпись — значение mxCell; редактируется двойным щелчком.
+    style = ('shape=stencil(' + compress_stencil(make_stencil(m)) + ');'
+             'aspect=fixed;whiteSpace=wrap;html=0;'
              'fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;'
-             'fontColor=#000000;recursiveResize=0;'
+             f'fontFamily={FONT};fontColor=#000000;fontSize=14;'
+             'align=center;verticalAlign=middle;overflow=hidden;editable=1;'
+             f'labelWidth={center_w-16};'
              'points=' + json.dumps(points, separators=(',', ':')) + ';')
-    # Объект-обёртка сохраняет RTL-метаданные в свойствах блока.
     obj = ET.SubElement(root, 'object', {
-        'id': uid, 'label': '', 'tooltip': m['name']+'\n'+m['file'],
+        'id': uid, 'label': DESCRIPTION, 'tooltip': m['name']+'\n'+m['file'],
         'module': m['name'], 'source': m['file'],
         'parameters': json.dumps(m['parameters'], ensure_ascii=False),
         'instances': json.dumps(m['instances'], ensure_ascii=False)})
@@ -322,37 +367,6 @@ def add_symbol(root, m, uid, x=40, y=40):
                                           'connectable': '1', 'style': style})
     ET.SubElement(block, 'mxGeometry', {'x': str(x), 'y': str(y),
                                        'width': str(w), 'height': str(h), 'as': 'geometry'})
-    text_style = (f'text;html=0;strokeColor=none;fillColor=none;fontFamily={FONT};'
-                  'fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;'
-                  'overflow=visible;movable=0;resizable=0;rotatable=0;')
-    def txt(suffix, value, xx, yy, ww, hh, extra):
-        cell(root, uid+'_'+suffix, uid, value, text_style+extra, xx, yy, ww, hh)
-
-    txt('title', m['name'], 12, 8, w-24, 30, 'align=center;fontSize=18;fontStyle=1;')
-    txt('inputs', 'INPUT', 16, 43, w//2-20, 23, 'align=left;fontSize=12;fontStyle=1;')
-    txt('outputs', 'OUTPUT', w-side_w, 43, side_w-16, 23, 'align=right;fontSize=12;fontStyle=1;')
-    # Отдельная редактируемая подпись внутри родительского блока.
-    # Можно открыть её двойным щелчком, не меняя портов и их координат.
-    desc_style = (f'text;html=0;strokeColor=none;fillColor=none;fontFamily={FONT};'
-                  'fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;'
-                  'whiteSpace=wrap;overflow=hidden;editable=1;movable=0;'
-                  'resizable=0;rotatable=0;')
-    cell(root, uid+'_description', uid, DESCRIPTION, desc_style,
-         side_w+8, FIRST-14, center_w-16, h-FIRST-PAD+28)
-
-    for side, pp in ((0, left), (1, right)):
-        for i, p in enumerate(pp):
-            yy = FIRST+i*ROW
-            name = ('in' if side == 0 else 'out')+str(i)
-            # Метки контактов не перехватывают соединения с основным блоком.
-            # Точка находится строго в том же месте, что и fixed connection point.
-            cell(root, uid+'_'+name+'_pin', uid, '',
-                 'ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;'
-                 'strokeWidth=1;movable=0;resizable=0;rotatable=0;',
-                 side*w-4, yy-4, 8, 8)
-            txt(name+'_label', label(p), 16 if side == 0 else w-side_w,
-                yy-12, side_w-16, 24,
-                f'align={"left" if side == 0 else "right"};fontSize=14;')
     return w, h
 
 
