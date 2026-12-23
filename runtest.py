@@ -84,6 +84,12 @@ def run_module(simulator, relative, test_file, sources, config):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--only",
+        type=str,
+        default=None,
+        help="Запустить тесты только указанного модуля",
+    )
+    parser.add_argument(
         "--sim",
         choices=("verilator", "icarus"),
         default=os.environ.get("SIM", "verilator"),
@@ -101,6 +107,9 @@ def main():
     passed = failed = skipped = 0
 
     for source in sources:
+        if args.only and source.stem != args.only:
+            continue
+
         relative = source.relative_to(RTL)
         test_file = TEST / relative.with_suffix(".py")
 
