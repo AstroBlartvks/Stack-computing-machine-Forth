@@ -28,4 +28,7 @@ results.xml
 
 #tests
 test.log
+
+#draw io
 .$scheme.drawio.bkp
+.$scheme.drawio.dtmp

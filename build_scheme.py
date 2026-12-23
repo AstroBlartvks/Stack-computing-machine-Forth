@@ -349,10 +349,9 @@ def add_symbol(root, m, uid, x=40, y=40):
               for side, ports_ in ((0, left), (1, right))
               for i in range(len(ports_))]
     # Все линии, названия и точки являются частью единственной фигуры.
-    # aspect=fixed сохраняет пропорции при обычном перетаскивании угла.
     # Центральная подпись — значение mxCell; редактируется двойным щелчком.
     style = ('shape=stencil(' + compress_stencil(make_stencil(m)) + ');'
-             'aspect=fixed;whiteSpace=wrap;html=0;'
+             'aspect=variable;whiteSpace=wrap;html=0;'
              'fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;'
              f'fontFamily={FONT};fontColor=#000000;fontSize=14;'
              'align=center;verticalAlign=middle;overflow=hidden;editable=1;'
