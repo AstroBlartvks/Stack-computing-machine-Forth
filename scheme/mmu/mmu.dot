@@ -1,0 +1,24 @@
+digraph module_scheme {
+  rankdir=LR;
+  graph [bgcolor="white", pad="0.15"];
+  node [shape=plain, fontname="Arial", fontsize=14, fontcolor="black"];
+  core [tooltip="rtl/mmu/mmu.v", label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="black" BGCOLOR="white" WIDTH="560">
+    <TR><TD COLSPAN="3" HEIGHT="40" ALIGN="CENTER"><FONT POINT-SIZE="18"><B>mmu</B></FONT></TD></TR>
+    <TR><TD WIDTH="180" ALIGN="LEFT"><B>INPUT</B></TD><TD WIDTH="200">&#160;</TD><TD WIDTH="180" ALIGN="RIGHT"><B>OUTPUT</B></TD></TR>
+    <TR><TD PORT="in0" ALIGN="LEFT" HEIGHT="30">&#9679; MDR [31:0]</TD><TD ROWSPAN="13" ALIGN="CENTER" VALIGN="MIDDLE">Название модуля<BR/>Описание</TD><TD PORT="out0" ALIGN="RIGHT">wdata [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in1" ALIGN="LEFT" HEIGHT="30">&#9679; MAR [31:0]</TD><TD PORT="out1" ALIGN="RIGHT">PA [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in2" ALIGN="LEFT" HEIGHT="30">&#9679; PTBR [25:0]</TD><TD PORT="out2" ALIGN="RIGHT">out_rdata [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in3" ALIGN="LEFT" HEIGHT="30">&#9679; clk</TD><TD PORT="out3" ALIGN="RIGHT">rd &#9679;</TD></TR>
+    <TR><TD PORT="in4" ALIGN="LEFT" HEIGHT="30">&#9679; rst</TD><TD PORT="out4" ALIGN="RIGHT">wr &#9679;</TD></TR>
+    <TR><TD PORT="in5" ALIGN="LEFT" HEIGHT="30">&#9679; in_rdata [31:0]</TD><TD PORT="out5" ALIGN="RIGHT">stall &#9679;</TD></TR>
+    <TR><TD PORT="in6" ALIGN="LEFT" HEIGHT="30">&#9679; req</TD><TD PORT="out6" ALIGN="RIGHT">fault &#9679;</TD></TR>
+    <TR><TD PORT="in7" ALIGN="LEFT" HEIGHT="30">&#9679; op [1:0]</TD><TD PORT="out7" ALIGN="RIGHT">cause [3:0] &#9679;</TD></TR>
+    <TR><TD PORT="in8" ALIGN="LEFT" HEIGHT="30">&#9679; en</TD><TD PORT="out8" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in9" ALIGN="LEFT" HEIGHT="30">&#9679; user</TD><TD PORT="out9" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in10" ALIGN="LEFT" HEIGHT="30">&#9679; page_type</TD><TD PORT="out10" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in11" ALIGN="LEFT" HEIGHT="30">&#9679; inv</TD><TD PORT="out11" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in12" ALIGN="LEFT" HEIGHT="30">&#9679; ready</TD><TD PORT="out12" ALIGN="RIGHT">&#160;</TD></TR>
+    </TABLE>
+  >];
+}

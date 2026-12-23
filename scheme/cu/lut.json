@@ -1,0 +1,28 @@
+{
+  "name": "lut",
+  "file": "rtl/cu/lut.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "opcode",
+      "direction": "input",
+      "width": "[7:0]"
+    },
+    {
+      "name": "MODE",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "csr_operand",
+      "direction": "input",
+      "width": "[23:0]"
+    },
+    {
+      "name": "MPC_OF_OPCODE",
+      "direction": "output",
+      "width": "[8:0]"
+    }
+  ],
+  "instances": []
+}

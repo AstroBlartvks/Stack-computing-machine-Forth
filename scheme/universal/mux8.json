@@ -1,0 +1,63 @@
+{
+  "name": "mux8",
+  "file": "rtl/universal/mux.v",
+  "parameters": [
+    {
+      "name": "WIDTH",
+      "value": "32"
+    }
+  ],
+  "ports": [
+    {
+      "name": "A",
+      "direction": "input",
+      "width": "[WIDTH-1:0]"
+    },
+    {
+      "name": "B",
+      "direction": "input",
+      "width": "[WIDTH-1:0]"
+    },
+    {
+      "name": "C",
+      "direction": "input",
+      "width": "[WIDTH-1:0]"
+    },
+    {
+      "name": "D",
+      "direction": "input",
+      "width": "[WIDTH-1:0]"
+    },
+    {
+      "name": "E",
+      "direction": "input",
+      "width": "[WIDTH-1:0]"
+    },
+    {
+      "name": "F",
+      "direction": "input",
+      "width": "[WIDTH-1:0]"
+    },
+    {
+      "name": "G",
+      "direction": "input",
+      "width": "[WIDTH-1:0]"
+    },
+    {
+      "name": "H",
+      "direction": "input",
+      "width": "[WIDTH-1:0]"
+    },
+    {
+      "name": "SEL",
+      "direction": "input",
+      "width": "[2:0]"
+    },
+    {
+      "name": "Y",
+      "direction": "output",
+      "width": "[WIDTH-1:0]"
+    }
+  ],
+  "instances": []
+}

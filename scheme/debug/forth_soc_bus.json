@@ -1,0 +1,127 @@
+{
+  "name": "forth_soc_bus",
+  "file": "rtl/debug/forth_soc_bus.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "host_reset",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "req",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "we",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "addr",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "be",
+      "direction": "input",
+      "width": "[3:0]"
+    },
+    {
+      "name": "ack",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "resp",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "rdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "halted",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": [
+    {
+      "type": "main",
+      "name": "cpu",
+      "connections": {
+        "clk": "clk",
+        "rst": "cpu_rst",
+        "Halt": "cpu_halt",
+        "rx_data": "rx_data",
+        "rx_valid": "rx_valid",
+        "rx_pop": "rx_pop",
+        "tx_data": "tx_data",
+        "tx_valid": "tx_valid",
+        "tx_ready": "tx_ready",
+        "dbg_ram_en": "ram_en",
+        "dbg_ram_we": "ram_we",
+        "dbg_ram_addr": "ram_addr",
+        "dbg_ram_wdata": "ram_wdata",
+        "dbg_ram_rdata": "ram_rdata",
+        "dbg_pc": "pc",
+        "dbg_tos": "tos",
+        "dbg_nos": "nos",
+        "dbg_tors": "tors"
+      }
+    },
+    {
+      "type": "debug_bridge",
+      "name": "bridge",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "host_reset": "host_reset",
+        "req": "req",
+        "we": "we",
+        "addr": "addr",
+        "wdata": "wdata",
+        "be": "be",
+        "ack": "ack",
+        "resp": "resp",
+        "rdata": "rdata",
+        "cpu_rst": "cpu_rst",
+        "cpu_halt": "cpu_halt",
+        "pc": "pc",
+        "tos": "tos",
+        "nos": "nos",
+        "tors": "tors",
+        "ram_en": "ram_en",
+        "ram_we": "ram_we",
+        "ram_addr": "ram_addr",
+        "ram_wdata": "ram_wdata",
+        "ram_rdata": "ram_rdata",
+        "rx_data": "rx_data",
+        "rx_valid": "rx_valid",
+        "rx_pop": "rx_pop",
+        "tx_data": "tx_data",
+        "tx_valid": "tx_valid",
+        "tx_ready": "tx_ready"
+      }
+    }
+  ]
+}

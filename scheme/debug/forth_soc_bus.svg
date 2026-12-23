@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="350" viewBox="-12 -12 504 350">
+  <title>forth_soc_bus</title>
+  <desc>rtl/debug/forth_soc_bus.v</desc>
+  <rect x="-12" y="-12" width="504" height="350" fill="#FFFFFF" />
+  <rect x="0" y="0" width="480" height="326" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
+  <g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+    <text x="240.0" y="30" font-size="18" text-anchor="middle" font-weight="bold">forth_soc_bus</text>
+    <text x="16" y="59" font-size="12" text-anchor="start" font-weight="bold">INPUT</text>
+    <text x="464" y="59" font-size="12" text-anchor="end" font-weight="bold">OUTPUT</text>
+    <text x="240.0" y="187.0" font-size="14" text-anchor="middle">Название модуля</text>
+    <text x="240.0" y="207.0" font-size="14" text-anchor="middle">Описание</text>
+    <circle cx="0" cy="86" r="4" fill="#000000" />
+    <text x="16" y="91" font-size="14" text-anchor="start">clk</text>
+    <circle cx="0" cy="116" r="4" fill="#000000" />
+    <text x="16" y="121" font-size="14" text-anchor="start">rst</text>
+    <circle cx="0" cy="146" r="4" fill="#000000" />
+    <text x="16" y="151" font-size="14" text-anchor="start">host_reset</text>
+    <circle cx="0" cy="176" r="4" fill="#000000" />
+    <text x="16" y="181" font-size="14" text-anchor="start">req</text>
+    <circle cx="0" cy="206" r="4" fill="#000000" />
+    <text x="16" y="211" font-size="14" text-anchor="start">we</text>
+    <circle cx="0" cy="236" r="4" fill="#000000" />
+    <text x="16" y="241" font-size="14" text-anchor="start">addr [31:0]</text>
+    <circle cx="0" cy="266" r="4" fill="#000000" />
+    <text x="16" y="271" font-size="14" text-anchor="start">wdata [31:0]</text>
+    <circle cx="0" cy="296" r="4" fill="#000000" />
+    <text x="16" y="301" font-size="14" text-anchor="start">be [3:0]</text>
+    <circle cx="480" cy="86" r="4" fill="#000000" />
+    <text x="464" y="91" font-size="14" text-anchor="end">ack</text>
+    <circle cx="480" cy="116" r="4" fill="#000000" />
+    <text x="464" y="121" font-size="14" text-anchor="end">resp</text>
+    <circle cx="480" cy="146" r="4" fill="#000000" />
+    <text x="464" y="151" font-size="14" text-anchor="end">rdata [31:0]</text>
+    <circle cx="480" cy="176" r="4" fill="#000000" />
+    <text x="464" y="181" font-size="14" text-anchor="end">halted</text>
+  </g>
+</svg>

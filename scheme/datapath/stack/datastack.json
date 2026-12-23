@@ -1,0 +1,38 @@
+{
+  "name": "datastack",
+  "file": "rtl/datapath/stack/datastack.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "FROM_NOS",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "DStackPush",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "DStackPop",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "TO_NOS",
+      "direction": "output",
+      "width": "[31:0]"
+    }
+  ],
+  "instances": []
+}

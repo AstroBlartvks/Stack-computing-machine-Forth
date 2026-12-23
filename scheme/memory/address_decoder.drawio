@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="address_decoder">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="" tooltip="address_decoder&#10;rtl/memory/address_decoder.v" module="address_decoder" source="rtl/memory/address_decoder.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;recursiveResize=0;points=[[0,0.51807229,0],[1,0.51807229,0],[1,0.69879518,0]];">
+            <mxGeometry x="40" y="40" width="680" height="166" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="m0_title" parent="m0" value="address_decoder" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=center;fontSize=18;fontStyle=1;" vertex="1" connectable="0">
+          <mxGeometry x="12" y="8" width="656" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_inputs" parent="m0" value="INPUT" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=12;fontStyle=1;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="43" width="320" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_outputs" parent="m0" value="OUTPUT" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=12;fontStyle=1;" vertex="1" connectable="0">
+          <mxGeometry x="440" y="43" width="224" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_description" parent="m0" value="Название модуля&#10;Описание" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;editable=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="248" y="72" width="184" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in0_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="82" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in0_label" parent="m0" value="address_from_MAR [31:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="74" width="224" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out0_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="676" y="82" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out0_label" parent="m0" value="select_mem_type" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="440" y="74" width="224" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out1_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="676" y="112" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out1_label" parent="m0" value="address_valid" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="440" y="104" width="224" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

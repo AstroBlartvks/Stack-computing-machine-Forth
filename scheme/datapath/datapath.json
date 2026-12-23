@@ -1,0 +1,398 @@
+{
+  "name": "datapath",
+  "file": "rtl/datapath/datapath.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "alu_op",
+      "direction": "input",
+      "width": "[3:0]"
+    },
+    {
+      "name": "mdu_start",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "mdu_busy",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchNOS",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "NosSel",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "latchTOS",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "TosSel",
+      "direction": "input",
+      "width": "[2:0]"
+    },
+    {
+      "name": "latchIR",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "latchMAR",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "MarSel",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "latchMDR",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "MdrSel",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "latchPC",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "PcSel",
+      "direction": "input",
+      "width": "[2:0]"
+    },
+    {
+      "name": "latchTORS",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "TorsSel",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "DStackPush",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "DStackPop",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "RStackPush",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "RStackPop",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "mem_data_out",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "mem_addr",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "mem_data_in",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "opcode",
+      "direction": "output",
+      "width": "[7:0]"
+    },
+    {
+      "name": "zflag",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "dbg_pc",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dbg_tos",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dbg_nos",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dbg_tors",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "MODE",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "MSTATUS",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "latchPTBR",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "page_fault",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "PTBR",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "latchMEPC",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "latchMTVEC",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "latchMSCRATCH",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "latchMCAUSE",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "MepcSel",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "CauseSel",
+      "direction": "input",
+      "width": "[3:0]"
+    },
+    {
+      "name": "csr_operand",
+      "direction": "output",
+      "width": "[23:0]"
+    }
+  ],
+  "instances": [
+    {
+      "type": "extTo32",
+      "name": "u_extTo32",
+      "connections": {
+        "data_in": "IR[23:0]",
+        "data_out": "extended_operand"
+      }
+    },
+    {
+      "type": "alu",
+      "name": "u_alu",
+      "connections": {
+        "a": "NOS",
+        "b": "TOS",
+        "alu_op": "alu_op",
+        "result": "alu_result",
+        "carry_out": "alu_carry"
+      }
+    },
+    {
+      "type": "mdu",
+      "name": "u_mdu",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "start": "mdu_start",
+        "alu_op": "alu_op",
+        "a": "NOS",
+        "b": "TOS",
+        "busy": "mdu_busy",
+        "done": "",
+        "result": "mdu_result"
+      }
+    },
+    {
+      "type": "mux2",
+      "name": "u_alu_mdu_mux",
+      "connections": {
+        "A": "alu_result",
+        "B": "mdu_result",
+        "SEL": "mdu_sel",
+        "Y": "alu_to_mux_TosSel"
+      }
+    },
+    {
+      "type": "datastack",
+      "name": "u_datastack",
+      "connections": {
+        "FROM_NOS": "NOS",
+        "DStackPush": "DStackPush",
+        "DStackPop": "DStackPop",
+        "clk": "clk",
+        "rst": "rst",
+        "TO_NOS": "dstack_to_nos"
+      }
+    },
+    {
+      "type": "returnstack",
+      "name": "u_returnstack",
+      "connections": {
+        "FROM_TORS": "TORS",
+        "RStackPush": "RStackPush",
+        "RStackPop": "RStackPop",
+        "clk": "clk",
+        "rst": "rst",
+        "TO_TORS": "rstack_to_tors"
+      }
+    },
+    {
+      "type": "mux4",
+      "name": "u_mar_mux",
+      "connections": {
+        "A": "TOS",
+        "B": "PC",
+        "C": "pc_plus_one",
+        "D": "32'd0",
+        "SEL": "MarSel",
+        "Y": "mar_next"
+      }
+    },
+    {
+      "type": "mux2",
+      "name": "u_jz_mux",
+      "connections": {
+        "A": "pc_plus_one",
+        "B": "extended_operand",
+        "SEL": "zflag",
+        "Y": "jz_target"
+      }
+    },
+    {
+      "type": "mux8",
+      "name": "u_pc_mux",
+      "connections": {
+        "A": "pc_plus_one",
+        "B": "TOS",
+        "C": "TORS",
+        "D": "extended_operand",
+        "E": "jz_target",
+        "F": "pc_plus_two",
+        "G": "MEPC",
+        "H": "MTVEC",
+        "SEL": "PcSel",
+        "Y": "pc_next"
+      }
+    },
+    {
+      "type": "mux4",
+      "name": "u_mdr_mux",
+      "connections": {
+        "A": "mem_data_out",
+        "B": "NOS",
+        "C": "TOS",
+        "D": "extended_operand",
+        "SEL": "MdrSel",
+        "Y": "mdr_next"
+      }
+    },
+    {
+      "type": "mux4",
+      "name": "u_tors_mux",
+      "connections": {
+        "A": "TOS",
+        "B": "pc_plus_one",
+        "C": "rstack_to_tors",
+        "D": "32'd0",
+        "SEL": "TorsSel",
+        "Y": "tors_next"
+      }
+    },
+    {
+      "type": "mux4",
+      "name": "u_nos_mux",
+      "connections": {
+        "A": "TOS",
+        "B": "MDR",
+        "C": "dstack_to_nos",
+        "D": "32'd0",
+        "SEL": "NosSel",
+        "Y": "nos_next"
+      }
+    },
+    {
+      "type": "mux8",
+      "name": "u_tos_mux",
+      "connections": {
+        "A": "alu_to_mux_TosSel",
+        "B": "MDR",
+        "C": "NOS",
+        "D": "TORS",
+        "E": "CSR",
+        "F": "32'd0",
+        "G": "32'd0",
+        "H": "32'd0",
+        "SEL": "TosSel",
+        "Y": "tos_next"
+      }
+    },
+    {
+      "type": "mux8",
+      "name": "u_csr_mux",
+      "connections": {
+        "A": "MSTATUS",
+        "B": "MEPC",
+        "C": "MTVEC",
+        "D": "MSCRATCH",
+        "E": "MCAUSE",
+        "F": "PTBR",
+        "G": "MTVAL",
+        "H": "32'd0",
+        "SEL": "csr_addr",
+        "Y": "CSR"
+      }
+    }
+  ]
+}

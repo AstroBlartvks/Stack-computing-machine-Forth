@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="260" viewBox="-12 -12 584 260">
+  <title>divider</title>
+  <desc>rtl/datapath/core/divider.v</desc>
+  <rect x="-12" y="-12" width="584" height="260" fill="#FFFFFF" />
+  <rect x="0" y="0" width="560" height="236" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
+  <g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+    <text x="280.0" y="30" font-size="18" text-anchor="middle" font-weight="bold">divider</text>
+    <text x="16" y="59" font-size="12" text-anchor="start" font-weight="bold">INPUT</text>
+    <text x="544" y="59" font-size="12" text-anchor="end" font-weight="bold">OUTPUT</text>
+    <text x="280.0" y="142.0" font-size="14" text-anchor="middle">Название модуля</text>
+    <text x="280.0" y="162.0" font-size="14" text-anchor="middle">Описание</text>
+    <circle cx="0" cy="86" r="4" fill="#000000" />
+    <text x="16" y="91" font-size="14" text-anchor="start">clk</text>
+    <circle cx="0" cy="116" r="4" fill="#000000" />
+    <text x="16" y="121" font-size="14" text-anchor="start">rst</text>
+    <circle cx="0" cy="146" r="4" fill="#000000" />
+    <text x="16" y="151" font-size="14" text-anchor="start">start</text>
+    <circle cx="0" cy="176" r="4" fill="#000000" />
+    <text x="16" y="181" font-size="14" text-anchor="start">a [31:0]</text>
+    <circle cx="0" cy="206" r="4" fill="#000000" />
+    <text x="16" y="211" font-size="14" text-anchor="start">b [31:0]</text>
+    <circle cx="560" cy="86" r="4" fill="#000000" />
+    <text x="544" y="91" font-size="14" text-anchor="end">busy</text>
+    <circle cx="560" cy="116" r="4" fill="#000000" />
+    <text x="544" y="121" font-size="14" text-anchor="end">done</text>
+    <circle cx="560" cy="146" r="4" fill="#000000" />
+    <text x="544" y="151" font-size="14" text-anchor="end">quotient [31:0]</text>
+    <circle cx="560" cy="176" r="4" fill="#000000" />
+    <text x="544" y="181" font-size="14" text-anchor="end">remainder [31:0]</text>
+  </g>
+</svg>

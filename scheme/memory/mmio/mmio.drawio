@@ -1,0 +1,106 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="mmio">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="" tooltip="mmio&#10;rtl/memory/mmio/mmio.v" module="mmio" source="rtl/memory/mmio/mmio.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=rectangle;rounded=0;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontColor=#000000;recursiveResize=0;points=[[0,0.24157303,0],[0,0.3258427,0],[0,0.41011236,0],[0,0.49438202,0],[0,0.57865169,0],[0,0.66292135,0],[0,0.74719101,0],[0,0.83146067,0],[0,0.91573034,0],[1,0.24157303,0],[1,0.3258427,0],[1,0.41011236,0],[1,0.49438202,0]];">
+            <mxGeometry x="40" y="40" width="540" height="356" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="m0_title" parent="m0" value="mmio" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=center;fontSize=18;fontStyle=1;" vertex="1" connectable="0">
+          <mxGeometry x="12" y="8" width="516" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_inputs" parent="m0" value="INPUT" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=12;fontStyle=1;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="43" width="250" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_outputs" parent="m0" value="OUTPUT" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=12;fontStyle=1;" vertex="1" connectable="0">
+          <mxGeometry x="370" y="43" width="154" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_description" parent="m0" value="Название модуля&#10;Описание" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;editable=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="178" y="72" width="184" height="268" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in0_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="82" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in0_label" parent="m0" value="addr [4:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="74" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in1_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="112" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in1_label" parent="m0" value="data_in [31:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="104" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in2_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="142" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in2_label" parent="m0" value="mem_write" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="134" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in3_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="172" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in3_label" parent="m0" value="mem_read" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="164" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in4_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="202" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in4_label" parent="m0" value="clk" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="194" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in5_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="232" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in5_label" parent="m0" value="rst" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="224" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in6_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="262" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in6_label" parent="m0" value="rx_data [31:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="254" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in7_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="292" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in7_label" parent="m0" value="rx_valid" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="284" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in8_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="-4" y="322" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_in8_label" parent="m0" value="tx_ready" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=left;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="16" y="314" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out0_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="536" y="82" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out0_label" parent="m0" value="data_out [31:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="370" y="74" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out1_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="536" y="112" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out1_label" parent="m0" value="rx_pop" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="370" y="104" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out2_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="536" y="142" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out2_label" parent="m0" value="tx_data [31:0]" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="370" y="134" width="154" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out3_pin" parent="m0" value="" style="ellipse;aspect=fixed;fillColor=#000000;strokeColor=#000000;strokeWidth=1;movable=0;resizable=0;rotatable=0;" vertex="1" connectable="0">
+          <mxGeometry x="536" y="172" width="8" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="m0_out3_label" parent="m0" value="tx_valid" style="text;html=0;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#000000;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;movable=0;resizable=0;rotatable=0;align=right;fontSize=14;" vertex="1" connectable="0">
+          <mxGeometry x="370" y="164" width="154" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

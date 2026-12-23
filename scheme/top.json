@@ -1,0 +1,45 @@
+{
+  "name": "top",
+  "file": "rtl/top.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "reset_n",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "uart_rx",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "uart_tx",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "led_halt",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": [
+    {
+      "type": "forth_soc",
+      "name": "soc",
+      "connections": {
+        "clk": "clk",
+        "rst": "reset_sync[1]",
+        "uart_rx": "uart_rx",
+        "uart_tx": "uart_tx",
+        "halted": "led_halt"
+      }
+    }
+  ]
+}

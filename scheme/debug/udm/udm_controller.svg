@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="644" height="350" viewBox="-12 -12 644 350">
+  <title>udm_controller</title>
+  <desc>rtl/debug/udm/udm_controller.v</desc>
+  <rect x="-12" y="-12" width="644" height="350" fill="#FFFFFF" />
+  <rect x="0" y="0" width="620" height="326" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
+  <g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+    <text x="310.0" y="30" font-size="18" text-anchor="middle" font-weight="bold">udm_controller</text>
+    <text x="16" y="59" font-size="12" text-anchor="start" font-weight="bold">INPUT</text>
+    <text x="604" y="59" font-size="12" text-anchor="end" font-weight="bold">OUTPUT</text>
+    <text x="310.0" y="187.0" font-size="14" text-anchor="middle">Название модуля</text>
+    <text x="310.0" y="207.0" font-size="14" text-anchor="middle">Описание</text>
+    <circle cx="0" cy="86" r="4" fill="#000000" />
+    <text x="16" y="91" font-size="14" text-anchor="start">clk_i</text>
+    <circle cx="0" cy="116" r="4" fill="#000000" />
+    <text x="16" y="121" font-size="14" text-anchor="start">reset_i</text>
+    <circle cx="0" cy="146" r="4" fill="#000000" />
+    <text x="16" y="151" font-size="14" text-anchor="start">rx_done_tick_i</text>
+    <circle cx="0" cy="176" r="4" fill="#000000" />
+    <text x="16" y="181" font-size="14" text-anchor="start">rx_din_bi [7:0]</text>
+    <circle cx="0" cy="206" r="4" fill="#000000" />
+    <text x="16" y="211" font-size="14" text-anchor="start">tx_done_tick_i</text>
+    <circle cx="0" cy="236" r="4" fill="#000000" />
+    <text x="16" y="241" font-size="14" text-anchor="start">bus_ack_i</text>
+    <circle cx="0" cy="266" r="4" fill="#000000" />
+    <text x="16" y="271" font-size="14" text-anchor="start">bus_resp_i</text>
+    <circle cx="0" cy="296" r="4" fill="#000000" />
+    <text x="16" y="301" font-size="14" text-anchor="start">bus_rdata_bi [31:0]</text>
+    <circle cx="620" cy="86" r="4" fill="#000000" />
+    <text x="604" y="91" font-size="14" text-anchor="end">tx_dout_bo [7:0]</text>
+    <circle cx="620" cy="116" r="4" fill="#000000" />
+    <text x="604" y="121" font-size="14" text-anchor="end">tx_start_o</text>
+    <circle cx="620" cy="146" r="4" fill="#000000" />
+    <text x="604" y="151" font-size="14" text-anchor="end">rst_o</text>
+    <circle cx="620" cy="176" r="4" fill="#000000" />
+    <text x="604" y="181" font-size="14" text-anchor="end">bus_req_o</text>
+    <circle cx="620" cy="206" r="4" fill="#000000" />
+    <text x="604" y="211" font-size="14" text-anchor="end">bus_we_o</text>
+    <circle cx="620" cy="236" r="4" fill="#000000" />
+    <text x="604" y="241" font-size="14" text-anchor="end">bus_addr_bo [31:0]</text>
+    <circle cx="620" cy="266" r="4" fill="#000000" />
+    <text x="604" y="271" font-size="14" text-anchor="end">bus_be_bo [3:0]</text>
+    <circle cx="620" cy="296" r="4" fill="#000000" />
+    <text x="604" y="301" font-size="14" text-anchor="end">bus_wdata_bo [31:0]</text>
+  </g>
+</svg>

@@ -1,0 +1,288 @@
+{
+  "name": "main",
+  "file": "rtl/main.v",
+  "parameters": [
+    {
+      "name": "DEBUG_ENABLE",
+      "value": "0"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rx_data",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "rx_valid",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rx_pop",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "tx_data",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tx_valid",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "tx_ready",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "Halt",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "dbg_ram_en",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "dbg_ram_we",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "dbg_ram_addr",
+      "direction": "input",
+      "width": "[11:0]"
+    },
+    {
+      "name": "dbg_ram_wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dbg_ram_rdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dbg_pc",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dbg_tos",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dbg_nos",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dbg_tors",
+      "direction": "output",
+      "width": "[31:0]"
+    }
+  ],
+  "instances": [
+    {
+      "type": "cu",
+      "name": "u_cu",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "stall": "stall",
+        "raw_req": "raw_req",
+        "mem_op": "mem_op",
+        "page_fault": "page_fault",
+        "fault_cause": "fault_cause",
+        "latchPTBR": "latchPTBR",
+        "opcode": "opcode",
+        "DStackPush": "DStackPush",
+        "DStackPop": "DStackPop",
+        "RStackPush": "RStackPush",
+        "RStackPop": "RStackPop",
+        "alu_op": "alu_op",
+        "NosSel": "NosSel",
+        "TosSel": "TosSel",
+        "MarSel": "MarSel",
+        "MdrSel": "MdrSel",
+        "PcSel": "PcSel",
+        "TorsSel": "TorsSel",
+        "latchNOS": "latchNOS",
+        "latchTOS": "latchTOS",
+        "latchIR": "latchIR",
+        "latchMAR": "latchMAR",
+        "latchMDR": "latchMDR",
+        "latchPC": "latchPC",
+        "latchTORS": "latchTORS",
+        "mdu_start": "mdu_start",
+        "mem_request_rd_wr": "mem_request_rd_wr",
+        "stall_sel": "stall_sel",
+        "Halt": "Halt",
+        "out_MODE": "MODE",
+        "out_MSTATUS": "MSTATUS",
+        "latchMEPC": "latchMEPC",
+        "latchMTVEC": "latchMTVEC",
+        "latchMSCRATCH": "latchMSCRATCH",
+        "latchMCAUSE": "latchMCAUSE",
+        "MepcSel": "MepcSel",
+        "CauseSel": "CauseSel",
+        "csr_operand": "csr_operand"
+      }
+    },
+    {
+      "type": "datapath",
+      "name": "u_datapath",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "alu_op": "alu_op",
+        "mdu_start": "mdu_start",
+        "mdu_busy": "alu_wait",
+        "latchNOS": "latchNOS",
+        "NosSel": "NosSel",
+        "latchTOS": "latchTOS",
+        "TosSel": "TosSel",
+        "latchIR": "latchIR",
+        "latchMAR": "latchMAR",
+        "MarSel": "MarSel",
+        "latchMDR": "latchMDR",
+        "MdrSel": "MdrSel",
+        "latchPC": "latchPC",
+        "PcSel": "PcSel",
+        "latchTORS": "latchTORS",
+        "TorsSel": "TorsSel",
+        "DStackPush": "DStackPush",
+        "DStackPop": "DStackPop",
+        "RStackPush": "RStackPush",
+        "RStackPop": "RStackPop",
+        "mem_data_out": "mem_data_out",
+        "PTBR": "PTBR",
+        "latchPTBR": "latchPTBR",
+        "page_fault": "page_fault",
+        "mem_addr": "mem_addr",
+        "mem_data_in": "mem_data_in",
+        "opcode": "opcode",
+        "zflag": "zflag",
+        "dbg_pc": "dbg_pc",
+        "dbg_tos": "dbg_tos",
+        "dbg_nos": "dbg_nos",
+        "dbg_tors": "dbg_tors",
+        "MODE": "MODE",
+        "MSTATUS": "MSTATUS",
+        "latchMEPC": "latchMEPC",
+        "latchMTVEC": "latchMTVEC",
+        "latchMSCRATCH": "latchMSCRATCH",
+        "latchMCAUSE": "latchMCAUSE",
+        "MepcSel": "MepcSel",
+        "CauseSel": "CauseSel",
+        "csr_operand": "csr_operand"
+      }
+    },
+    {
+      "type": "address_decoder",
+      "name": "u_address_decoder",
+      "connections": {
+        "address_from_MAR": "pa",
+        "select_mem_type": "select_mem_type",
+        "address_valid": "address_valid"
+      }
+    },
+    {
+      "type": "mmu",
+      "name": "u_mmu",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "MAR": "mem_addr",
+        "MDR": "mem_data_in",
+        "req": "raw_req",
+        "op": "mem_op",
+        "user": "!MODE",
+        "PTBR": "PTBR[31:6]",
+        "page_type": "PTBR[1]",
+        "en": "PTBR[0]",
+        "inv": "latchPTBR",
+        "PA": "pa",
+        "wdata": "wdata",
+        "rd": "rd",
+        "wr": "wr",
+        "ready": "!dbg_sel",
+        "in_rdata": "read_bus",
+        "out_rdata": "mem_data_out",
+        "stall": "mem_wait",
+        "fault": "page_fault",
+        "cause": "fault_cause"
+      }
+    },
+    {
+      "type": "ram",
+      "name": "u_ram",
+      "connections": {
+        "clk": "clk",
+        "addr": "dbg_sel ? {20'd0, dbg_ram_addr} : pa",
+        "data_in": "dbg_sel ? dbg_ram_wdata : wdata",
+        "data_out": "ram_data_out",
+        "mem_write": "dbg_sel ? dbg_ram_we : ram_write",
+        "mem_read": "dbg_sel ? !dbg_ram_we : ram_read"
+      }
+    },
+    {
+      "type": "mmio",
+      "name": "u_mmio",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "addr": "pa[4:0]",
+        "data_in": "wdata",
+        "data_out": "mmio_data_out",
+        "mem_write": "mmio_write",
+        "mem_read": "mmio_read",
+        "rx_data": "rx_data",
+        "rx_valid": "rx_valid",
+        "rx_pop": "rx_pop",
+        "tx_data": "tx_data",
+        "tx_valid": "tx_valid",
+        "tx_ready": "tx_ready"
+      }
+    },
+    {
+      "type": "mux2",
+      "name": "u_mem_mux",
+      "connections": {
+        "A": "ram_data_out",
+        "B": "mmio_data_out",
+        "SEL": "read_mmio",
+        "Y": "selected_mem_data"
+      }
+    },
+    {
+      "type": "mux4",
+      "name": "u_stall_mux",
+      "connections": {
+        "A": "1'b0",
+        "B": "mem_wait",
+        "C": "alu_wait",
+        "D": "1'b0",
+        "SEL": "stall_sel",
+        "Y": "stall"
+      }
+    }
+  ]
+}

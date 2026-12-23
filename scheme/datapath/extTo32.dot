@@ -1,0 +1,12 @@
+digraph module_scheme {
+  rankdir=LR;
+  graph [bgcolor="white", pad="0.15"];
+  node [shape=plain, fontname="Arial", fontsize=14, fontcolor="black"];
+  core [tooltip="rtl/datapath/extTo32.v", label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="black" BGCOLOR="white" WIDTH="540">
+    <TR><TD COLSPAN="3" HEIGHT="40" ALIGN="CENTER"><FONT POINT-SIZE="18"><B>extTo32</B></FONT></TD></TR>
+    <TR><TD WIDTH="170" ALIGN="LEFT"><B>INPUT</B></TD><TD WIDTH="200">&#160;</TD><TD WIDTH="170" ALIGN="RIGHT"><B>OUTPUT</B></TD></TR>
+    <TR><TD PORT="in0" ALIGN="LEFT" HEIGHT="30">&#9679; data_in [23:0]</TD><TD ROWSPAN="1" ALIGN="CENTER" VALIGN="MIDDLE">Название модуля<BR/>Описание</TD><TD PORT="out0" ALIGN="RIGHT">data_out [31:0] &#9679;</TD></TR>
+    </TABLE>
+  >];
+}

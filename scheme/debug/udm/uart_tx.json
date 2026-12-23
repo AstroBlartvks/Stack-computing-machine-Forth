@@ -1,0 +1,53 @@
+{
+  "name": "uart_tx",
+  "file": "rtl/debug/udm/uart_tx.v",
+  "parameters": [
+    {
+      "name": "RTX_EXTERNAL_OVERRIDE",
+      "value": "\"NO\""
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "tx_start_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "din_bi",
+      "direction": "input",
+      "width": "[7:0]"
+    },
+    {
+      "name": "locked_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "bitperiod_i",
+      "direction": "input",
+      "width": "[28:0]"
+    },
+    {
+      "name": "tx_done_tick_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "tx_o",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": []
+}

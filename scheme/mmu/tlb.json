@@ -1,0 +1,43 @@
+{
+  "name": "tlb",
+  "file": "rtl/mmu/tlb.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "VPN",
+      "direction": "input",
+      "width": "[23:0]"
+    },
+    {
+      "name": "PTE",
+      "direction": "input",
+      "width": "[29:0]"
+    },
+    {
+      "name": "WE",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "R",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "Q",
+      "direction": "output",
+      "width": "[29:0]"
+    },
+    {
+      "name": "hit",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": []
+}

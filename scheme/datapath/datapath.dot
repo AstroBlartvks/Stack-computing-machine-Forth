@@ -1,0 +1,43 @@
+digraph module_scheme {
+  rankdir=LR;
+  graph [bgcolor="white", pad="0.15"];
+  node [shape=plain, fontname="Arial", fontsize=14, fontcolor="black"];
+  core [tooltip="rtl/datapath/datapath.v", label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="black" BGCOLOR="white" WIDTH="620">
+    <TR><TD COLSPAN="3" HEIGHT="40" ALIGN="CENTER"><FONT POINT-SIZE="18"><B>datapath</B></FONT></TD></TR>
+    <TR><TD WIDTH="210" ALIGN="LEFT"><B>INPUT</B></TD><TD WIDTH="200">&#160;</TD><TD WIDTH="210" ALIGN="RIGHT"><B>OUTPUT</B></TD></TR>
+    <TR><TD PORT="in0" ALIGN="LEFT" HEIGHT="30">&#9679; clk</TD><TD ROWSPAN="32" ALIGN="CENTER" VALIGN="MIDDLE">Название модуля<BR/>Описание</TD><TD PORT="out0" ALIGN="RIGHT">mdu_busy &#9679;</TD></TR>
+    <TR><TD PORT="in1" ALIGN="LEFT" HEIGHT="30">&#9679; rst</TD><TD PORT="out1" ALIGN="RIGHT">mem_addr [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in2" ALIGN="LEFT" HEIGHT="30">&#9679; alu_op [3:0]</TD><TD PORT="out2" ALIGN="RIGHT">mem_data_in [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in3" ALIGN="LEFT" HEIGHT="30">&#9679; mdu_start</TD><TD PORT="out3" ALIGN="RIGHT">opcode [7:0] &#9679;</TD></TR>
+    <TR><TD PORT="in4" ALIGN="LEFT" HEIGHT="30">&#9679; latchNOS</TD><TD PORT="out4" ALIGN="RIGHT">zflag &#9679;</TD></TR>
+    <TR><TD PORT="in5" ALIGN="LEFT" HEIGHT="30">&#9679; NosSel [1:0]</TD><TD PORT="out5" ALIGN="RIGHT">dbg_pc [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in6" ALIGN="LEFT" HEIGHT="30">&#9679; latchTOS</TD><TD PORT="out6" ALIGN="RIGHT">dbg_tos [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in7" ALIGN="LEFT" HEIGHT="30">&#9679; TosSel [2:0]</TD><TD PORT="out7" ALIGN="RIGHT">dbg_nos [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in8" ALIGN="LEFT" HEIGHT="30">&#9679; latchIR</TD><TD PORT="out8" ALIGN="RIGHT">dbg_tors [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in9" ALIGN="LEFT" HEIGHT="30">&#9679; latchMAR</TD><TD PORT="out9" ALIGN="RIGHT">PTBR [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in10" ALIGN="LEFT" HEIGHT="30">&#9679; MarSel [1:0]</TD><TD PORT="out10" ALIGN="RIGHT">csr_operand [23:0] &#9679;</TD></TR>
+    <TR><TD PORT="in11" ALIGN="LEFT" HEIGHT="30">&#9679; latchMDR</TD><TD PORT="out11" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in12" ALIGN="LEFT" HEIGHT="30">&#9679; MdrSel [1:0]</TD><TD PORT="out12" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in13" ALIGN="LEFT" HEIGHT="30">&#9679; latchPC</TD><TD PORT="out13" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in14" ALIGN="LEFT" HEIGHT="30">&#9679; PcSel [2:0]</TD><TD PORT="out14" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in15" ALIGN="LEFT" HEIGHT="30">&#9679; latchTORS</TD><TD PORT="out15" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in16" ALIGN="LEFT" HEIGHT="30">&#9679; TorsSel [1:0]</TD><TD PORT="out16" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in17" ALIGN="LEFT" HEIGHT="30">&#9679; DStackPush</TD><TD PORT="out17" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in18" ALIGN="LEFT" HEIGHT="30">&#9679; DStackPop</TD><TD PORT="out18" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in19" ALIGN="LEFT" HEIGHT="30">&#9679; RStackPush</TD><TD PORT="out19" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in20" ALIGN="LEFT" HEIGHT="30">&#9679; RStackPop</TD><TD PORT="out20" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in21" ALIGN="LEFT" HEIGHT="30">&#9679; mem_data_out [31:0]</TD><TD PORT="out21" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in22" ALIGN="LEFT" HEIGHT="30">&#9679; MODE</TD><TD PORT="out22" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in23" ALIGN="LEFT" HEIGHT="30">&#9679; MSTATUS [31:0]</TD><TD PORT="out23" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in24" ALIGN="LEFT" HEIGHT="30">&#9679; latchPTBR</TD><TD PORT="out24" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in25" ALIGN="LEFT" HEIGHT="30">&#9679; page_fault</TD><TD PORT="out25" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in26" ALIGN="LEFT" HEIGHT="30">&#9679; latchMEPC</TD><TD PORT="out26" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in27" ALIGN="LEFT" HEIGHT="30">&#9679; latchMTVEC</TD><TD PORT="out27" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in28" ALIGN="LEFT" HEIGHT="30">&#9679; latchMSCRATCH</TD><TD PORT="out28" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in29" ALIGN="LEFT" HEIGHT="30">&#9679; latchMCAUSE</TD><TD PORT="out29" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in30" ALIGN="LEFT" HEIGHT="30">&#9679; MepcSel</TD><TD PORT="out30" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in31" ALIGN="LEFT" HEIGHT="30">&#9679; CauseSel [3:0]</TD><TD PORT="out31" ALIGN="RIGHT">&#160;</TD></TR>
+    </TABLE>
+  >];
+}

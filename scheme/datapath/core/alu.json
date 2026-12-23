@@ -1,0 +1,33 @@
+{
+  "name": "alu",
+  "file": "rtl/datapath/core/alu.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "a",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "b",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "alu_op",
+      "direction": "input",
+      "width": "[3:0]"
+    },
+    {
+      "name": "result",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "carry_out",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": []
+}

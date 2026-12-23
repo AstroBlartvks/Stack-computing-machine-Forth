@@ -1,0 +1,163 @@
+{
+  "name": "fsm_mmu",
+  "file": "rtl/mmu/fsm_mmu.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "req",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "en",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "user",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "page_type",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "inv",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "ready",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "op",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "va_ok",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "hit",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "valid",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "leaf",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "allow",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "table_ok",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "target_ok",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "start",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "load",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "inc",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "pte_we",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "fill",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "flush",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "init",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "src",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "base",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "sel",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "rd",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "wr",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "stall",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "fault",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "code",
+      "direction": "output",
+      "width": "[3:0]"
+    }
+  ],
+  "instances": []
+}

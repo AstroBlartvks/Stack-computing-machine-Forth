@@ -1,0 +1,18 @@
+digraph module_scheme {
+  rankdir=LR;
+  graph [bgcolor="white", pad="0.15"];
+  node [shape=plain, fontname="Arial", fontsize=14, fontcolor="black"];
+  core [tooltip="rtl/debug/udm/udm.v", label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="black" BGCOLOR="white" WIDTH="620">
+    <TR><TD COLSPAN="3" HEIGHT="40" ALIGN="CENTER"><FONT POINT-SIZE="18"><B>udm</B></FONT></TD></TR>
+    <TR><TD WIDTH="210" ALIGN="LEFT"><B>INPUT</B></TD><TD WIDTH="200">&#160;</TD><TD WIDTH="210" ALIGN="RIGHT"><B>OUTPUT</B></TD></TR>
+    <TR><TD PORT="in0" ALIGN="LEFT" HEIGHT="30">&#9679; clk_i</TD><TD ROWSPAN="7" ALIGN="CENTER" VALIGN="MIDDLE">Название модуля<BR/>Описание</TD><TD PORT="out0" ALIGN="RIGHT">tx_o &#9679;</TD></TR>
+    <TR><TD PORT="in1" ALIGN="LEFT" HEIGHT="30">&#9679; rst_i</TD><TD PORT="out1" ALIGN="RIGHT">rst_o &#9679;</TD></TR>
+    <TR><TD PORT="in2" ALIGN="LEFT" HEIGHT="30">&#9679; rx_i</TD><TD PORT="out2" ALIGN="RIGHT">bus_req_o &#9679;</TD></TR>
+    <TR><TD PORT="in3" ALIGN="LEFT" HEIGHT="30">&#9679; bus_ack_i</TD><TD PORT="out3" ALIGN="RIGHT">bus_we_o &#9679;</TD></TR>
+    <TR><TD PORT="in4" ALIGN="LEFT" HEIGHT="30">&#9679; bus_resp_i</TD><TD PORT="out4" ALIGN="RIGHT">bus_addr_bo [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in5" ALIGN="LEFT" HEIGHT="30">&#9679; bus_rdata_bi [31:0]</TD><TD PORT="out5" ALIGN="RIGHT">bus_be_bo [3:0] &#9679;</TD></TR>
+    <TR><TD PORT="in6" ALIGN="LEFT" HEIGHT="30">&#160;</TD><TD PORT="out6" ALIGN="RIGHT">bus_wdata_bo [31:0] &#9679;</TD></TR>
+    </TABLE>
+  >];
+}
