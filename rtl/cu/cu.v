@@ -44,7 +44,9 @@ module cu (
     output wire latchMCAUSE,
     output wire MepcSel,
     output wire [3:0] CauseSel,
-    input wire [23:0] csr_operand
+    input wire [23:0] csr_operand,
+
+    input wire timer_irq
 );
     reg [63:0] MPROGRAM [0:511];
 
@@ -68,8 +70,13 @@ module cu (
 
     wire micro_commit;
     assign Halt = microinstruction[33];
-    assign micro_commit = !stall && !Halt && !rst && !page_fault;
-    // The MMU must see the request even while the microsequencer is stalled.
+    assign micro_commit =
+        !stall &&
+        !Halt &&
+        !rst &&
+        !page_fault &&
+        !take_timer_irq;
+
     assign raw_req = |microinstruction[15:14] && !rst;
     assign mem_op = microinstruction[15] ? 2'd2 :
                     microinstruction[53] ? 2'd0 : 2'd1;
@@ -235,6 +242,18 @@ module cu (
         .SEL(mpc_sel),
         .Y(next_to_mpc)
     );
+
+    wire take_timer_irq;
+
+    assign take_timer_irq =
+        timer_irq &&
+        MSTATUS[1] &&
+        MSTATUS[3] &&
+        !MODE &&
+        !stall &&
+        !page_fault &&
+        !rst &&
+        (mpc == 9'd0);
 
     integer i;
 
@@ -431,6 +450,9 @@ module cu (
                        LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
         MPROGRAM[82] = LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | CAUSE_STORE_PAGE_FAULT |
                        LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
+
+        // Timer IRQ
+        MPROGRAM[83] = LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
     end
 
     always @(posedge clk) begin
@@ -446,6 +468,8 @@ module cu (
                 4'd15: mpc <= 9'd82;
                 default: mpc <= 9'd74;
             endcase
+        end else if (take_timer_irq) begin
+            mpc <= 9'd83;
         end else if (micro_commit) begin
             if (latchMpc)
                 mpc <= next_to_mpc;

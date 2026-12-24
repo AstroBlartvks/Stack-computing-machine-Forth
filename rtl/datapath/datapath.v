@@ -57,7 +57,16 @@ module datapath (
     input wire latchMCAUSE,
     input wire MepcSel,
     input wire [3:0] CauseSel,
-    output wire [23:0] csr_operand
+    output wire [23:0] csr_operand,
+
+    input wire [1:0] active_bank,
+    input wire ctx_read,
+    input wire ctx_write,
+    input wire [4:0] ctx_addr,
+    input wire [31:0] ctx_wdata,
+    output wire [31:0] ctx_rdata,
+    output wire ctx_error
+
 );
     reg [31:0] MTVAL;
     reg [31:0] MEPC;
@@ -74,9 +83,12 @@ module datapath (
 
     wire [31:0] CSR;
 
-    reg [31:0] TOS;
-    reg [31:0] NOS;
-    reg [31:0] TORS;
+    wire [31:0] TOS;
+    wire [31:0] NOS;
+    wire [31:0] TORS;
+
+    wire [8:0] DSP;
+    wire [8:0] RSP;
     reg [31:0] MAR;
     reg [31:0] MDR;
     reg [31:0] PC;
@@ -159,24 +171,64 @@ module datapath (
         .Y(alu_to_mux_TosSel)
     );
 
-    // DStack
-    datastack u_datastack (
-        .FROM_NOS(NOS),
-        .DStackPush(DStackPush),
-        .DStackPop(DStackPop),
-        .clk(clk),
-        .rst(rst),
-        .TO_NOS(dstack_to_nos)
-    );
+    wire ctx_capture;
+    assign ctx_capture = latchMCAUSE && !MODE;
 
-    // RStack
-    returnstack u_returnstack (
-        .FROM_TORS(TORS),
-        .RStackPush(RStackPush),
-        .RStackPop(RStackPop),
+    context_unit u_context_unit (
         .clk(clk),
         .rst(rst),
-        .TO_TORS(rstack_to_tors)
+
+        .machine(MODE),
+        .freeze(1'b0),
+
+        .bank(active_bank),
+
+        .dpush(DStackPush),
+        .dpop(DStackPop),
+
+        .rpush(RStackPush),
+        .rpop(RStackPop),
+
+        .we_tos(latchTOS),
+        .we_nos(latchNOS),
+        .we_tors(latchTORS),
+
+        .tos_next(tos_next),
+        .nos_next(nos_next),
+        .tors_next(tors_next),
+
+        .tos(TOS),
+        .nos(NOS),
+        .tors(TORS),
+
+        .to_nos(dstack_to_nos),
+        .to_tors(rstack_to_tors),
+
+        .dsp(DSP),
+        .rsp(RSP),
+
+        .capture(ctx_capture),
+
+        .resume_pc(CauseSel == 4'd8 ? pc_plus_one : PC),
+
+        .ptbr(PTBR),
+
+        .status({MSTATUS[31:1], MODE}),
+
+        .cause(next_to_MCAUSE),
+
+        .tval(CauseSel >= 4'd12 ? MTVAL : 32'd0),
+
+        .scratch(MSCRATCH),
+
+        .rd(ctx_read),
+        .wr(ctx_write),
+
+        .addr(ctx_addr),
+        .wdata(ctx_wdata),
+
+        .rdata(ctx_rdata),
+        .error(ctx_error)
     );
 
     // MAR
@@ -296,9 +348,6 @@ module datapath (
 
     always @(posedge clk) begin
         if (rst) begin
-            TOS  <= 32'd0;
-            NOS  <= 32'd0;
-            TORS <= 32'd0;
             MAR  <= 32'd0;
             MDR  <= 32'd0;
             PC   <= 32'd0;
@@ -316,14 +365,6 @@ module datapath (
                 MTVAL <= 32'd0;
             if (latchPTBR)
                 PTBR <= {TOS[31:6], 4'd0, TOS[1:0]};
-            if (latchTOS)
-                TOS <= tos_next;
-
-            if (latchNOS)
-                NOS <= nos_next;
-
-            if (latchTORS)
-                TORS <= tors_next;
 
             if (latchMAR)
                 MAR <= mar_next;
