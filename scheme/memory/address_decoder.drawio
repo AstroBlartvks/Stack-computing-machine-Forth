@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="address_decoder">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="address_decoder&#10;rtl/memory/address_decoder.v" module="address_decoder" source="rtl/memory/address_decoder.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1VbLUtswFP0aLWH0SBRnmQKd6aKFYWCdEdZ1okGWPJIaSL++iuWC7TjEabqg3kj35XPv8ZFtxK78WlSAKDaiBMSuEaVCSgfeLyXkVoKLnhh+STGe4WSvk004T7bwFeQhOTfCKfGkIUV8cPYZXpQMTY0ya3Aq7KLsBrGr3BoTa5U1/s0Ri4QyMQe/pqIGdttYl1OS4Rml8+Su4g1LCLHZdvL+SIWz5fL74j7FEf16GJCcBehBx5GWJZTLsK3gL/D4PJvNI+hpA26EVrKHFjd7FD+J/Hnl7E8jk+12D+8Q2eMU0Mbr376wDjq20jrpol1YWBMKUSq9jd5mU2Msop50D2WXnFttoz5xWutURBmur4F0r37t8Ool9Z4NZYWtrtPqtf1s3tICvIak7A9OTMMlm+DLLp+UNUdGq5VJrhxM+FO3aflLJaWGUaPQfzPKtx93jw+dAQjvdD+d7HWvoQifoffbx4d+85xPjnXv1Go9uv2o2xNEB1qrysN7OxfdbjLaOVpZ52BlA9jHqZyMoxKPVPT7CxOj6RdGEFvEzfVHAsn4OQLZo4zP+H/C2eA7/4AOB0g6RYdHWSLk00ur9ak6QBIh57EUN/0PT3SlHx528xs=);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.51807229,0],[1,0.51807229,0],[1,0.69879518,0]];">
+            <mxGeometry x="40" y="40" width="680" height="166" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

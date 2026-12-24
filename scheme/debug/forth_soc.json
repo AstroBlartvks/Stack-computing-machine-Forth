@@ -1,0 +1,71 @@
+{
+  "name": "forth_soc",
+  "file": "rtl/debug/forth_soc.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "uart_rx",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "uart_tx",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "halted",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": [
+    {
+      "type": "udm",
+      "name": "host",
+      "connections": {
+        "clk_i": "clk",
+        "rst_i": "rst",
+        "rx_i": "rx_sync",
+        "tx_o": "uart_tx",
+        "rst_o": "host_reset",
+        "bus_req_o": "req",
+        "bus_ack_i": "ack",
+        "bus_we_o": "we",
+        "bus_addr_bo": "addr",
+        "bus_be_bo": "be",
+        "bus_wdata_bo": "wdata",
+        "bus_resp_i": "resp",
+        "bus_rdata_bi": "rdata"
+      }
+    },
+    {
+      "type": "forth_soc_bus",
+      "name": "system_bus",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "host_reset": "host_reset",
+        "req": "req",
+        "we": "we",
+        "addr": "addr",
+        "wdata": "wdata",
+        "be": "be",
+        "ack": "ack",
+        "resp": "resp",
+        "rdata": "rdata",
+        "halted": "halted"
+      }
+    }
+  ]
+}

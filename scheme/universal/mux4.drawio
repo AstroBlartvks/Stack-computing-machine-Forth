@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="mux4">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="mux4&#10;rtl/universal/mux.v" module="mux4" source="rtl/universal/mux.v" parameters="[{&quot;name&quot;: &quot;WIDTH&quot;, &quot;value&quot;: &quot;32&quot;}]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1Vffb5swEP5reGzlX4D7mIRMqzRtk5Zq6iMlTmLVmMi4bbK/foajbaDpMGkjsbzY9/mO7/z5zpCAzspNuhUBQTrNRUCTgJD8Ycfc4LAnAEKEwN6ATWgEdlpuRWYBfEyNTO+UgJXSmuJePMmlbWKk3ggjbbVK5wGdZYXWLlYWunwBXFAqtfNBOwhqaPeNdUkjxlAUc4C37oG5sMK0nF/3MQEgIF/8GdgVDknIiB/D9ASGCPNqF7Efw+wEhpiFcURi7MeQnMDAY8I5fq6CPoZf828eHPhDZ33bYXCTNxV2l2b3a1M86CXYpqrd9/bo1wCHfN3HrwojWrZUCtriMHBVaLtKc6n2Dm0mUL2unVSHpXLOClUYB8JI4fgoqn9H3Ev5p+KrB9CZH/Oye1W71ePheby4WbGz0NjdW6IR0Kl02RaR0OaaUHKtAcqErg6xhh8P8Fwul893R0/+5HPyv/7+82bR2gCOWtmH7E32SqzsGHL/cbPoJs8468veyPXGO31XrAMqTSglt6V4TeeinQ0nrX7irW7iR7j7pWR+UqIeKSfVYjj9fZ0svl7ggE6clfyrLHj0kbLoEwrj0So1HaoUxueVio1Wqtlgqdh5pYpHK1UyWKr4rFIRNFqp6u+oSiwfmQj6XJnYVfSf3Oi3vRXVfVceudKHvCvdpPut5yD4X0XnfwE=);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.36440678,0],[0,0.49152542,0],[0,0.61864407,0],[0,0.74576271,0],[0,0.87288136,0],[1,0.36440678,0]];">
+            <mxGeometry x="40" y="40" width="500" height="236" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

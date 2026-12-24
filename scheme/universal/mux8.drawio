@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="mux8">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="mux8&#10;rtl/universal/mux.v" module="mux8" source="rtl/universal/mux.v" parameters="[{&quot;name&quot;: &quot;WIDTH&quot;, &quot;value&quot;: &quot;32&quot;}]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1Zhdb5swFIZ/DZet/IUxl0kgTaVqm7RUUy8pcRKrjomAtsl+/QxmaaDZMLRINDfmHB/zHj+2j0wcPMu20Z47CKhoxx0cOAjtng9MN9r3ahwuAMbeGhu71NhRtudxbpwvUSqiR8lNT5anyRN/Fau8GiPUlqciL3px6OBZnCilx4pEZSeHHhQJpWPAwQyqZI+VdY0IdD0MsHHv9Qt3POdpLfhtHhPjcNDcXgEjlxHk2QlMewgQCCBEmNopzPoo+AQzBJCdQtBDwfUYdSH17RTCHgqUIh9B7NopzHsoeMSDvl4LO4WbHgoMQ0IBtdxLix4KvjkNxE7hZ3hnoQE/dOQeGgr64d1Bf4zip02aPKuVsdOihPxrjnZ16Fyv+fp1kvKaLaQ01el84DpR+TraCXnU3urBFBFd1WRDpQiOE5mk2mlabI4RBuXvQngmfhd6ZWM4s0tR+VGWYWV7vh6nsJwfclNfm8W6AqgpXdchomrxIik2yrhiropFLN0vZ/6dWK3+lvCW/NHn5H/77cf9sjYBSGvZu+Rd9pKv8zHk/v1+2UyeMNKWfSo2W+v09WbtsNO4lGKf8bd0rurZMFQ7T6x2mtgF7XaUxA4laEE5KTrd6a/bYLm4gg6eaCv437Zg9CPbog0UhKMlNe1KCsJhUZHRopp1RkWGReWNFlXQGZU3KKrT/XV8qMKuqBAYFhUeLap5Z1R4WFR0tKhuOqOiw6LyR4tq0RmVPygqjEaLqvzmK2AhC0wYfS4m4tMvcvt8aN1RzXv9hetnl3u9fmh+l2qX+SsOh38A);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.24157303,0],[0,0.3258427,0],[0,0.41011236,0],[0,0.49438202,0],[0,0.57865169,0],[0,0.66292135,0],[0,0.74719101,0],[0,0.83146067,0],[0,0.91573034,0],[1,0.24157303,0]];">
+            <mxGeometry x="40" y="40" width="500" height="356" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

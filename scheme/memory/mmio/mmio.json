@@ -1,0 +1,73 @@
+{
+  "name": "mmio",
+  "file": "rtl/memory/mmio/mmio.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "addr",
+      "direction": "input",
+      "width": "[4:0]"
+    },
+    {
+      "name": "data_in",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "mem_write",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "mem_read",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "data_out",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "rx_data",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "rx_valid",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rx_pop",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "tx_data",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tx_valid",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "tx_ready",
+      "direction": "input",
+      "width": ""
+    }
+  ],
+  "instances": []
+}

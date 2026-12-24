@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="620" viewBox="-12 -12 584 620">
+  <title>debug_bridge</title>
+  <desc>rtl/debug/debug_bridge.v</desc>
+  <rect x="-12" y="-12" width="584" height="620" fill="#FFFFFF" />
+  <rect x="0" y="0" width="560" height="596" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
+  <g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+    <text x="280.0" y="30" font-size="18" text-anchor="middle" font-weight="bold">debug_bridge</text>
+    <text x="16" y="59" font-size="12" text-anchor="start" font-weight="bold">INPUT</text>
+    <text x="544" y="59" font-size="12" text-anchor="end" font-weight="bold">OUTPUT</text>
+    <text x="280.0" y="322.0" font-size="14" text-anchor="middle">Название модуля</text>
+    <text x="280.0" y="342.0" font-size="14" text-anchor="middle">Описание</text>
+    <circle cx="0" cy="86" r="4" fill="#000000" />
+    <text x="16" y="91" font-size="14" text-anchor="start">clk</text>
+    <circle cx="0" cy="116" r="4" fill="#000000" />
+    <text x="16" y="121" font-size="14" text-anchor="start">rst</text>
+    <circle cx="0" cy="146" r="4" fill="#000000" />
+    <text x="16" y="151" font-size="14" text-anchor="start">host_reset</text>
+    <circle cx="0" cy="176" r="4" fill="#000000" />
+    <text x="16" y="181" font-size="14" text-anchor="start">req</text>
+    <circle cx="0" cy="206" r="4" fill="#000000" />
+    <text x="16" y="211" font-size="14" text-anchor="start">we</text>
+    <circle cx="0" cy="236" r="4" fill="#000000" />
+    <text x="16" y="241" font-size="14" text-anchor="start">addr [31:0]</text>
+    <circle cx="0" cy="266" r="4" fill="#000000" />
+    <text x="16" y="271" font-size="14" text-anchor="start">wdata [31:0]</text>
+    <circle cx="0" cy="296" r="4" fill="#000000" />
+    <text x="16" y="301" font-size="14" text-anchor="start">be [3:0]</text>
+    <circle cx="0" cy="326" r="4" fill="#000000" />
+    <text x="16" y="331" font-size="14" text-anchor="start">cpu_halt</text>
+    <circle cx="0" cy="356" r="4" fill="#000000" />
+    <text x="16" y="361" font-size="14" text-anchor="start">pc [31:0]</text>
+    <circle cx="0" cy="386" r="4" fill="#000000" />
+    <text x="16" y="391" font-size="14" text-anchor="start">tos [31:0]</text>
+    <circle cx="0" cy="416" r="4" fill="#000000" />
+    <text x="16" y="421" font-size="14" text-anchor="start">nos [31:0]</text>
+    <circle cx="0" cy="446" r="4" fill="#000000" />
+    <text x="16" y="451" font-size="14" text-anchor="start">tors [31:0]</text>
+    <circle cx="0" cy="476" r="4" fill="#000000" />
+    <text x="16" y="481" font-size="14" text-anchor="start">ram_rdata [31:0]</text>
+    <circle cx="0" cy="506" r="4" fill="#000000" />
+    <text x="16" y="511" font-size="14" text-anchor="start">rx_pop</text>
+    <circle cx="0" cy="536" r="4" fill="#000000" />
+    <text x="16" y="541" font-size="14" text-anchor="start">tx_data [31:0]</text>
+    <circle cx="0" cy="566" r="4" fill="#000000" />
+    <text x="16" y="571" font-size="14" text-anchor="start">tx_valid</text>
+    <circle cx="560" cy="86" r="4" fill="#000000" />
+    <text x="544" y="91" font-size="14" text-anchor="end">ram_en</text>
+    <circle cx="560" cy="116" r="4" fill="#000000" />
+    <text x="544" y="121" font-size="14" text-anchor="end">ram_we</text>
+    <circle cx="560" cy="146" r="4" fill="#000000" />
+    <text x="544" y="151" font-size="14" text-anchor="end">ram_addr [11:0]</text>
+    <circle cx="560" cy="176" r="4" fill="#000000" />
+    <text x="544" y="181" font-size="14" text-anchor="end">ram_wdata [31:0]</text>
+    <circle cx="560" cy="206" r="4" fill="#000000" />
+    <text x="544" y="211" font-size="14" text-anchor="end">ack</text>
+    <circle cx="560" cy="236" r="4" fill="#000000" />
+    <text x="544" y="241" font-size="14" text-anchor="end">resp</text>
+    <circle cx="560" cy="266" r="4" fill="#000000" />
+    <text x="544" y="271" font-size="14" text-anchor="end">rdata [31:0]</text>
+    <circle cx="560" cy="296" r="4" fill="#000000" />
+    <text x="544" y="301" font-size="14" text-anchor="end">cpu_rst</text>
+    <circle cx="560" cy="326" r="4" fill="#000000" />
+    <text x="544" y="331" font-size="14" text-anchor="end">rx_data [31:0]</text>
+    <circle cx="560" cy="356" r="4" fill="#000000" />
+    <text x="544" y="361" font-size="14" text-anchor="end">rx_valid</text>
+    <circle cx="560" cy="386" r="4" fill="#000000" />
+    <text x="544" y="391" font-size="14" text-anchor="end">tx_ready</text>
+  </g>
+</svg>

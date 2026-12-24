@@ -83,6 +83,52 @@ module main #(parameter DEBUG_ENABLE = 0)(
     wire mmio_write;
     wire [31:0] mmio_data_out;
 
+    wire [31:0] uart_data_out;
+    wire [31:0] timer_data_out;
+    wire [31:0] ctx_data_out;
+
+    wire timer_irq;
+    wire ctx_error;
+
+    wire [4:0] io_addr;
+
+    assign io_addr = pa[4:0];
+
+    wire uart_sel;
+    wire timer_sel;
+    wire ctx_sel;
+
+    assign uart_sel =
+        io_addr <= 5'h03;
+
+    assign timer_sel =
+        io_addr >= 5'h04 &&
+        io_addr <= 5'h07;
+
+    assign ctx_sel =
+        io_addr >= 5'h08 &&
+        io_addr <= 5'h0A;
+
+    reg [1:0] MCTX;
+
+    wire [1:0] active_bank;
+
+    assign active_bank = MODE ? 2'd0 : MCTX;
+
+    always @(posedge clk) begin
+        if (rst)
+            MCTX <= 2'd1;
+
+        else if (MODE &&
+                mmio_write &&
+                io_addr == 5'h0B &&
+                wdata >= 1 &&
+                wdata <= 3)
+
+            MCTX <= wdata[1:0];
+    end
+
+
     cu u_cu (
         .clk(clk),
         .rst(rst),
@@ -185,7 +231,15 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .latchMCAUSE(latchMCAUSE),
         .MepcSel(MepcSel),
         .CauseSel(CauseSel),
-        .csr_operand(csr_operand)
+        .csr_operand(csr_operand),
+
+        .active_bank(active_bank),
+        .ctx_read(mmio_read && ctx_sel),
+        .ctx_write(mmio_write && ctx_sel),
+        .ctx_addr(io_addr),
+        .ctx_wdata(wdata),
+        .ctx_rdata(ctx_data_out),
+        .ctx_error(ctx_error)
     );
 
     address_decoder u_address_decoder (
@@ -230,10 +284,10 @@ module main #(parameter DEBUG_ENABLE = 0)(
 
         .addr(pa[4:0]),
         .data_in(wdata),
-        .data_out(mmio_data_out),
+        .data_out(uart_data_out),
 
-        .mem_write(mmio_write),
-        .mem_read(mmio_read),
+        .mem_write(mmio_write && uart_sel),
+        .mem_read(mmio_read && uart_sel),
 
         .rx_data(rx_data),
         .rx_valid(rx_valid),
@@ -242,6 +296,20 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .tx_data(tx_data),
         .tx_valid(tx_valid),
         .tx_ready(tx_ready)
+    );
+
+    timer u_timer (
+        .clk(clk),
+        .rst(rst),
+
+        .rd(mmio_read && timer_sel && MODE),
+        .wr(mmio_write && timer_sel && MODE),
+
+        .addr(io_addr),
+        .wdata(wdata),
+
+        .rdata(timer_data_out),
+        .irq(timer_irq)
     );
 
     // RAM and MMIO return data after the request edge. Keep its select.
@@ -281,5 +349,24 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .SEL(stall_sel),
         .Y(stall)
     );
+
+    reg [4:0] io_addr_q;
+    reg machine_q;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            io_addr_q <= 5'd0;
+            machine_q <= 1'b0;
+        end else if (mmio_read) begin
+            io_addr_q <= io_addr;
+            machine_q <= MODE;
+        end
+    end
+
+    assign mmio_data_out =
+    (io_addr_q <= 5'h03) ? uart_data_out :
+    (io_addr_q <= 5'h07 && machine_q) ? timer_data_out :
+    (io_addr_q >= 5'h08 && io_addr_q <= 5'h0A && machine_q) ? ctx_data_out :
+    (io_addr_q == 5'h0B && machine_q) ? {30'd0, MCTX} : 32'd0;
 
 endmodule

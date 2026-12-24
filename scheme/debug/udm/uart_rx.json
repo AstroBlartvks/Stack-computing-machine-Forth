@@ -1,0 +1,48 @@
+{
+  "name": "uart_rx",
+  "file": "rtl/debug/udm/uart_rx.v",
+  "parameters": [
+    {
+      "name": "RTX_EXTERNAL_OVERRIDE",
+      "value": "\"NO\""
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rx_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rx_done_tick_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "dout_bo",
+      "direction": "output",
+      "width": "[7:0]"
+    },
+    {
+      "name": "locked_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "bitperiod_o",
+      "direction": "output",
+      "width": "[28:0]"
+    }
+  ],
+  "instances": []
+}

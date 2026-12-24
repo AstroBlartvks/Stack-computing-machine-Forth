@@ -19,7 +19,7 @@ TLB и MMU. Процессор предназначен для запуска н
 - Жёлтый - реализовано частично.
 
 
-![CPU](scheme/CPU.drawio.svg)
+![CPU-sheme](scheme/scheme.drawio.svg)
 
 
 ## Текущее состояние
@@ -327,3 +327,9 @@ TLB и MMU. Процессор предназначен для запуска н
 ### Аппаратное исполнение
 
     python run.py programs/hello.fth --port COM3
+
+### Для генерации схем по верилогу
+
+#### graphviz
+apt-get update && apt-get install -y graphviz
+python3 build_scheme.py

@@ -1,0 +1,93 @@
+{
+  "name": "udm_controller",
+  "file": "rtl/debug/udm/udm_controller.v",
+  "parameters": [
+    {
+      "name": "BUS_TIMEOUT",
+      "value": "(1024*1024*100)"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "reset_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rx_done_tick_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rx_din_bi",
+      "direction": "input",
+      "width": "[7:0]"
+    },
+    {
+      "name": "tx_dout_bo",
+      "direction": "output",
+      "width": "[7:0]"
+    },
+    {
+      "name": "tx_start_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "tx_done_tick_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "bus_req_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "bus_ack_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "bus_we_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "bus_addr_bo",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "bus_be_bo",
+      "direction": "output",
+      "width": "[3:0]"
+    },
+    {
+      "name": "bus_wdata_bo",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "bus_resp_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "bus_rdata_bi",
+      "direction": "input",
+      "width": "[31:0]"
+    }
+  ],
+  "instances": []
+}

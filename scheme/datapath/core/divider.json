@@ -1,0 +1,53 @@
+{
+  "name": "divider",
+  "file": "rtl/datapath/core/divider.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "start",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "a",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "b",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "busy",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "done",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "quotient",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "remainder",
+      "direction": "output",
+      "width": "[31:0]"
+    }
+  ],
+  "instances": []
+}

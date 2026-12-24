@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="mdu">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="mdu&#10;rtl/datapath/core/mdu.v" module="mdu" source="rtl/datapath/core/mdu.v" parameters="[]" instances="[{&quot;type&quot;: &quot;mul&quot;, &quot;name&quot;: &quot;u_mul&quot;, &quot;connections&quot;: {&quot;clk&quot;: &quot;clk&quot;, &quot;rst&quot;: &quot;rst&quot;, &quot;start&quot;: &quot;start_mul&quot;, &quot;a&quot;: &quot;a&quot;, &quot;b&quot;: &quot;b&quot;, &quot;busy&quot;: &quot;mul_busy&quot;, &quot;done&quot;: &quot;mul_done&quot;, &quot;result&quot;: &quot;product&quot;}}, {&quot;type&quot;: &quot;divider&quot;, &quot;name&quot;: &quot;u_divider&quot;, &quot;connections&quot;: {&quot;clk&quot;: &quot;clk&quot;, &quot;rst&quot;: &quot;rst&quot;, &quot;start&quot;: &quot;start_div&quot;, &quot;a&quot;: &quot;a&quot;, &quot;b&quot;: &quot;b&quot;, &quot;busy&quot;: &quot;div_busy&quot;, &quot;done&quot;: &quot;div_done&quot;, &quot;quotient&quot;: &quot;quotient&quot;, &quot;remainder&quot;: &quot;remainder&quot;}}]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1ZhNc5swEIZ/DcdmhCQ+ckyTdKaXpIfk3BEg2xoLwQiRxP31FQjbgKEW2J6hPljsesW7PFp9YAc9FhuSUwcCQVLqoCcHwjQp9bd2fRrbA8DYG2ND3zc2KXIaK+P8IJKRiFPzS6FktqWfLFFNHyY2VDJV/YqeHfQYZ0LoviwTxcGhOxEmdAz4Mp0a2V1j3SGIEAhhYNy5vmFKFZWd4ONjxHxrXA78Ya+BkQ/uAUR2GrJQMzQ8HIYBdEM7jUIROUfF913fwy62UyG8/J3lM2SCANfMLGVmKBhYwLNTiCwU3IsKKyqL3QyRaZWVZILOEJlWWpIWJe/Xlr44mZ0RibdrmZUiMbas5v3YgNktHm29/u1XmaQdm3FulpR2x1Um1IqkjOvRAM1FrfGglyLeU6mC44xnUjtNW4c6EIH6MxBesD+VXt0Y2OFQlNrxOqxu24NyCFP0S5lFsbfANvw0pLsuw32VEM7WolnOqKgGsnZ/tPwpSxJOrdKH10n/58uv97fOA7h+J3sPn2TP6UotIffX97d+8jjE57KXbL2xTl/X6oRCo5yzvKDHdL51swlhZzqFnckUDmifR4ntUIIzKA/763ARhP4lRXAOi+sulsvhTDDMxXVvCwYvFkzrIDOCBt8WTbBYNPvTF3C878hBD7p9+iep4KakIFguqQaSa0EJgttSQoulFE2hhK5LCd/7/8kOdjzIjxwFBvawKUeBs2gWvIsd3z9G2AztY9eFs9ydbP/eND7HTmjhy2jpi/5LkXaZ/27Q818=);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.32330827,0],[0,0.43609023,0],[0,0.54887218,0],[0,0.66165414,0],[0,0.77443609,0],[0,0.88721805,0],[1,0.32330827,0],[1,0.43609023,0],[1,0.54887218,0]];">
+            <mxGeometry x="40" y="40" width="500" height="266" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

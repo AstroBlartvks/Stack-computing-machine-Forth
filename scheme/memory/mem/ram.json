@@ -1,0 +1,38 @@
+{
+  "name": "ram",
+  "file": "rtl/memory/mem/ram.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "addr",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "data_in",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "mem_write",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "mem_read",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "data_out",
+      "direction": "output",
+      "width": "[31:0]"
+    }
+  ],
+  "instances": []
+}

@@ -1,0 +1,148 @@
+{
+  "name": "debug_bridge",
+  "file": "rtl/debug/debug_bridge.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "host_reset",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "req",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "we",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "addr",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "be",
+      "direction": "input",
+      "width": "[3:0]"
+    },
+    {
+      "name": "cpu_halt",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "pc",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tos",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "nos",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tors",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "ram_rdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "rx_pop",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "tx_data",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tx_valid",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "ram_en",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "ram_we",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "ram_addr",
+      "direction": "output",
+      "width": "[11:0]"
+    },
+    {
+      "name": "ram_wdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "ack",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "resp",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "rdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "cpu_rst",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "rx_data",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "rx_valid",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "tx_ready",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": []
+}

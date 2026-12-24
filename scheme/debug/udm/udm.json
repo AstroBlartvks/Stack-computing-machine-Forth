@@ -1,0 +1,132 @@
+{
+  "name": "udm",
+  "file": "rtl/debug/udm/udm.v",
+  "parameters": [
+    {
+      "name": "BUS_TIMEOUT",
+      "value": "(1024*1024*100)"
+    },
+    {
+      "name": "RTX_EXTERNAL_OVERRIDE",
+      "value": "\"NO\""
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rx_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "tx_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "rst_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "bus_req_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "bus_ack_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "bus_we_o",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "bus_addr_bo",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "bus_be_bo",
+      "direction": "output",
+      "width": "[3:0]"
+    },
+    {
+      "name": "bus_wdata_bo",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "bus_resp_i",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "bus_rdata_bi",
+      "direction": "input",
+      "width": "[31:0]"
+    }
+  ],
+  "instances": [
+    {
+      "type": "uart_rx",
+      "name": "uart_rx",
+      "connections": {
+        "clk_i": "clk_i",
+        "rst_i": "rst_i",
+        "rx_i": "rx_i",
+        "rx_done_tick_o": "rx_done_tick",
+        "dout_bo": "rx_data",
+        "locked_o": "locked",
+        "bitperiod_o": "bitperiod"
+      }
+    },
+    {
+      "type": "uart_tx",
+      "name": "uart_tx",
+      "connections": {
+        "clk_i": "clk_i",
+        "rst_i": "rst_i",
+        "tx_start_i": "tx_start",
+        "din_bi": "tx_data",
+        "locked_i": "locked",
+        "bitperiod_i": "bitperiod",
+        "tx_done_tick_o": "tx_done_tick",
+        "tx_o": "tx_o"
+      }
+    },
+    {
+      "type": "udm_controller",
+      "name": "udm_controller",
+      "connections": {
+        "clk_i": "clk_i",
+        "reset_i": "rst_i",
+        "rx_done_tick_i": "rx_done_tick",
+        "rx_din_bi": "rx_data",
+        "tx_dout_bo": "tx_data",
+        "tx_start_o": "tx_start",
+        "tx_done_tick_i": "tx_done_tick",
+        "rst_o": "rst_o",
+        "bus_req_o": "bus_req_o",
+        "bus_ack_i": "bus_ack_i",
+        "bus_we_o": "bus_we_o",
+        "bus_addr_bo": "bus_addr_bo",
+        "bus_be_bo": "bus_be_bo",
+        "bus_wdata_bo": "bus_wdata_bo",
+        "bus_resp_i": "bus_resp_i",
+        "bus_rdata_bi": "bus_rdata_bi"
+      }
+    }
+  ]
+}

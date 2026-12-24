@@ -1,0 +1,23 @@
+{
+  "name": "address_decoder",
+  "file": "rtl/memory/address_decoder.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "address_from_MAR",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "select_mem_type",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "address_valid",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": []
+}

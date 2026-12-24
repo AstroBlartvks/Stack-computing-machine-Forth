@@ -1,0 +1,88 @@
+{
+  "name": "banked_stack",
+  "file": "rtl/datapath/stack/banked_stack.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "bank",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "push",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "pop",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "din",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dout",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "depth",
+      "direction": "output",
+      "width": "[8:0]"
+    },
+    {
+      "name": "slot",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "idx",
+      "direction": "input",
+      "width": "[7:0]"
+    },
+    {
+      "name": "svc_rd",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "svc_wr",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "set_sp",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "svc_q",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "saved_depth",
+      "direction": "output",
+      "width": "[8:0]"
+    }
+  ],
+  "instances": []
+}

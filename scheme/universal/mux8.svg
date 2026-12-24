@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="524" height="380" viewBox="-12 -12 524 380">
+  <title>mux8</title>
+  <desc>rtl/universal/mux.v</desc>
+  <rect x="-12" y="-12" width="524" height="380" fill="#FFFFFF" />
+  <rect x="0" y="0" width="500" height="356" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
+  <g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+    <text x="250.0" y="30" font-size="18" text-anchor="middle" font-weight="bold">mux8</text>
+    <text x="16" y="59" font-size="12" text-anchor="start" font-weight="bold">INPUT</text>
+    <text x="484" y="59" font-size="12" text-anchor="end" font-weight="bold">OUTPUT</text>
+    <text x="250.0" y="202.0" font-size="14" text-anchor="middle">Название модуля</text>
+    <text x="250.0" y="222.0" font-size="14" text-anchor="middle">Описание</text>
+    <circle cx="0" cy="86" r="4" fill="#000000" />
+    <text x="16" y="91" font-size="14" text-anchor="start">A [WIDTH-1:0]</text>
+    <circle cx="0" cy="116" r="4" fill="#000000" />
+    <text x="16" y="121" font-size="14" text-anchor="start">B [WIDTH-1:0]</text>
+    <circle cx="0" cy="146" r="4" fill="#000000" />
+    <text x="16" y="151" font-size="14" text-anchor="start">C [WIDTH-1:0]</text>
+    <circle cx="0" cy="176" r="4" fill="#000000" />
+    <text x="16" y="181" font-size="14" text-anchor="start">D [WIDTH-1:0]</text>
+    <circle cx="0" cy="206" r="4" fill="#000000" />
+    <text x="16" y="211" font-size="14" text-anchor="start">E [WIDTH-1:0]</text>
+    <circle cx="0" cy="236" r="4" fill="#000000" />
+    <text x="16" y="241" font-size="14" text-anchor="start">F [WIDTH-1:0]</text>
+    <circle cx="0" cy="266" r="4" fill="#000000" />
+    <text x="16" y="271" font-size="14" text-anchor="start">G [WIDTH-1:0]</text>
+    <circle cx="0" cy="296" r="4" fill="#000000" />
+    <text x="16" y="301" font-size="14" text-anchor="start">H [WIDTH-1:0]</text>
+    <circle cx="0" cy="326" r="4" fill="#000000" />
+    <text x="16" y="331" font-size="14" text-anchor="start">SEL [2:0]</text>
+    <circle cx="500" cy="86" r="4" fill="#000000" />
+    <text x="484" y="91" font-size="14" text-anchor="end">Y [WIDTH-1:0]</text>
+  </g>
+</svg>

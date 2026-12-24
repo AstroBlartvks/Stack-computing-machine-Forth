@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="debug_bridge">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="debug_bridge&#10;rtl/debug/debug_bridge.v" module="debug_bridge" source="rtl/debug/debug_bridge.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1ZpNc5swEIZ/Dcd20CfomCbpTC9tD8nZg41sM8FABYmd/voKRGzAEAvZmlF9AYTkV3pYaZcVHrovt1HBPehn0Y576MGDMObL181iKZJ4I29AeW+vbhDqq+tte82ouo7Kgq8qVfgWiSRapm3LshL5C98ncdW2SbItF0lV30WPHrpf5Vkm2yZ5Vh4LZKMoyWQd/6AatbLv7dVXgDFkBKnSQv7fjldc9OqehrNKX1SRB7/PkGCYIj8M9DREWRloQIwZpRjraWzzsloIXnIjKYnLhz7QHA7/Y6CBMKEoIKGexp6bSDDCAgSInkQUx8JABKsnDzXHEUdVZKLSPHpNG16awCKYsoDpmvCqeF1so9TEuNQz0bXjYmUgQXFACdC13yovTTRqWlTXfjMjjQCHCEJdA65yYSRSDyPQNWAR7RbC0IhDHDKGINNUOiyKvDCRqUXCkGpSOywMh8NmTUqp8xalSawhBK5xYPUD4pmJyjwfJmW0FmVwlRurZTQXZnCdE6vHo2kI4CpXFq1eTDRm+TLp+AsDkXm+TBjimjVtakejFy+Bqxya0F4GwFX+TJgvAzO92kGGf1H8PhCSJ2dB9FKa5Ebkr1msrkUdnk8te3oxfldv+PfrXPDedZKmKvLvNlznWbWOdkkqR+C3J43GnXxjSAcqdeVVnuZynfDVsanqQeQ3v5HqZfK31msOCnc4Vqt6T5tqzbH7WI7VKn6o1LvL1AtRCxKG/tc+TNhOAmkQm6y1d57Vz7QpfuuU75I4TrnWOOBtxvHj5+/np94AAO31nuCz3qd8XbnQ91/PT8POH2fodO9Fstlqd18a7QyL42maFCU/dedLvzch7M2rsDerwhHtyyixHkr/AsrjC/G4EXyEWWZGcAkLAM5yOTqlcS4A2AWDnQUzzDxM8MF2+QTuGs5HumQCTGAVDPSdBbPnn3GBvl0uyFku6v3H98g3BDx0J08ePgWF7IKi7hqQiuD1SVG7pJizpJa8xaRDiVmlhKC7oU8vyTlOB0G7dIizdOrMrPZUQ8QuJnfj5ya7rM/JbjyN3Y2ns1mcsN3wGmOH7UnMAmU3zsYOx9mnnQp9WnaDb+Ju8N3dbZlI99gNwIm7Afhxi0jbjojdGJxQl1l18tsTdG4cdxNC/5NkWndzbiIvORIAzMlLXoTjckqts6c4QWcsrXZbPNhpPKdcABhdh854Ydu83A4ALqYEzoAFloE5nIA77kxPsBlLwd2WDXI4a1sWn8NBtuG46/TF3Fk2lnm7LSzmdFZpuHl0xodZ5uNw1k1cjraHuMaScLfFRVzGdR5wnwEitgGFLr+RdD6EmQJ0ZdgtT4aftcgi9bU8evwH);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.1442953,0],[0,0.19463087,0],[0,0.24496644,0],[0,0.29530201,0],[0,0.34563758,0],[0,0.39597315,0],[0,0.44630872,0],[0,0.4966443,0],[0,0.54697987,0],[0,0.59731544,0],[0,0.64765101,0],[0,0.69798658,0],[0,0.74832215,0],[0,0.79865772,0],[0,0.84899329,0],[0,0.89932886,0],[0,0.94966443,0],[1,0.1442953,0],[1,0.19463087,0],[1,0.24496644,0],[1,0.29530201,0],[1,0.34563758,0],[1,0.39597315,0],[1,0.44630872,0],[1,0.4966443,0],[1,0.54697987,0],[1,0.59731544,0],[1,0.64765101,0]];">
+            <mxGeometry x="40" y="40" width="560" height="596" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

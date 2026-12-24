@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="ram">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="ram&#10;rtl/memory/mem/ram.v" module="ram" source="rtl/memory/mem/ram.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1VffU+MgEP5r8qjDrwTu0VNvxhf1QZ8dTGjLlECHoLX+9UdCrm1iarDamVwfCrtZ8u1+7C4kwZfVgq9EgoDmpUjwVYKQ5aX/96p1kFMCgrwIMsJZkHm1ErkLylduJX9WIjypnDVLsZaFa9dIvRBWuvopvk7wZW609mul0dVW4Rdxqb0NeAuLWthNK53jjBCQURbUK//CUjhhO8a7MHhR2KBL0J94EPILpj5kFAdScMefpD4CJ4OsDofG4ZSifFp7AsURSJSkNEMUxiNZwYsjgBhFjMF/2TEGlKtlBAb8Vg4022NeXA/ITz4k4DPPl3NrXnQRZFun9qFQ4+pjH6//+pmxoiNLpULV7C+cGe1mvJRq47XtpMG48NWmeii1cW6U8VkPwtiYJgiD5jdgXsn3Gq8ZAt1syMptVGPWjPvbsjVz4s2Fuu/1kJY/RMF5l0OE2yai5Fy3GSF0vZWN+nVPX8qiUCLKffQz7t/c3j8+dAKAWcf7lHzwXomZm4Lvd48PfedTRMa8t3K+iHbf5+oXEk0oJVeV2Llz1vWGoU45sU4xsQHscSpJHJVghMpwhIAk/Y1hgi/85OqzpGDZd5JijCYIJ8vT9hSMpgrC03JFJstV7yQ/QA85LT100vTsrh8H2KEnZQeBybKzvTMNE4PAzxKT4uw/6dS7i97hFtQ/BQfa9VdOQT/pX+K8KnxO4eu/);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.36440678,0],[0,0.49152542,0],[0,0.61864407,0],[0,0.74576271,0],[0,0.87288136,0],[1,0.36440678,0]];">
+            <mxGeometry x="40" y="40" width="540" height="236" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

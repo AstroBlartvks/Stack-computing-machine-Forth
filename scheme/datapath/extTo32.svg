@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="564" height="190" viewBox="-12 -12 564 190">
+  <title>extTo32</title>
+  <desc>rtl/datapath/extTo32.v</desc>
+  <rect x="-12" y="-12" width="564" height="190" fill="#FFFFFF" />
+  <rect x="0" y="0" width="540" height="166" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
+  <g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+    <text x="270.0" y="30" font-size="18" text-anchor="middle" font-weight="bold">extTo32</text>
+    <text x="16" y="59" font-size="12" text-anchor="start" font-weight="bold">INPUT</text>
+    <text x="524" y="59" font-size="12" text-anchor="end" font-weight="bold">OUTPUT</text>
+    <text x="270.0" y="107.0" font-size="14" text-anchor="middle">Название модуля</text>
+    <text x="270.0" y="127.0" font-size="14" text-anchor="middle">Описание</text>
+    <circle cx="0" cy="86" r="4" fill="#000000" />
+    <text x="16" y="91" font-size="14" text-anchor="start">data_in [23:0]</text>
+    <circle cx="540" cy="86" r="4" fill="#000000" />
+    <text x="524" y="91" font-size="14" text-anchor="end">data_out [31:0]</text>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "name": "returnstack",
+  "file": "rtl/datapath/stack/returnstack.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "FROM_TORS",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "RStackPush",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "RStackPop",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "TO_TORS",
+      "direction": "output",
+      "width": "[31:0]"
+    }
+  ],
+  "instances": []
+}

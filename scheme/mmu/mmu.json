@@ -1,0 +1,173 @@
+{
+  "name": "mmu",
+  "file": "rtl/mmu/mmu.v",
+  "parameters": [
+    {
+      "name": "RAM_END",
+      "value": "32'hfe0"
+    },
+    {
+      "name": "MAP_END",
+      "value": "32'h1000"
+    }
+  ],
+  "ports": [
+    {
+      "name": "MDR",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "MAR",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "wdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "PA",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "PTBR",
+      "direction": "input",
+      "width": "[25:0]"
+    },
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "out_rdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "in_rdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "req",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "op",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "en",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "user",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "page_type",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "inv",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "ready",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rd",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "wr",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "stall",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "fault",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "cause",
+      "direction": "output",
+      "width": "[3:0]"
+    }
+  ],
+  "instances": [
+    {
+      "type": "tlb",
+      "name": "u_tlb",
+      "connections": {
+        "VPN": "VA[29:6]",
+        "PTE": "PTE[31:2]",
+        "WE": "fill",
+        "R": "flush",
+        "clk": "clk",
+        "hit": "hit",
+        "Q": "cached"
+      }
+    },
+    {
+      "type": "fsm_mmu",
+      "name": "u_fsm",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "req": "req",
+        "op": "op",
+        "en": "en",
+        "user": "user",
+        "page_type": "page_type",
+        "inv": "inv",
+        "ready": "ready",
+        "va_ok": "va_ok",
+        "hit": "hit",
+        "valid": "valid",
+        "leaf": "leaf",
+        "allow": "allow",
+        "table_ok": "table_ok",
+        "target_ok": "target_ok",
+        "start": "start",
+        "load": "load",
+        "init": "init",
+        "inc": "inc",
+        "pte_we": "pte_we",
+        "fill": "fill",
+        "flush": "flush",
+        "src": "src",
+        "base": "base",
+        "sel": "sel",
+        "rd": "rd",
+        "wr": "wr",
+        "stall": "stall",
+        "fault": "fault",
+        "code": "cause"
+      }
+    }
+  ]
+}

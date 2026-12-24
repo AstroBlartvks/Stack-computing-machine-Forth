@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="alu">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="alu&#10;rtl/datapath/core/alu.v" module="alu" source="rtl/datapath/core/alu.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1VZNU4MwEP01HHXIB5ge/agzXtSDnp2Upm2macKEUK2/3oWgAlIBrTO1mWmymw1v8/IWEpDLbMVTEeBQ840IyFWAMVc5/IPr2dtRGHp75W10FnubZ6lInHduuZV8poSfyZw1a/Es565aI/VKWOmKWTINyGVitIa10ujswwGLuNQQE774RRXsrrJOKWMxgebdKTxwI5ywjeDaNrwjwNfDEeJoEkJDwxBmP0BgeBJRaAP3oPInkw6AQb+iyoosV+4HMOP4Sri1uyeTt5Fg8EUPM56sl9bkeu5tWyhtH6vD5FrHaz9+Yaxo2FIpL+L6woXRbsE3Uu3AWw1KjHMQv2qhFMGJUcaC0/dlaIBJWP46wjP5WuCVnc+ddUW5nSrDyr5+Lh9hTrw4X4atkq74A5JOmxxiUtW0kktdHZfQxVmW7m3Nv5Hz+Xuh96SPD5P+ze3940NjAyhuZB/RL9krsXDHkPvd40M7ecpoX/ZWLleD0wetjhCaUEqmmfhM56SZDcONcmKNYmId2P1U0mFUhn0qLiajC4ICcg6Dq+8UweLfKKKPI4SOlqTZCJIQ+luW6PFKqfqwllQNYYoelik6if9J0b3fDfaLqv066yi9Ma+zXq6OuPhaN5w9BHWV3RiGYNC+r4DLX+TJ9A0=);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.48863636,0],[0,0.65909091,0],[0,0.82954545,0],[1,0.48863636,0],[1,0.65909091,0]];">
+            <mxGeometry x="40" y="40" width="500" height="176" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

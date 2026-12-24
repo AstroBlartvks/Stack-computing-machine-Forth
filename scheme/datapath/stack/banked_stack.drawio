@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="banked_stack">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="banked_stack&#10;rtl/datapath/stack/banked_stack.v" module="banked_stack" source="rtl/datapath/stack/banked_stack.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1ZnPU+MgFMf/mhzX4Xfg6Ko7s5fdPejZwYa2jDSJCba6f/2SEGtTU0tjM8N6SSDQL3we8N7DBF/VS1mqBIFcrlSCrxOEHmT+qLL72srZoyu6bxv/gXLgy0tfJoT5sqxLNbO+ci0rLR+M8l9qWxWPaqMz2/XR+VJV2jZf8U2Cr2ZFnru+usjrbYXrJHXu2oAX36mTfe1KF1AgjiiEvrp0P7hSVlW9xu/zmZluGgn6Ea6BGABcMBGmUdV2hAZGKaYEsTCNxi5jRARhkHMcJlI+18sRIl6CBFqkLMoRGhQJSFLBwzQynY/REIxARAMtUptijNkZwyxNYaBFdPYyQiPFQBCYBs5jPbuvsjEqgiPAEA+X2VQjZDijJAWcBsooe1+PWWDC78dAu2wyaWWACvzS4ZUVz3aEyGmnV6ZKuxyhctr51Zj/aYzKSQdYLdfOeQ3NyL188DYPzsctquI5z3y5avzYoQUS5gx39fZ/fl5UqlfWxngXudtxXuR2LlfavLra7qXVuHSu1eypNI1nhSncvgL+2TZNEAbt30DzWv9t9NqHJ86HWtlX0zZrn7uW2Taz6sV6J38ocuhAIgEu+jBRZ05p9CLv/LTKG7O21eud+pXOsrd44sg80Hnm8fPXn7vb3gQg642ekg+jN2puYxj777vb/cFTRo6NvtKLZfDw3aI9YcUpY3RZq/fhfOuPhqPevuK9XcUHtI+jJGEowRGU28BxeBFw9pVFcAwLhNFy2Qa7w1wgnBYMiRaMj9BBQr/DBF+65/WnnMi0nNJoOb0nGQfIpJOSQSBeMm+Z0TAYF2xPCgZHC6ZN55qdhUO2FsLTcmLRcvIpaegRhNi0nES0nNqsusGUhmASk2LCKN7ltHMzMMwGo2nZ0KjZvF1nHGBDp2UTb+i8ewdzgM204TOJN3zuLo6CnRk5czxNU/afJGD+8uswqP3EdmBJnZLYHiUVcU7WXXg1rHgIqqEk7bysSNQH99Mp62ooUzsvrHhztd59avjySr9GzL3s35W6Kv+/SnzzDw==);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.19282511,0],[0,0.26008969,0],[0,0.32735426,0],[0,0.39461883,0],[0,0.46188341,0],[0,0.52914798,0],[0,0.59641256,0],[0,0.66367713,0],[0,0.7309417,0],[0,0.79820628,0],[0,0.86547085,0],[0,0.93273543,0],[1,0.19282511,0],[1,0.26008969,0],[1,0.32735426,0],[1,0.39461883,0]];">
+            <mxGeometry x="40" y="40" width="580" height="446" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

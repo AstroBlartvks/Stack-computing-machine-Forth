@@ -1,0 +1,236 @@
+{
+  "name": "cu",
+  "file": "rtl/cu/cu.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "stall",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "page_fault",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "fault_cause",
+      "direction": "input",
+      "width": "[3:0]"
+    },
+    {
+      "name": "latchPTBR",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "raw_req",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "mem_op",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "opcode",
+      "direction": "input",
+      "width": "[7:0]"
+    },
+    {
+      "name": "DStackPush",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "DStackPop",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "RStackPush",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "RStackPop",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "alu_op",
+      "direction": "output",
+      "width": "[3:0]"
+    },
+    {
+      "name": "NosSel",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "TosSel",
+      "direction": "output",
+      "width": "[2:0]"
+    },
+    {
+      "name": "MarSel",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "MdrSel",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "PcSel",
+      "direction": "output",
+      "width": "[2:0]"
+    },
+    {
+      "name": "TorsSel",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "latchNOS",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchTOS",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchIR",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchMAR",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchMDR",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchPC",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchTORS",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "mdu_start",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "mem_request_rd_wr",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "stall_sel",
+      "direction": "output",
+      "width": "[1:0]"
+    },
+    {
+      "name": "Halt",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "out_MODE",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "out_MSTATUS",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "latchMEPC",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchMTVEC",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchMSCRATCH",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "latchMCAUSE",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "MepcSel",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "CauseSel",
+      "direction": "output",
+      "width": "[3:0]"
+    },
+    {
+      "name": "csr_operand",
+      "direction": "input",
+      "width": "[23:0]"
+    },
+    {
+      "name": "timer_irq",
+      "direction": "input",
+      "width": ""
+    }
+  ],
+  "instances": [
+    {
+      "type": "lut",
+      "name": "u_lut",
+      "connections": {
+        "opcode": "opcode",
+        "MODE": "MODE",
+        "csr_operand": "csr_operand",
+        "MPC_OF_OPCODE": "next_to_mpcSel"
+      }
+    },
+    {
+      "type": "mux4",
+      "name": "u_mux_mpcSel",
+      "connections": {
+        "A": "9'd0",
+        "B": "mpc + 9'd1",
+        "C": "next_to_mpcSel",
+        "D": "mpc",
+        "SEL": "mpc_sel",
+        "Y": "next_to_mpc"
+      }
+    }
+  ]
+}

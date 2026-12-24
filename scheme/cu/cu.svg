@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="1100" viewBox="-12 -12 704 1100">
+  <title>cu</title>
+  <desc>rtl/cu/cu.v</desc>
+  <rect x="-12" y="-12" width="704" height="1100" fill="#FFFFFF" />
+  <rect x="0" y="0" width="680" height="1076" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
+  <g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+    <text x="340.0" y="30" font-size="18" text-anchor="middle" font-weight="bold">cu</text>
+    <text x="16" y="59" font-size="12" text-anchor="start" font-weight="bold">INPUT</text>
+    <text x="664" y="59" font-size="12" text-anchor="end" font-weight="bold">OUTPUT</text>
+    <text x="340.0" y="562.0" font-size="14" text-anchor="middle">Название модуля</text>
+    <text x="340.0" y="582.0" font-size="14" text-anchor="middle">Описание</text>
+    <circle cx="0" cy="86" r="4" fill="#000000" />
+    <text x="16" y="91" font-size="14" text-anchor="start">clk</text>
+    <circle cx="0" cy="116" r="4" fill="#000000" />
+    <text x="16" y="121" font-size="14" text-anchor="start">rst</text>
+    <circle cx="0" cy="146" r="4" fill="#000000" />
+    <text x="16" y="151" font-size="14" text-anchor="start">stall</text>
+    <circle cx="0" cy="176" r="4" fill="#000000" />
+    <text x="16" y="181" font-size="14" text-anchor="start">page_fault</text>
+    <circle cx="0" cy="206" r="4" fill="#000000" />
+    <text x="16" y="211" font-size="14" text-anchor="start">fault_cause [3:0]</text>
+    <circle cx="0" cy="236" r="4" fill="#000000" />
+    <text x="16" y="241" font-size="14" text-anchor="start">opcode [7:0]</text>
+    <circle cx="0" cy="266" r="4" fill="#000000" />
+    <text x="16" y="271" font-size="14" text-anchor="start">csr_operand [23:0]</text>
+    <circle cx="0" cy="296" r="4" fill="#000000" />
+    <text x="16" y="301" font-size="14" text-anchor="start">timer_irq</text>
+    <circle cx="680" cy="86" r="4" fill="#000000" />
+    <text x="664" y="91" font-size="14" text-anchor="end">latchPTBR</text>
+    <circle cx="680" cy="116" r="4" fill="#000000" />
+    <text x="664" y="121" font-size="14" text-anchor="end">raw_req</text>
+    <circle cx="680" cy="146" r="4" fill="#000000" />
+    <text x="664" y="151" font-size="14" text-anchor="end">mem_op [1:0]</text>
+    <circle cx="680" cy="176" r="4" fill="#000000" />
+    <text x="664" y="181" font-size="14" text-anchor="end">DStackPush</text>
+    <circle cx="680" cy="206" r="4" fill="#000000" />
+    <text x="664" y="211" font-size="14" text-anchor="end">DStackPop</text>
+    <circle cx="680" cy="236" r="4" fill="#000000" />
+    <text x="664" y="241" font-size="14" text-anchor="end">RStackPush</text>
+    <circle cx="680" cy="266" r="4" fill="#000000" />
+    <text x="664" y="271" font-size="14" text-anchor="end">RStackPop</text>
+    <circle cx="680" cy="296" r="4" fill="#000000" />
+    <text x="664" y="301" font-size="14" text-anchor="end">alu_op [3:0]</text>
+    <circle cx="680" cy="326" r="4" fill="#000000" />
+    <text x="664" y="331" font-size="14" text-anchor="end">NosSel [1:0]</text>
+    <circle cx="680" cy="356" r="4" fill="#000000" />
+    <text x="664" y="361" font-size="14" text-anchor="end">TosSel [2:0]</text>
+    <circle cx="680" cy="386" r="4" fill="#000000" />
+    <text x="664" y="391" font-size="14" text-anchor="end">MarSel [1:0]</text>
+    <circle cx="680" cy="416" r="4" fill="#000000" />
+    <text x="664" y="421" font-size="14" text-anchor="end">MdrSel [1:0]</text>
+    <circle cx="680" cy="446" r="4" fill="#000000" />
+    <text x="664" y="451" font-size="14" text-anchor="end">PcSel [2:0]</text>
+    <circle cx="680" cy="476" r="4" fill="#000000" />
+    <text x="664" y="481" font-size="14" text-anchor="end">TorsSel [1:0]</text>
+    <circle cx="680" cy="506" r="4" fill="#000000" />
+    <text x="664" y="511" font-size="14" text-anchor="end">latchNOS</text>
+    <circle cx="680" cy="536" r="4" fill="#000000" />
+    <text x="664" y="541" font-size="14" text-anchor="end">latchTOS</text>
+    <circle cx="680" cy="566" r="4" fill="#000000" />
+    <text x="664" y="571" font-size="14" text-anchor="end">latchIR</text>
+    <circle cx="680" cy="596" r="4" fill="#000000" />
+    <text x="664" y="601" font-size="14" text-anchor="end">latchMAR</text>
+    <circle cx="680" cy="626" r="4" fill="#000000" />
+    <text x="664" y="631" font-size="14" text-anchor="end">latchMDR</text>
+    <circle cx="680" cy="656" r="4" fill="#000000" />
+    <text x="664" y="661" font-size="14" text-anchor="end">latchPC</text>
+    <circle cx="680" cy="686" r="4" fill="#000000" />
+    <text x="664" y="691" font-size="14" text-anchor="end">latchTORS</text>
+    <circle cx="680" cy="716" r="4" fill="#000000" />
+    <text x="664" y="721" font-size="14" text-anchor="end">mdu_start</text>
+    <circle cx="680" cy="746" r="4" fill="#000000" />
+    <text x="664" y="751" font-size="14" text-anchor="end">mem_request_rd_wr [1:0]</text>
+    <circle cx="680" cy="776" r="4" fill="#000000" />
+    <text x="664" y="781" font-size="14" text-anchor="end">stall_sel [1:0]</text>
+    <circle cx="680" cy="806" r="4" fill="#000000" />
+    <text x="664" y="811" font-size="14" text-anchor="end">Halt</text>
+    <circle cx="680" cy="836" r="4" fill="#000000" />
+    <text x="664" y="841" font-size="14" text-anchor="end">out_MODE</text>
+    <circle cx="680" cy="866" r="4" fill="#000000" />
+    <text x="664" y="871" font-size="14" text-anchor="end">out_MSTATUS [31:0]</text>
+    <circle cx="680" cy="896" r="4" fill="#000000" />
+    <text x="664" y="901" font-size="14" text-anchor="end">latchMEPC</text>
+    <circle cx="680" cy="926" r="4" fill="#000000" />
+    <text x="664" y="931" font-size="14" text-anchor="end">latchMTVEC</text>
+    <circle cx="680" cy="956" r="4" fill="#000000" />
+    <text x="664" y="961" font-size="14" text-anchor="end">latchMSCRATCH</text>
+    <circle cx="680" cy="986" r="4" fill="#000000" />
+    <text x="664" y="991" font-size="14" text-anchor="end">latchMCAUSE</text>
+    <circle cx="680" cy="1016" r="4" fill="#000000" />
+    <text x="664" y="1021" font-size="14" text-anchor="end">MepcSel</text>
+    <circle cx="680" cy="1046" r="4" fill="#000000" />
+    <text x="664" y="1051" font-size="14" text-anchor="end">CauseSel [3:0]</text>
+  </g>
+</svg>

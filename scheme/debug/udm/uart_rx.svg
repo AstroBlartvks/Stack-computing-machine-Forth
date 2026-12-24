@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="624" height="230" viewBox="-12 -12 624 230">
+  <title>uart_rx</title>
+  <desc>rtl/debug/udm/uart_rx.v</desc>
+  <rect x="-12" y="-12" width="624" height="230" fill="#FFFFFF" />
+  <rect x="0" y="0" width="600" height="206" fill="#FFFFFF" stroke="#000000" stroke-width="1.5" />
+  <g font-family="Arial, Helvetica, sans-serif" fill="#000000">
+    <text x="300.0" y="30" font-size="18" text-anchor="middle" font-weight="bold">uart_rx</text>
+    <text x="16" y="59" font-size="12" text-anchor="start" font-weight="bold">INPUT</text>
+    <text x="584" y="59" font-size="12" text-anchor="end" font-weight="bold">OUTPUT</text>
+    <text x="300.0" y="127.0" font-size="14" text-anchor="middle">Название модуля</text>
+    <text x="300.0" y="147.0" font-size="14" text-anchor="middle">Описание</text>
+    <circle cx="0" cy="86" r="4" fill="#000000" />
+    <text x="16" y="91" font-size="14" text-anchor="start">clk_i</text>
+    <circle cx="0" cy="116" r="4" fill="#000000" />
+    <text x="16" y="121" font-size="14" text-anchor="start">rst_i</text>
+    <circle cx="0" cy="146" r="4" fill="#000000" />
+    <text x="16" y="151" font-size="14" text-anchor="start">rx_i</text>
+    <circle cx="600" cy="86" r="4" fill="#000000" />
+    <text x="584" y="91" font-size="14" text-anchor="end">rx_done_tick_o</text>
+    <circle cx="600" cy="116" r="4" fill="#000000" />
+    <text x="584" y="121" font-size="14" text-anchor="end">dout_bo [7:0]</text>
+    <circle cx="600" cy="146" r="4" fill="#000000" />
+    <text x="584" y="151" font-size="14" text-anchor="end">locked_o</text>
+    <circle cx="600" cy="176" r="4" fill="#000000" />
+    <text x="584" y="181" font-size="14" text-anchor="end">bitperiod_o [28:0]</text>
+  </g>
+</svg>

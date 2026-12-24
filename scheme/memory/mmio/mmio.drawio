@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="mmio">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="mmio&#10;rtl/memory/mmio/mmio.v" module="mmio" source="rtl/memory/mmio/mmio.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1ZlLc5swEMc/Dcdm9ELAMU3SmV7aHpJzRjGyrbF4DCh+9NNXIIoBQ5GxmaG+CC2S/8tPu2JlO/gp37KUOwjELOIOfnYQiiKR6EbbDsbgEmD6W9PHLjV9lqd8pYxxzzLBPiQ3d3KVJTt+EKGq5oh4yzOhirv4xcFPqySO9VyRxHlt0JOYiPUYcDSTKtlT1XtABLoeBtiYU/2FEVc8aw0+PwcLw8zYHPTNXgQj1yfIs9MImWLvIp4gQyCAEGFqpxPx6P2g+fEpSgHBPgLIXinjLJwg5Ho+dSEN7IRWcjdBg1IUIIhdO40sVxM0POLBQC+PpcbxvYiCCTo+hoQC6lnr7JkUUxYmMGlD7ITUsQyAk4UQvClBy+RJPtUEoauSVJNLk3SCynU5qqwDAd6Uoao/EPTFxab6wVa7TZZ8xqHpZ8V2PRQmdnt+U6/79esk462+kNK8CZoT10ms1iwSUkcYqC5KjUf9BpEdlWLwKpGJ3smBacuhDsKg/PQMz8XvQq9sDG6/b5Q6yXJY2TaXpR6m+FGZd1n3xVgBRB54aENEVejr9dnE1T7H42ItS/O+YY9EGEpu5T+6j//ff/x6e209AKQt711y4b3ka7UE33++vXaddxEZ8z4Tm621+zpYr4g0LqVIc35250vbGx+18slvZZPfoz2OktihBCMoTV0EHPcrcfCjbp//FRM+vSUmxihBuFhMdWlXkMLQAhWE87Iii2XVKU8H8JB58XiLxnOuqQfoeLPSqauL5dGpDwL9YBCYFwxeLJj69DIABs8Lhi4XzN9K23prRnReVsGSWTVOCwN0glnpYLRYOu2zbj8djO5Lx8X0P6kUzwf04UTrVuE99eI1VfgorQVXjM3fGQbo9JWI98VDlpxrY7v2BS4yNy5vybguN+4LQN5tgPRF90cbbTL/CeCXPw==);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.24157303,0],[0,0.3258427,0],[0,0.41011236,0],[0,0.49438202,0],[0,0.57865169,0],[0,0.66292135,0],[0,0.74719101,0],[0,0.83146067,0],[0,0.91573034,0],[1,0.24157303,0],[1,0.3258427,0],[1,0.41011236,0],[1,0.49438202,0]];">
+            <mxGeometry x="40" y="40" width="540" height="356" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
