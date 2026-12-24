@@ -45,6 +45,7 @@ def run_module(simulator, relative, test_file, sources, config):
 
     runner.build(
         sources=sources,
+        defines={"SDRAM_SIM": 1},
         hdl_toplevel=top,
         parameters=config.get("parameters", {}),
         build_dir=build_dir,

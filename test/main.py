@@ -1014,3 +1014,28 @@ async def test_compiled_uart(dut):
     count = await run_program(dut, compile_words("key emit halt"), rx_data=90)
     assert count == 1
     assert dut.tx_valid.value and int(dut.tx_data.value) == 90
+
+
+@cocotb.test()
+async def test_sdram_isolation(dut):
+    await run_program(dut, compile_words("""
+        11 0xFFF ! 22 0x1000 ! 33 0x200FFF !
+        0xFFF @ 0x1000 @ 0x200FFF @ halt
+    """))
+    check_stack(dut, 11, 22, 33)
+
+
+@cocotb.test()
+async def test_sdram_walk_fetch_store(dut):
+    # Machine code builds a page table and a user program in SDRAM.
+    root, code, data = 0x1000, 0x1040, 0x200FC0
+    program = []
+    user = [LIT, 1337, LIT, 127, STORE, LIT, 127, LOAD, ECALL]
+    for addr, word in [(root, code | UX), (root+1, data | URW), *enumerate(user, code)]:
+        program.extend([LIT, word, LIT, addr, STORE])
+    program.extend([LIT, HANDLER, CSR_WRITE | MTVEC, LIT, 0, CSR_WRITE | MEPC,
+                    LIT, root | 1, CSR_WRITE | PTBR, MRET])
+    program.extend([NOP] * (HANDLER - len(program)) + [HALT])
+    await run_program(dut, program)
+    check_trap(dut, 8, 8, 0)
+    check_bank(dut, 1, 1337)

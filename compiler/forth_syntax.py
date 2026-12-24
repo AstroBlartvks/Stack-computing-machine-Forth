@@ -184,12 +184,12 @@ MEMORY_SCOPE = "\0memory"
 _MEMORY_HELPERS = {
     "_ram_address": (
         "dup 0 < if halt then "
-        "dup 0x4000 < 0= if halt then",
+        "dup 0x804000 < 0= if halt then",
         (),
     ),
     "_ram_word_address": (
         "dup 0 < if halt then "
-        "dup 0x1000 < 0= if halt then",
+        "dup 0x201000 < 0= if halt then",
         (),
     ),
     "_byte_slot": (

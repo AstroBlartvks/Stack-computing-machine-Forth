@@ -120,6 +120,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
 
 
     cu u_cu (
+        .timer_irq(timer_irq),
         .clk(clk),
         .rst(rst),
         .stall(stall),
@@ -232,27 +233,44 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .ctx_error(ctx_error)
     );
 
+    wire select_sdram, sdram_done;
+    wire [31:0] sdram_data;
+    reg read_sdram;
     address_decoder u_address_decoder (
         .address_from_MAR(pa),
         .select_mem_type(select_mem_type),
+        .select_sdram(select_sdram),
         .address_valid(address_valid)
     );
 
     wire dbg_sel = (DEBUG_ENABLE != 0) && dbg_ram_en;
     wire rd, wr;
+    wire bus_ready = !dbg_sel && (!select_sdram || sdram_done);
+`ifdef SDRAM_SIM
+    wire [31:0] offset = pa - 32'h1000;
+    sdram_model u_sdram (
+        .clk(clk), .rst(rst),
+        .req((rd || wr) && select_sdram && !dbg_sel),
+        .we(wr), .addr(offset[20:0]), .wdata(wdata),
+        .done(sdram_done), .rdata(sdram_data)
+    );
+`else
+    assign sdram_done = 1'b0;
+    assign sdram_data = 32'd0;
+`endif
     mmu u_mmu (
         .clk(clk), .rst(rst), .MAR(mem_addr), .MDR(mem_data_in),
         .req(raw_req), .op(mem_op), .user(!MODE), .PTBR(PTBR[31:6]),
         .page_type(PTBR[1]), .en(PTBR[0]), .inv(latchPTBR),
-        .PA(pa), .wdata(wdata), .rd(rd), .wr(wr), .ready(!dbg_sel),
+        .PA(pa), .wdata(wdata), .rd(rd), .wr(wr), .ready(bus_ready),
         .in_rdata(read_bus), .out_rdata(mem_data_out),
         .stall(mem_wait), .fault(page_fault), .cause(fault_cause)
     );
-    assign mem_read = rd && !dbg_sel;
-    assign mem_write = wr && !dbg_sel;
+    assign mem_read = rd && bus_ready;
+    assign mem_write = wr && bus_ready;
 
-    assign ram_read  = mem_read  & address_valid & !select_mem_type;
-    assign ram_write = mem_write & address_valid & !select_mem_type;
+    assign ram_read  = mem_read  & address_valid & !select_mem_type & !select_sdram;
+    assign ram_write = mem_write & address_valid & !select_mem_type & !select_sdram;
 
     assign mmio_read  = mem_read  & address_valid & select_mem_type;
     assign mmio_write = mem_write & address_valid & select_mem_type;
@@ -307,9 +325,11 @@ module main #(parameter DEBUG_ENABLE = 0)(
     always @(posedge clk) begin
         if (rst) begin
             read_mmio <= 1'b0;
+            read_sdram <= 1'b0;
             read_valid <= 1'b0;
         end else if (mem_read) begin
             read_mmio <= select_mem_type;
+            read_sdram <= select_sdram;
             read_valid <= address_valid;
         end
     end
@@ -318,7 +338,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
     mux2 #(
         .WIDTH(32)
     ) u_mem_mux (
-        .A(ram_data_out),
+        .A(read_sdram ? sdram_data : ram_data_out),
         .B(mmio_data_out),
         .SEL(read_mmio),
         .Y(selected_mem_data)

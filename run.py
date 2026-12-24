@@ -67,6 +67,7 @@ def main():
 
     runner.build(
         sources=sources,
+        defines={"SDRAM_SIM": 1},
         hdl_toplevel="main",
         build_dir=build,
         timescale=("1ns", "1ps"),

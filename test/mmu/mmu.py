@@ -77,14 +77,14 @@ async def hit_permissions_and_invalidation(d):
 @cocotb.test()
 async def invalid_ranges_and_mmio(d):
     await reset(d)
-    for pte in (0, 1, 7, 0x1027):
+    for pte in (0, 1, 7, 0x201027):
         assert await run(d, {512:pte}, 0, 1, 13) == [(512,0)]
     assert await run(d, {}, 4096, 1, 13) == []
     d.page_type.value = 1
     assert await run(d, {}, 1<<30, 0, 12) == []
     assert await run(d, {512:0x33}, 0, 0, 12) == [(512,0)]
     assert await run(d, {512:0xffff0001}, 0, 0, 12) == [(512,0)]
-    d.PTBR.value = 64
+    d.PTBR.value = 0x201000 >> 6
     assert await run(d, {}, 0, 1, 13) == []
     d.user.value = 0
     assert await run(d, {}, 0xffff0000, 1) == [(0xffff0000,0)]
@@ -98,7 +98,7 @@ async def physical_boundaries(d):
     await reset(d)
     d.user.value = 0
     assert await run(d, {}, 0xfff, 0) == [(0xfff, 0)]
-    assert await run(d, {}, 0x1000, 1, 13) == []
+    assert await run(d, {}, 0x201000, 1, 13) == []
     assert await run(d, {}, 0xfffeffff, 2, 15) == []
     assert await run(d, {}, 0xffff0000, 0, 12) == []
     assert await run(d, {}, 0xffffffff, 2) == [(0xffffffff, 1)]

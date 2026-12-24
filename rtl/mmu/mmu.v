@@ -1,7 +1,11 @@
 `default_nettype none
 
 module mmu #(
+`ifdef SDRAM_SIM
+    parameter [31:0] RAM_END = 32'h201000,
+`else
     parameter [31:0] RAM_END = 32'h1000,
+`endif
     parameter [31:0] MMIO_START = 32'hFFFF0000
 ) (
     input wire [31:0] MDR, MAR,
