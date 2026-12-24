@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="sdram_model">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="sdram_model&#10;rtl/memory/sdram/sdram_model.v" module="sdram_model" source="rtl/memory/sdram/sdram_model.v" parameters="[{&quot;name&quot;: &quot;LATENCY&quot;, &quot;value&quot;: &quot;5&quot;}]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1ZjPc5wgFMf/Go/NICDaY5qkM7m0PSTnDhF2l1mEDdJstn99UdwfGo2syc7YPazwfPh9fHzwGCN0U67ohkcQKFrwCN1GEJbM0OJ3oRmXrudubb0dZ8D3V74PCfF9Wm54br3xhRpBnyT3d0pr9JpvBbPNGKFW3Ahb3UV3EbrJtVJurNCqPBjcICqU8wGvflAju2t6VwgiBDKYevPGPbDglpuW83E6uVx7UwS/h2tgRMBXAFGYhintBI0EZ1kK4yxQgz9P0CAkJgmOcZjGlk+QSFNc0wqToIyZCSKeFEgC58GopQEq8Ycyi2nFJ4icmVo9U3GNNwvniebrpdF/FPN9Uy3JIZxh6/pUr/v4hTa81RdS+tV+OnChlV3QQsidszaNWuPa7RKyo1I551pqlx7AX2vXCCJQ/3rcS/G30qsvnnXW52V3snarr6fv5OBm+av1+9XAHthwhBhctVnu3yOVYqmaHYer6n3W5pcTeyEYkzxoGvBzpnH/49fjQ2sCMWlFn+A30Uu+sHOI/efjQzd4TPBY9EYsV8Hhu5w9I+G4lGJT8mM4X9rRZLC1rLLWosp6tMdR4jCUYATloQT2J0FGPpIEY1jieLZcDmW7n0scXxYMni+Y/VljAAy+LJh0tmD2B6QBLulFuUAwWy7+VAei5Jv7Q9eucfseKAguCwrNN4H8ca4iheIQUuhzSeGU/CdF63i6Hqj+PWXrnOo/imbOhWssi7qs+krZObBco3vidyb/7QDd/QM=);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.32330827,0],[0,0.43609023,0],[0,0.54887218,0],[0,0.66165414,0],[0,0.77443609,0],[0,0.88721805,0],[1,0.32330827,0],[1,0.43609023,0]];">
+            <mxGeometry x="40" y="40" width="480" height="266" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

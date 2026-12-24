@@ -49,6 +49,11 @@
       "width": "[1:0]"
     },
     {
+      "name": "physical_ok",
+      "direction": "input",
+      "width": ""
+    },
+    {
       "name": "va_ok",
       "direction": "input",
       "width": ""

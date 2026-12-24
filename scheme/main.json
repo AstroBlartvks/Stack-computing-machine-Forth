@@ -104,6 +104,7 @@
       "type": "cu",
       "name": "u_cu",
       "connections": {
+        "timer_irq": "timer_irq",
         "clk": "clk",
         "rst": "rst",
         "stall": "stall",
@@ -194,8 +195,8 @@
         "CauseSel": "CauseSel",
         "csr_operand": "csr_operand",
         "active_bank": "active_bank",
-        "ctx_read": "mmio_read && ctx_sel",
-        "ctx_write": "mmio_write && ctx_sel",
+        "ctx_read": "mmio_read && ctx_sel && MODE",
+        "ctx_write": "mmio_write && ctx_sel && MODE",
         "ctx_addr": "io_addr",
         "ctx_wdata": "wdata",
         "ctx_rdata": "ctx_data_out",
@@ -208,7 +209,22 @@
       "connections": {
         "address_from_MAR": "pa",
         "select_mem_type": "select_mem_type",
+        "select_sdram": "select_sdram",
         "address_valid": "address_valid"
+      }
+    },
+    {
+      "type": "sdram_model",
+      "name": "u_sdram",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "req": "(rd || wr) && select_sdram && !dbg_sel",
+        "we": "wr",
+        "addr": "offset[20:0]",
+        "wdata": "wdata",
+        "done": "sdram_done",
+        "rdata": "sdram_data"
       }
     },
     {
@@ -230,7 +246,7 @@
         "wdata": "wdata",
         "rd": "rd",
         "wr": "wr",
-        "ready": "!dbg_sel",
+        "ready": "bus_ready",
         "in_rdata": "read_bus",
         "out_rdata": "mem_data_out",
         "stall": "mem_wait",
@@ -256,7 +272,7 @@
       "connections": {
         "clk": "clk",
         "rst": "rst",
-        "addr": "pa[4:0]",
+        "addr": "io_addr",
         "data_in": "wdata",
         "data_out": "uart_data_out",
         "mem_write": "mmio_write && uart_sel",
@@ -287,7 +303,7 @@
       "type": "mux2",
       "name": "u_mem_mux",
       "connections": {
-        "A": "ram_data_out",
+        "A": "read_sdram ? sdram_data : ram_data_out",
         "B": "mmio_data_out",
         "SEL": "read_mmio",
         "Y": "selected_mem_data"

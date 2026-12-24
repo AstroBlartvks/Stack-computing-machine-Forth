@@ -3,10 +3,10 @@ digraph module_scheme {
   graph [bgcolor="white", pad="0.15"];
   node [shape=plain, fontname="Arial", fontsize=14, fontcolor="black"];
   core [tooltip="rtl/mmu/fsm_mmu.v", label=<
-    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="black" BGCOLOR="white" WIDTH="460">
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="black" BGCOLOR="white" WIDTH="480">
     <TR><TD COLSPAN="3" HEIGHT="40" ALIGN="CENTER"><FONT POINT-SIZE="18"><B>fsm_mmu</B></FONT></TD></TR>
-    <TR><TD WIDTH="130" ALIGN="LEFT"><B>INPUT</B></TD><TD WIDTH="200">&#160;</TD><TD WIDTH="130" ALIGN="RIGHT"><B>OUTPUT</B></TD></TR>
-    <TR><TD PORT="in0" ALIGN="LEFT" HEIGHT="30">&#9679; clk</TD><TD ROWSPAN="16" ALIGN="CENTER" VALIGN="MIDDLE">Название модуля<BR/>Описание</TD><TD PORT="out0" ALIGN="RIGHT">start &#9679;</TD></TR>
+    <TR><TD WIDTH="140" ALIGN="LEFT"><B>INPUT</B></TD><TD WIDTH="200">&#160;</TD><TD WIDTH="140" ALIGN="RIGHT"><B>OUTPUT</B></TD></TR>
+    <TR><TD PORT="in0" ALIGN="LEFT" HEIGHT="30">&#9679; clk</TD><TD ROWSPAN="17" ALIGN="CENTER" VALIGN="MIDDLE">Название модуля<BR/>Описание</TD><TD PORT="out0" ALIGN="RIGHT">start &#9679;</TD></TR>
     <TR><TD PORT="in1" ALIGN="LEFT" HEIGHT="30">&#9679; rst</TD><TD PORT="out1" ALIGN="RIGHT">load &#9679;</TD></TR>
     <TR><TD PORT="in2" ALIGN="LEFT" HEIGHT="30">&#9679; req</TD><TD PORT="out2" ALIGN="RIGHT">inc &#9679;</TD></TR>
     <TR><TD PORT="in3" ALIGN="LEFT" HEIGHT="30">&#9679; en</TD><TD PORT="out3" ALIGN="RIGHT">pte_we &#9679;</TD></TR>
@@ -15,13 +15,14 @@ digraph module_scheme {
     <TR><TD PORT="in6" ALIGN="LEFT" HEIGHT="30">&#9679; inv</TD><TD PORT="out6" ALIGN="RIGHT">init [1:0] &#9679;</TD></TR>
     <TR><TD PORT="in7" ALIGN="LEFT" HEIGHT="30">&#9679; ready</TD><TD PORT="out7" ALIGN="RIGHT">src &#9679;</TD></TR>
     <TR><TD PORT="in8" ALIGN="LEFT" HEIGHT="30">&#9679; op [1:0]</TD><TD PORT="out8" ALIGN="RIGHT">base &#9679;</TD></TR>
-    <TR><TD PORT="in9" ALIGN="LEFT" HEIGHT="30">&#9679; va_ok</TD><TD PORT="out9" ALIGN="RIGHT">sel [1:0] &#9679;</TD></TR>
-    <TR><TD PORT="in10" ALIGN="LEFT" HEIGHT="30">&#9679; hit</TD><TD PORT="out10" ALIGN="RIGHT">rd &#9679;</TD></TR>
-    <TR><TD PORT="in11" ALIGN="LEFT" HEIGHT="30">&#9679; valid</TD><TD PORT="out11" ALIGN="RIGHT">wr &#9679;</TD></TR>
-    <TR><TD PORT="in12" ALIGN="LEFT" HEIGHT="30">&#9679; leaf</TD><TD PORT="out12" ALIGN="RIGHT">stall &#9679;</TD></TR>
-    <TR><TD PORT="in13" ALIGN="LEFT" HEIGHT="30">&#9679; allow</TD><TD PORT="out13" ALIGN="RIGHT">fault &#9679;</TD></TR>
-    <TR><TD PORT="in14" ALIGN="LEFT" HEIGHT="30">&#9679; table_ok</TD><TD PORT="out14" ALIGN="RIGHT">code [3:0] &#9679;</TD></TR>
-    <TR><TD PORT="in15" ALIGN="LEFT" HEIGHT="30">&#9679; target_ok</TD><TD PORT="out15" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in9" ALIGN="LEFT" HEIGHT="30">&#9679; physical_ok</TD><TD PORT="out9" ALIGN="RIGHT">sel [1:0] &#9679;</TD></TR>
+    <TR><TD PORT="in10" ALIGN="LEFT" HEIGHT="30">&#9679; va_ok</TD><TD PORT="out10" ALIGN="RIGHT">rd &#9679;</TD></TR>
+    <TR><TD PORT="in11" ALIGN="LEFT" HEIGHT="30">&#9679; hit</TD><TD PORT="out11" ALIGN="RIGHT">wr &#9679;</TD></TR>
+    <TR><TD PORT="in12" ALIGN="LEFT" HEIGHT="30">&#9679; valid</TD><TD PORT="out12" ALIGN="RIGHT">stall &#9679;</TD></TR>
+    <TR><TD PORT="in13" ALIGN="LEFT" HEIGHT="30">&#9679; leaf</TD><TD PORT="out13" ALIGN="RIGHT">fault &#9679;</TD></TR>
+    <TR><TD PORT="in14" ALIGN="LEFT" HEIGHT="30">&#9679; allow</TD><TD PORT="out14" ALIGN="RIGHT">code [3:0] &#9679;</TD></TR>
+    <TR><TD PORT="in15" ALIGN="LEFT" HEIGHT="30">&#9679; table_ok</TD><TD PORT="out15" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in16" ALIGN="LEFT" HEIGHT="30">&#9679; target_ok</TD><TD PORT="out16" ALIGN="RIGHT">&#160;</TD></TR>
     </TABLE>
   >];
 }

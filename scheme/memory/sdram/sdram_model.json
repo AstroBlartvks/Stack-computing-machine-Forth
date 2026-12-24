@@ -1,0 +1,53 @@
+{
+  "name": "sdram_model",
+  "file": "rtl/memory/sdram/sdram_model.v",
+  "parameters": [
+    {
+      "name": "LATENCY",
+      "value": "5"
+    }
+  ],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "req",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "we",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "addr",
+      "direction": "input",
+      "width": "[20:0]"
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "done",
+      "direction": "output",
+      "width": ""
+    },
+    {
+      "name": "rdata",
+      "direction": "output",
+      "width": "[31:0]"
+    }
+  ],
+  "instances": []
+}

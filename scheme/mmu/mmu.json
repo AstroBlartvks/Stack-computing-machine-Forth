@@ -4,11 +4,15 @@
   "parameters": [
     {
       "name": "RAM_END",
-      "value": "32'hfe0"
+      "value": "32'h201000"
     },
     {
-      "name": "MAP_END",
+      "name": "RAM_END",
       "value": "32'h1000"
+    },
+    {
+      "name": "MMIO_START",
+      "value": "32'hFFFF0000"
     }
   ],
   "ports": [
@@ -150,6 +154,7 @@
         "valid": "valid",
         "leaf": "leaf",
         "allow": "allow",
+        "physical_ok": "MAR < RAM_END || (op != 0 && MAR >= MMIO_START)",
         "table_ok": "table_ok",
         "target_ok": "target_ok",
         "start": "start",
