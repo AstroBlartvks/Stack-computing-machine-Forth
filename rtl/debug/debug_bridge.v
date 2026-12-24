@@ -48,7 +48,7 @@ module debug_bridge (
 
     wire halted      = run_req && !host_reset && !rst && cpu_halt;
     wire ram_allowed = !run_req || host_reset || halted;
-    wire is_ram      = addr < 32'h00003F80;
+    wire is_ram      = addr < 32'h00004000;
 
     assign cpu_rst   = rst || host_reset || !run_req;
     assign ack       = req && !pending && !rst;

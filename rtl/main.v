@@ -90,24 +90,14 @@ module main #(parameter DEBUG_ENABLE = 0)(
     wire timer_irq;
     wire ctx_error;
 
-    wire [4:0] io_addr;
-
-    assign io_addr = pa[4:0];
-
-    wire uart_sel;
-    wire timer_sel;
-    wire ctx_sel;
-
-    assign uart_sel =
-        io_addr <= 5'h03;
-
-    assign timer_sel =
-        io_addr >= 5'h04 &&
-        io_addr <= 5'h07;
-
-    assign ctx_sel =
-        io_addr >= 5'h08 &&
-        io_addr <= 5'h0A;
+    wire uart_sel  = pa[15:2] == 14'h0000;
+    wire timer_sel = pa[15:2] == 14'h0040;
+    wire ctx_sel   = pa[15:2] == 14'h0080 && pa[1:0] != 2'd3;
+    wire [4:0] io_addr =
+        uart_sel  ? {3'd0, pa[1:0]} :
+        timer_sel ? {3'd1, pa[1:0]} :
+        pa[15:2] == 14'h0080 ? {3'd2, pa[1:0]} :
+        5'h1F;
 
     reg [1:0] MCTX;
 
@@ -234,8 +224,8 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .csr_operand(csr_operand),
 
         .active_bank(active_bank),
-        .ctx_read(mmio_read && ctx_sel),
-        .ctx_write(mmio_write && ctx_sel),
+        .ctx_read(mmio_read && ctx_sel && MODE),
+        .ctx_write(mmio_write && ctx_sel && MODE),
         .ctx_addr(io_addr),
         .ctx_wdata(wdata),
         .ctx_rdata(ctx_data_out),
@@ -282,7 +272,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .clk(clk),
         .rst(rst),
 
-        .addr(pa[4:0]),
+        .addr(io_addr),
         .data_in(wdata),
         .data_out(uart_data_out),
 

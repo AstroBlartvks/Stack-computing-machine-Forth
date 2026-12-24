@@ -22,8 +22,8 @@ def run_hardware(binary, port, input_text="",
                  baud=115200, timeout=30):
     if not binary or len(binary) % 4:
         raise ValueError("Invalid program image")
-    if len(binary) > 0x3F80:
-        raise ValueError("Program overlaps MMIO")
+    if len(binary) > 0x4000:
+        raise ValueError("Program exceeds 16 KiB BSRAM")
 
     words    = [x[0] for x in struct.iter_unpack(">I", binary)]
     incoming = deque(map(ord, input_text))

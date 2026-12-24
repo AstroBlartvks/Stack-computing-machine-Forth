@@ -49,10 +49,10 @@ MTVEC    = 2
 MSCRATCH = 3
 MCAUSE   = 4
 
-IN_PORT    = 0xFE0
-IN_STATUS  = 0xFE1
-OUT_PORT   = 0xFE2
-OUT_STATUS = 0xFE3
+IN_PORT    = 0xFFFF0000
+IN_STATUS  = 0xFFFF0001
+OUT_PORT   = 0xFFFF0002
+OUT_STATUS = 0xFFFF0003
 
 MASK = 0xFFFFFFFF
 TRUE = MASK
@@ -789,8 +789,8 @@ async def test_ecall_machine(dut):
 @cocotb.test()
 async def test_ecall_user_return(dut):
     program = compile_words("""
-        0xFE8 constant CTX_ADDR
-        0xFE9 constant CTX_DATA
+        0xFFFF0200 constant CTX_ADDR
+        0xFFFF0201 constant CTX_DATA
         : handler
             1024 CTX_ADDR !
             CTX_DATA @
@@ -986,3 +986,31 @@ async def test_ptbr_compiler(dut):
     program = compile_words('575 ptbr csr! ptbr csr@ mtval csr@ halt')
     await run_program(dut, program)
     check_stack(dut, 515, 0)
+
+
+@cocotb.test()
+async def test_high_mmio(dut):
+    await run_program(dut, compile_words("""
+        11 0xFE2 ! 22 0xFFF !
+        3 0xFFFF0203 ! 2 0xFFFF0223 !
+        99 0xFFFF0022 ! 88 0xFFFF0302 !
+        0xFE2 @ 0xFFF @ 0xFFFF0203 @ 0xFFFF0223 @ halt
+    """))
+    check_stack(dut, 11, 22, 3, 0)
+    assert not dut.tx_valid.value
+
+
+@cocotb.test()
+async def test_timer_map(dut):
+    await run_program(dut, compile_words("""
+        42 0xFFFF0103 ! 123 0xFFFF0102 !
+        0xFFFF0103 @ 0xFFFF0102 @ halt
+    """))
+    check_stack(dut, 42, 123)
+
+
+@cocotb.test()
+async def test_compiled_uart(dut):
+    count = await run_program(dut, compile_words("key emit halt"), rx_data=90)
+    assert count == 1
+    assert dut.tx_valid.value and int(dut.tx_data.value) == 90

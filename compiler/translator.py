@@ -36,10 +36,10 @@ from .forth_syntax import (
 )
 from .isa import CSR, WRITABLE_CSRS, Instruction, Opcode, to_bytes, to_hex
 
-_MMIO_IN = 0xFE0
-_MMIO_IN_STATUS = 0xFE1
-_MMIO_OUT = 0xFE2
-_MMIO_OUT_STATUS = 0xFE3
+_MMIO_IN = 0xFFFF0000
+_MMIO_IN_STATUS = 0xFFFF0001
+_MMIO_OUT = 0xFFFF0002
+_MMIO_OUT_STATUS = 0xFFFF0003
 _OPERAND_TOKS = frozenset({":", "variable", "constant", "'", "[char]"})
 _DIRECTIVE_OPERANDS = {"#include": 1, "usenamespace": 1, "static_string": 2, "#define": 2}
 

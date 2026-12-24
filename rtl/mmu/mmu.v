@@ -1,8 +1,8 @@
 `default_nettype none
 
 module mmu #(
-    parameter [31:0] RAM_END = 32'hfe0,
-    parameter [31:0] MAP_END = 32'h1000
+    parameter [31:0] RAM_END = 32'h1000,
+    parameter [31:0] MMIO_START = 32'hFFFF0000
 ) (
     input wire [31:0] MDR, MAR,
     output wire [31:0] wdata, PA,
@@ -33,9 +33,8 @@ module mmu #(
     wire [25:0] table_ppn = base ? PTE[31:6] : PTBR;
     wire [31:0] pte_addr = {table_ppn, vpn_i};
     wire [31:0] target = {entry[29:4], VA[5:0]};
-    // A table must fit completely in RAM. Never walk or execute in MMIO.
     wire table_ok = {table_ppn, 6'h3f} < RAM_END;
-    wire target_ok = target < MAP_END && (op != 0 || target < RAM_END);
+    wire target_ok = target < RAM_END || (op != 0 && target >= MMIO_START);
 
     assign PA = sel == 2 ? pte_addr : sel == 1 ? target : MAR;
     assign wdata = MDR;
@@ -49,6 +48,7 @@ module mmu #(
         .clk(clk), .rst(rst), .req(req), .op(op), .en(en), .user(user),
         .page_type(page_type), .inv(inv), .ready(ready),
         .va_ok(va_ok), .hit(hit), .valid(valid), .leaf(leaf), .allow(allow),
+        .physical_ok(MAR < RAM_END || (op != 0 && MAR >= MMIO_START)),
         .table_ok(table_ok), .target_ok(target_ok),
         .start(start), .load(load), .init(init), .inc(inc), .pte_we(pte_we),
         .fill(fill), .flush(flush), .src(src), .base(base), .sel(sel),

@@ -13,7 +13,7 @@ async def tick(d):
 async def page_walk_is_not_cpu_completion(d):
     for name in ('req','inv','page_type','op','hit','leaf'):
         getattr(d, name).value = 0
-    for name in ('rst','en','user','ready','va_ok','valid','allow','table_ok','target_ok'):
+    for name in ('rst','en','user','ready','physical_ok','va_ok','valid','allow','table_ok','target_ok'):
         getattr(d, name).value = 1
     await tick(d)
     d.rst.value = 0

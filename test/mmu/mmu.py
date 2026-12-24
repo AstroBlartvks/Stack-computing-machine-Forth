@@ -83,11 +83,33 @@ async def invalid_ranges_and_mmio(d):
     d.page_type.value = 1
     assert await run(d, {}, 1<<30, 0, 12) == []
     assert await run(d, {512:0x33}, 0, 0, 12) == [(512,0)]
-    assert await run(d, {512:0xfc1}, 0, 0, 12) == [(512,0)]
-    d.PTBR.value = 63
+    assert await run(d, {512:0xffff0001}, 0, 0, 12) == [(512,0)]
+    d.PTBR.value = 64
     assert await run(d, {}, 0, 1, 13) == []
     d.user.value = 0
-    assert await run(d, {}, 0xfe0, 1) == [(0xfe0,0)]
+    assert await run(d, {}, 0xffff0000, 1) == [(0xffff0000,0)]
     d.user.value = 1
     d.en.value = 0
     assert await run(d, {}, 12, 2) == [(12,1)]
+
+
+@cocotb.test()
+async def physical_boundaries(d):
+    await reset(d)
+    d.user.value = 0
+    assert await run(d, {}, 0xfff, 0) == [(0xfff, 0)]
+    assert await run(d, {}, 0x1000, 1, 13) == []
+    assert await run(d, {}, 0xfffeffff, 2, 15) == []
+    assert await run(d, {}, 0xffff0000, 0, 12) == []
+    assert await run(d, {}, 0xffffffff, 2) == [(0xffffffff, 1)]
+
+
+@cocotb.test()
+async def last_table_and_high_io(d):
+    await reset(d)
+    d.PTBR.value = 63
+    mem = {0xfc0: 0xffff003f}
+    assert await run(d, mem, 2, 1) == [(0xfc0, 0), (0xffff0002, 0)]
+    assert await run(d, mem, 2, 0, 12) == []
+    d.PTBR.value = 0xffff0000 >> 6
+    assert await run(d, {}, 64, 1, 13) == []

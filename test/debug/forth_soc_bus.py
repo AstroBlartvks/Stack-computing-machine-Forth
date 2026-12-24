@@ -128,3 +128,11 @@ async def test_reject_live_ram(d):
     await access(d, CTRL, 0)
     assert await access(d, 0) == 0x40000000
     assert await access(d, STAT) == 8
+
+
+@cocotb.test()
+async def last_bram_word(d):
+    await reset(d)
+    await access(d, 0x3ffc, 0x12345678)
+    assert await access(d, 0x3ffc) == 0x12345678
+    assert await access(d, 0x4000) == 0xBAD0ADD0

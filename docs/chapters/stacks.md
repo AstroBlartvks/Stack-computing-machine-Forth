@@ -16,10 +16,10 @@
 
 | Адрес | Регистр | Действие |
 |---|---|---|
-| 0xFE8 | CTX_ADDR | Записать (банк << 10) + смещение |
-| 0xFE9 | CTX_DATA | Прочитать или записать слово. Смещение увеличится на 1 |
-| 0xFEA | CTX_ERROR | 1 означает ошибку. Для сброса записать 1 |
-| 0xFEB | MCTX | Выбрать пользовательский банк для возврата, если регистр подключён в main.v |
+| 0xFFFF0200 | CTX_ADDR | Записать (банк << 10) + смещение |
+| 0xFFFF0201 | CTX_DATA | Прочитать или записать слово. Смещение увеличится на 1 |
+| 0xFFFF0202 | CTX_ERROR | 1 означает ошибку. Для сброса записать 1 |
+| 0xFFFF0203 | MCTX | Выбрать пользовательский банк для возврата, если регистр подключён в main.v |
 
 | Смещение | Содержимое |
 |---|---|
@@ -34,9 +34,9 @@
 ## Пример на Forth
 
 ~~~forth
-0xFE8 constant CTX_ADDR
-0xFE9 constant CTX_DATA
-0xFEA constant CTX_ERROR
+0xFFFF0200 constant CTX_ADDR
+0xFFFF0201 constant CTX_DATA
+0xFFFF0202 constant CTX_ERROR
 
 : ctx-select swap 10 << + CTX_ADDR ! ;
 : ctx-read  ctx-select CTX_DATA @ ;
@@ -98,7 +98,7 @@ assign active_bank = MODE ? 2'd0 : MCTX;
 
 | Адрес | Разрядность | Доступ | Назначение |
 |---|---|---|---|
-| 0xFEB | 2 бита | Machine R/W | Выбор пользовательского контекста |
+| 0xFFFF0203 | 2 бита | Machine R/W | Выбор пользовательского контекста |
 
 После сброса MCTX = 1.
 
@@ -107,7 +107,7 @@ assign active_bank = MODE ? 2'd0 : MCTX;
 ### Программное управление
 
 ```forth
-0xFEB constant MCTX
+0xFFFF0203 constant MCTX
 ```
 
 Выбор второго пользовательского контекста:
@@ -179,10 +179,10 @@ MTIME увеличивается при каждом положительном 
 
 | Адрес | Регистр | Доступ | Назначение |
 |---|---|---|---|
-| 0xFE4 | MTIME_LO | R | Младшие 32 бита MTIME |
-| 0xFE5 | MTIME_HI | R | Старшие 32 бита MTIME |
-| 0xFE6 | MTIMECMP_LO | R/W | Младшие 32 бита порога |
-| 0xFE7 | MTIMECMP_HI | R/W | Старшие 32 бита порога |
+| 0xFFFF0100 | MTIME_LO | R | Младшие 32 бита MTIME |
+| 0xFFFF0101 | MTIME_HI | R | Старшие 32 бита MTIME |
+| 0xFFFF0102 | MTIMECMP_LO | R/W | Младшие 32 бита порога |
+| 0xFFFF0103 | MTIMECMP_HI | R/W | Старшие 32 бита порога |
 
 Доступ к регистрам таймера разрешён в Machine Mode.
 
@@ -209,11 +209,11 @@ assign irq = mtime >= mtimecmp;
 ### Программный интерфейс
 
 ```forth
-0xFE4 constant MTIME_LO
-0xFE5 constant MTIME_HI
+0xFFFF0100 constant MTIME_LO
+0xFFFF0101 constant MTIME_HI
 
-0xFE6 constant MTIMECMP_LO
-0xFE7 constant MTIMECMP_HI
+0xFFFF0102 constant MTIMECMP_LO
+0xFFFF0103 constant MTIMECMP_HI
 ```
 
 ### Чтение времени

@@ -32,8 +32,8 @@ def main():
 
     binary = to_bytes(code)
 
-    if len(binary) > 0xFE0 * 4:
-        parser.error("Программа пересекает MMIO")
+    if len(binary) > 0x1000 * 4:
+        parser.error("Программа превышает 16 КиБ BSRAM")
 
     if args.port:
         from loader import run_hardware

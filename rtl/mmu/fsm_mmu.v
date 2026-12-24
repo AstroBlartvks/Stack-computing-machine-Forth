@@ -4,7 +4,7 @@
 module fsm_mmu (
     input wire clk, rst, req, en, user, page_type, inv, ready,
     input wire [1:0] op,
-    input wire va_ok, hit, valid, leaf, allow, table_ok, target_ok,
+    input wire physical_ok, va_ok, hit, valid, leaf, allow, table_ok, target_ok,
     output wire start, load, inc, pte_we, fill, flush,
     output wire [1:0] init,
     output reg src, base,
@@ -38,8 +38,10 @@ module fsm_mmu (
         sel = 2'd0;
         case (state)
             IDLE: if (req) begin
-                if (!translate)
-                    issue = 1'b1;
+                if (!translate) begin
+                    issue = physical_ok;
+                    reject = !physical_ok;
+                end
             end
             LOOKUP: begin
                 if (!va_ok || op == 2'b11)
