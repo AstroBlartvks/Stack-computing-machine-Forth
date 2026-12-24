@@ -247,8 +247,8 @@ module cu (
 
     assign take_timer_irq =
         timer_irq &&
-        MSTATUS[1] &&
-        MSTATUS[3] &&
+        MSTATUS[1] && // MIE
+        MSTATUS[3] && // MTIE
         !MODE &&
         !stall &&
         !page_fault &&

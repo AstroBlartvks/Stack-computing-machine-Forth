@@ -28,6 +28,7 @@ results.xml
 
 #tests
 test.log
+errors.log
 
 #draw io
 .$scheme.drawio.bkp

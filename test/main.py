@@ -77,9 +77,12 @@ def check_trap(dut, cause, mepc, mpp):
 
 def check_stack(dut, *expected):
     dp = dut.u_datapath
-    ds = dp.u_datastack
+    ctx = dp.u_context_unit
+    ds = ctx.data_stack
 
-    assert int(ds.DSP.value) == len(expected)
+    bank = int(ctx.bank.value)
+
+    assert int(ds.depth.value) == len(expected)
 
     if len(expected) >= 1:
         assert int(dp.TOS.value) == expected[-1]
@@ -88,8 +91,26 @@ def check_stack(dut, *expected):
         assert int(dp.NOS.value) == expected[-2]
 
     for index, value in enumerate(expected[:-2], start=2):
-        assert int(ds.stack[index].value) == value
+        addr = (bank << 8) | index
 
+        assert int(ds.mem[addr].value) == value
+
+def check_bank(dut, bank, *expected):
+    ctx = dut.u_datapath.u_context_unit
+    ds = ctx.data_stack
+
+    assert int(ds.sp[bank].value) == len(expected)
+
+    if len(expected) >= 1:
+        assert int(ctx.h[bank][0].value) == expected[-1]
+
+    if len(expected) >= 2:
+        assert int(ctx.h[bank][1].value) == expected[-2]
+
+    for index, value in enumerate(expected[:-2], start=2):
+        addr = (bank << 8) | index
+
+        assert int(ds.mem[addr].value) == value
 
 async def check_linear_program(dut, program, *expected):
     await run_program(dut, program)
@@ -417,7 +438,7 @@ async def test_execute(dut):
 
     assert int(dut.u_datapath.PC.value) == 8
     assert int(dut.u_datapath.TORS.value) == 0
-    assert int(dut.u_datapath.u_returnstack.RSP.value) == 0
+    assert int(dut.u_datapath.u_context_unit.return_stack.depth.value) == 0
 
 
 @cocotb.test()
@@ -434,7 +455,7 @@ async def test_to_r(dut):
     await check_linear_program(dut, program, 10)
 
     assert int(dut.u_datapath.TORS.value) == 20
-    assert int(dut.u_datapath.u_returnstack.RSP.value) == 2
+    assert int(dut.u_datapath.u_context_unit.return_stack.depth.value) == 2
 
 
 @cocotb.test()
@@ -453,7 +474,7 @@ async def test_r_from(dut):
     await check_linear_program(dut, program, 10, 20, 30)
 
     assert int(dut.u_datapath.TORS.value) == 0
-    assert int(dut.u_datapath.u_returnstack.RSP.value) == 0
+    assert int(dut.u_datapath.u_context_unit.return_stack.depth.value) == 0
 
 
 @cocotb.test()
@@ -470,7 +491,7 @@ async def test_r_fetch(dut):
     await check_linear_program(dut, program, 10, 20, 20)
 
     assert int(dut.u_datapath.TORS.value) == 20
-    assert int(dut.u_datapath.u_returnstack.RSP.value) == 1
+    assert int(dut.u_datapath.u_context_unit.return_stack.depth.value) == 1
 
 
 async def tick(dut):
@@ -642,7 +663,7 @@ async def test_call_ret(dut):
     assert int(dut.u_datapath.PC.value) == 6
 
     assert int(dut.u_datapath.TORS.value) == 0
-    assert int(dut.u_datapath.u_returnstack.RSP.value) == 0
+    assert int(dut.u_datapath.u_context_unit.return_stack.depth.value) == 0
 
 
 @cocotb.test()
@@ -768,12 +789,20 @@ async def test_ecall_machine(dut):
 @cocotb.test()
 async def test_ecall_user_return(dut):
     program = compile_words("""
+        0xFE8 constant CTX_ADDR
+        0xFE9 constant CTX_DATA
         : handler
-            dup 0 = if
-                drop halt
+            1024 CTX_ADDR !
+            CTX_DATA @
+            0 = if
+                halt
             then
-            drop 1 +
-            mcause csr@
+            1025 CTX_ADDR !
+            CTX_DATA @ 1 +
+            1025 CTX_ADDR !
+            CTX_DATA !
+            1024 CTX_ADDR !
+            mcause csr@ CTX_DATA !
             mepc csr@ 1 + mepc csr!
             mret
         ;
@@ -783,11 +812,16 @@ async def test_ecall_user_return(dut):
         ;
         ' handler mtvec csr!
         ' user mepc csr!
-        mret""")
+        mret
+    """)
 
     await run_program(dut, program)
-    check_stack(dut, 42, 8)
-    second = program.index(ECALL, program.index(ECALL) + 1)
+    check_stack(dut)
+    check_bank(dut, 1, 42, 8, 0)
+    second = program.index(
+        ECALL,
+        program.index(ECALL) + 1
+    )
     check_trap(dut, 8, second, 0)
 
 
@@ -891,7 +925,8 @@ async def test_mmu_store_protection(dut):
     check_trap(dut, 15, 6, 0)
     assert int(dut.u_datapath.MTVAL.value) == 65
     assert int(ram[321].value) == 999
-    check_stack(dut, 123, 1337, 65)
+    check_stack(dut)
+    check_bank(dut, 1, 123, 1337, 65)
 
 
 @cocotb.test()
@@ -899,7 +934,8 @@ async def test_mmu_load_fault_read_mtval(dut):
     await boot_mmu(dut, 0, [LIT, 128, LOAD], [CSR_READ | MTVAL, HALT])
     await until_halt(dut)
     check_trap(dut, 13, 2, 0)
-    check_stack(dut, 128, 128)
+    check_stack(dut, 128)
+    check_bank(dut, 1, 128)
 
 
 @cocotb.test()
@@ -909,7 +945,8 @@ async def test_mmu_store_load(dut):
     await until_halt(dut)
     check_trap(dut, 8, 8, 0)
     assert int(ram[321].value) == 1337
-    check_stack(dut, 1337)
+    check_stack(dut)
+    check_bank(dut, 1, 1337)
 
 
 @cocotb.test()
@@ -921,7 +958,8 @@ async def test_mmu_four_levels(dut):
     ram[11*64+4].value = CODE | UX
     await until_halt(dut)
     check_trap(dut, 8, pc+2, 0)
-    check_stack(dut, 42)
+    check_stack(dut)
+    check_bank(dut, 1, 42)
 
 
 @cocotb.test()
