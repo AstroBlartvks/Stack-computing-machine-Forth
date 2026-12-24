@@ -14,7 +14,7 @@ def main():
 
     parser.add_argument("source", type=Path)
     parser.add_argument("--input", default="")
-    parser.add_argument("--max-cycles", type=int, default=100_000)
+    parser.add_argument("--max-cycles", type=int, default=100_000_000)
     parser.add_argument("--no-runtime", action="store_true")
     parser.add_argument("--waves", action="store_true")
     parser.add_argument("--port", default=None)
