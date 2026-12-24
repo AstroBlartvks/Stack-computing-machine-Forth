@@ -1,0 +1,23 @@
+digraph module_scheme {
+  rankdir=LR;
+  graph [bgcolor="white", pad="0.15"];
+  node [shape=plain, fontname="Arial", fontsize=14, fontcolor="black"];
+  core [tooltip="rtl/datapath/stack/banked_stack.v", label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="black" BGCOLOR="white" WIDTH="580">
+    <TR><TD COLSPAN="3" HEIGHT="40" ALIGN="CENTER"><FONT POINT-SIZE="18"><B>banked_stack</B></FONT></TD></TR>
+    <TR><TD WIDTH="190" ALIGN="LEFT"><B>INPUT</B></TD><TD WIDTH="200">&#160;</TD><TD WIDTH="190" ALIGN="RIGHT"><B>OUTPUT</B></TD></TR>
+    <TR><TD PORT="in0" ALIGN="LEFT" HEIGHT="30">&#9679; clk</TD><TD ROWSPAN="12" ALIGN="CENTER" VALIGN="MIDDLE">Название модуля<BR/>Описание</TD><TD PORT="out0" ALIGN="RIGHT">dout [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in1" ALIGN="LEFT" HEIGHT="30">&#9679; rst</TD><TD PORT="out1" ALIGN="RIGHT">depth [8:0] &#9679;</TD></TR>
+    <TR><TD PORT="in2" ALIGN="LEFT" HEIGHT="30">&#9679; bank [1:0]</TD><TD PORT="out2" ALIGN="RIGHT">svc_q [31:0] &#9679;</TD></TR>
+    <TR><TD PORT="in3" ALIGN="LEFT" HEIGHT="30">&#9679; push</TD><TD PORT="out3" ALIGN="RIGHT">saved_depth [8:0] &#9679;</TD></TR>
+    <TR><TD PORT="in4" ALIGN="LEFT" HEIGHT="30">&#9679; pop</TD><TD PORT="out4" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in5" ALIGN="LEFT" HEIGHT="30">&#9679; din [31:0]</TD><TD PORT="out5" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in6" ALIGN="LEFT" HEIGHT="30">&#9679; slot [1:0]</TD><TD PORT="out6" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in7" ALIGN="LEFT" HEIGHT="30">&#9679; idx [7:0]</TD><TD PORT="out7" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in8" ALIGN="LEFT" HEIGHT="30">&#9679; svc_rd</TD><TD PORT="out8" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in9" ALIGN="LEFT" HEIGHT="30">&#9679; svc_wr</TD><TD PORT="out9" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in10" ALIGN="LEFT" HEIGHT="30">&#9679; set_sp</TD><TD PORT="out10" ALIGN="RIGHT">&#160;</TD></TR>
+    <TR><TD PORT="in11" ALIGN="LEFT" HEIGHT="30">&#9679; wdata [31:0]</TD><TD PORT="out11" ALIGN="RIGHT">&#160;</TD></TR>
+    </TABLE>
+  >];
+}

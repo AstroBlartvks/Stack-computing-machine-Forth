@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="rtl" name="timer">
+    <mxGraphModel grid="1" gridSize="10" guides="1" connect="1" arrows="1" page="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <object id="m0" label="Название модуля&#10;Описание" tooltip="timer&#10;rtl/memory/mmio/timer.v" module="timer" source="rtl/memory/mmio/timer.v" parameters="[]" instances="[]">
+          <mxCell parent="1" vertex="1" connectable="1" style="shape=stencil(1ZjNcpswEMefhmMz+kKoxzRJZ3JJe0geQAHZ1lgIV6hx3KevQJgYTIxM4hnii9Cy4r/6sSsJR/imXPGNiBDQPBcRvo0QsjIXxrXOuPUWwoDvr3wfUer7vNyI1HrjCzeSPyvh75TWFGuxlZltxki9Ekba6i6+i/BNWmjtxspCl63BDeJSOx/w6gc1srumd4URxoChxJs37oG5sC7YQ+e3iaRq7U0R+hmuQTAF3wHCYRqmtBM0YsJYgiAL1MgmSFAKaUwgCZPYmgkSSUJqWGESPMumiHhQIA6cR8YtD1CBH0osM1HlvNSS5k9Pw10clc0zT9dLU/zVme+bqiDfoxlW1Yd6/ccvCiM6famUr/XDgYtC2wXPpdo5a3NRa1y7NUL1VCrntFCFyw7g29o1QhjUvwH3Uv6r9OrGk2ZDXnanare6PXwjrZsVr9avVkdrX0MQEXDVpbh/f1zJpW5WGqHtftzLgT2XWbZfEUcmgD5nAvcPv58eOxOAtBN9TI6iV2Jh5xD7r6fHfvCEkrHojVyugsN32XpGqgml5KYUb+F860bDUKegWKec2ID2OEoShhKMoGy3vuEkYPQjSTCGBcLZcmm362EuEF4WDJkvmOwkF3JZLslsuWzNSS7JRbkgMFsu/jQHovgHifC1a29PcULgspzwfPPHHxUrUBiGkMKfS4ok9ItsWWaMVP8sMLCJnXMWGEU1422s/TR4B83QPnYOG3fRP+g7k/+rAN/9Bw==);aspect=variable;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontFamily=Arial;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;overflow=hidden;editable=1;labelWidth=184;points=[[0,0.32330827,0],[0,0.43609023,0],[0,0.54887218,0],[0,0.66165414,0],[0,0.77443609,0],[0,0.88721805,0],[1,0.32330827,0],[1,0.43609023,0]];">
+            <mxGeometry x="40" y="40" width="480" height="266" as="geometry" />
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

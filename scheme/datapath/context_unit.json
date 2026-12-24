@@ -1,0 +1,228 @@
+{
+  "name": "context_unit",
+  "file": "rtl/datapath/context_unit.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "machine",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "freeze",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "bank",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "dpush",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "dpop",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rpush",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rpop",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "we_tos",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "we_nos",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "we_tors",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "tos_next",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "nos_next",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tors_next",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tos",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "nos",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tors",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "to_nos",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "to_tors",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "dsp",
+      "direction": "output",
+      "width": "[8:0]"
+    },
+    {
+      "name": "rsp",
+      "direction": "output",
+      "width": "[8:0]"
+    },
+    {
+      "name": "capture",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "resume_pc",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "ptbr",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "status",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "cause",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "tval",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "scratch",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "rd",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "wr",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "addr",
+      "direction": "input",
+      "width": "[4:0]"
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "rdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "error",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": [
+    {
+      "type": "banked_stack",
+      "name": "data_stack",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "bank": "bank",
+        "push": "dpush && run",
+        "pop": "dpop && run",
+        "din": "nos",
+        "dout": "to_nos",
+        "depth": "dsp",
+        "slot": "slot",
+        "idx": "idx",
+        "svc_rd": "read_data && ds",
+        "svc_wr": "write_data && ds",
+        "set_sp": "write_data && off == 3",
+        "wdata": "wdata",
+        "svc_q": "dq",
+        "saved_depth": "sd"
+      }
+    },
+    {
+      "type": "banked_stack",
+      "name": "return_stack",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "bank": "bank",
+        "push": "rpush && run",
+        "pop": "rpop && run",
+        "din": "tors",
+        "dout": "to_tors",
+        "depth": "rsp",
+        "slot": "slot",
+        "idx": "idx",
+        "svc_rd": "read_data && rs",
+        "svc_wr": "write_data && rs",
+        "set_sp": "write_data && off == 4",
+        "wdata": "wdata",
+        "svc_q": "rq",
+        "saved_depth": "sr"
+      }
+    }
+  ]
+}

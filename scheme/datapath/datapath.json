@@ -217,6 +217,41 @@
       "name": "csr_operand",
       "direction": "output",
       "width": "[23:0]"
+    },
+    {
+      "name": "active_bank",
+      "direction": "input",
+      "width": "[1:0]"
+    },
+    {
+      "name": "ctx_read",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "ctx_write",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "ctx_addr",
+      "direction": "input",
+      "width": "[4:0]"
+    },
+    {
+      "name": "ctx_wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "ctx_rdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "ctx_error",
+      "direction": "output",
+      "width": ""
     }
   ],
   "instances": [
@@ -265,27 +300,44 @@
       }
     },
     {
-      "type": "datastack",
-      "name": "u_datastack",
+      "type": "context_unit",
+      "name": "u_context_unit",
       "connections": {
-        "FROM_NOS": "NOS",
-        "DStackPush": "DStackPush",
-        "DStackPop": "DStackPop",
         "clk": "clk",
         "rst": "rst",
-        "TO_NOS": "dstack_to_nos"
-      }
-    },
-    {
-      "type": "returnstack",
-      "name": "u_returnstack",
-      "connections": {
-        "FROM_TORS": "TORS",
-        "RStackPush": "RStackPush",
-        "RStackPop": "RStackPop",
-        "clk": "clk",
-        "rst": "rst",
-        "TO_TORS": "rstack_to_tors"
+        "machine": "MODE",
+        "freeze": "1'b0",
+        "bank": "active_bank",
+        "dpush": "DStackPush",
+        "dpop": "DStackPop",
+        "rpush": "RStackPush",
+        "rpop": "RStackPop",
+        "we_tos": "latchTOS",
+        "we_nos": "latchNOS",
+        "we_tors": "latchTORS",
+        "tos_next": "tos_next",
+        "nos_next": "nos_next",
+        "tors_next": "tors_next",
+        "tos": "TOS",
+        "nos": "NOS",
+        "tors": "TORS",
+        "to_nos": "dstack_to_nos",
+        "to_tors": "rstack_to_tors",
+        "dsp": "DSP",
+        "rsp": "RSP",
+        "capture": "ctx_capture",
+        "resume_pc": "CauseSel == 4'd8 ? pc_plus_one : PC",
+        "ptbr": "PTBR",
+        "status": "{MSTATUS[31:1], MODE}",
+        "cause": "next_to_MCAUSE",
+        "tval": "CauseSel >= 4'd12 ? MTVAL : 32'd0",
+        "scratch": "MSCRATCH",
+        "rd": "ctx_read",
+        "wr": "ctx_write",
+        "addr": "ctx_addr",
+        "wdata": "ctx_wdata",
+        "rdata": "ctx_rdata",
+        "error": "ctx_error"
       }
     },
     {

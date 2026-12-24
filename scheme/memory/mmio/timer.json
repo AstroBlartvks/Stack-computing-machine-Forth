@@ -1,0 +1,48 @@
+{
+  "name": "timer",
+  "file": "rtl/memory/mmio/timer.v",
+  "parameters": [],
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rst",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "rd",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "wr",
+      "direction": "input",
+      "width": ""
+    },
+    {
+      "name": "addr",
+      "direction": "input",
+      "width": "[4:0]"
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
+      "name": "rdata",
+      "direction": "output",
+      "width": "[31:0]"
+    },
+    {
+      "name": "irq",
+      "direction": "output",
+      "width": ""
+    }
+  ],
+  "instances": []
+}

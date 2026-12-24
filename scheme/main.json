@@ -192,7 +192,14 @@
         "latchMCAUSE": "latchMCAUSE",
         "MepcSel": "MepcSel",
         "CauseSel": "CauseSel",
-        "csr_operand": "csr_operand"
+        "csr_operand": "csr_operand",
+        "active_bank": "active_bank",
+        "ctx_read": "mmio_read && ctx_sel",
+        "ctx_write": "mmio_write && ctx_sel",
+        "ctx_addr": "io_addr",
+        "ctx_wdata": "wdata",
+        "ctx_rdata": "ctx_data_out",
+        "ctx_error": "ctx_error"
       }
     },
     {
@@ -251,15 +258,29 @@
         "rst": "rst",
         "addr": "pa[4:0]",
         "data_in": "wdata",
-        "data_out": "mmio_data_out",
-        "mem_write": "mmio_write",
-        "mem_read": "mmio_read",
+        "data_out": "uart_data_out",
+        "mem_write": "mmio_write && uart_sel",
+        "mem_read": "mmio_read && uart_sel",
         "rx_data": "rx_data",
         "rx_valid": "rx_valid",
         "rx_pop": "rx_pop",
         "tx_data": "tx_data",
         "tx_valid": "tx_valid",
         "tx_ready": "tx_ready"
+      }
+    },
+    {
+      "type": "timer",
+      "name": "u_timer",
+      "connections": {
+        "clk": "clk",
+        "rst": "rst",
+        "rd": "mmio_read && timer_sel && MODE",
+        "wr": "mmio_write && timer_sel && MODE",
+        "addr": "io_addr",
+        "wdata": "wdata",
+        "rdata": "timer_data_out",
+        "irq": "timer_irq"
       }
     },
     {
