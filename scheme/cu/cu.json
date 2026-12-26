@@ -204,6 +204,11 @@
       "width": "[23:0]"
     },
     {
+      "name": "csr_wdata",
+      "direction": "input",
+      "width": "[31:0]"
+    },
+    {
       "name": "timer_irq",
       "direction": "input",
       "width": ""

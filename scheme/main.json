@@ -105,6 +105,7 @@
       "name": "u_cu",
       "connections": {
         "timer_irq": "timer_irq",
+        "csr_wdata": "dbg_tos",
         "clk": "clk",
         "rst": "rst",
         "stall": "stall",

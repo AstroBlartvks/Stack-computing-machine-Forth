@@ -25,7 +25,9 @@
     <circle cx="0" cy="266" r="4" fill="#000000" />
     <text x="16" y="271" font-size="14" text-anchor="start">csr_operand [23:0]</text>
     <circle cx="0" cy="296" r="4" fill="#000000" />
-    <text x="16" y="301" font-size="14" text-anchor="start">timer_irq</text>
+    <text x="16" y="301" font-size="14" text-anchor="start">csr_wdata [31:0]</text>
+    <circle cx="0" cy="326" r="4" fill="#000000" />
+    <text x="16" y="331" font-size="14" text-anchor="start">timer_irq</text>
     <circle cx="680" cy="86" r="4" fill="#000000" />
     <text x="664" y="91" font-size="14" text-anchor="end">latchPTBR</text>
     <circle cx="680" cy="116" r="4" fill="#000000" />

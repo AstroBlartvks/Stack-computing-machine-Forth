@@ -13,8 +13,8 @@ digraph module_scheme {
     <TR><TD PORT="in4" ALIGN="LEFT" HEIGHT="30">&#9679; fault_cause [3:0]</TD><TD PORT="out4" ALIGN="RIGHT">DStackPop &#9679;</TD></TR>
     <TR><TD PORT="in5" ALIGN="LEFT" HEIGHT="30">&#9679; opcode [7:0]</TD><TD PORT="out5" ALIGN="RIGHT">RStackPush &#9679;</TD></TR>
     <TR><TD PORT="in6" ALIGN="LEFT" HEIGHT="30">&#9679; csr_operand [23:0]</TD><TD PORT="out6" ALIGN="RIGHT">RStackPop &#9679;</TD></TR>
-    <TR><TD PORT="in7" ALIGN="LEFT" HEIGHT="30">&#9679; timer_irq</TD><TD PORT="out7" ALIGN="RIGHT">alu_op [3:0] &#9679;</TD></TR>
-    <TR><TD PORT="in8" ALIGN="LEFT" HEIGHT="30">&#160;</TD><TD PORT="out8" ALIGN="RIGHT">NosSel [1:0] &#9679;</TD></TR>
+    <TR><TD PORT="in7" ALIGN="LEFT" HEIGHT="30">&#9679; csr_wdata [31:0]</TD><TD PORT="out7" ALIGN="RIGHT">alu_op [3:0] &#9679;</TD></TR>
+    <TR><TD PORT="in8" ALIGN="LEFT" HEIGHT="30">&#9679; timer_irq</TD><TD PORT="out8" ALIGN="RIGHT">NosSel [1:0] &#9679;</TD></TR>
     <TR><TD PORT="in9" ALIGN="LEFT" HEIGHT="30">&#160;</TD><TD PORT="out9" ALIGN="RIGHT">TosSel [2:0] &#9679;</TD></TR>
     <TR><TD PORT="in10" ALIGN="LEFT" HEIGHT="30">&#160;</TD><TD PORT="out10" ALIGN="RIGHT">MarSel [1:0] &#9679;</TD></TR>
     <TR><TD PORT="in11" ALIGN="LEFT" HEIGHT="30">&#160;</TD><TD PORT="out11" ALIGN="RIGHT">MdrSel [1:0] &#9679;</TD></TR>

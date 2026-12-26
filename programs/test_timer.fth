@@ -1,4 +1,4 @@
-#include "trap.fth"
+#include "../os/trap.fth"
 
 \ : handle_timer ( -- )
 \     ticks @ 1 + ticks !
