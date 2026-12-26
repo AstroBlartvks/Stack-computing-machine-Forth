@@ -76,6 +76,7 @@
 #define MACHINE_MODE             1
 
 #define CAUSE_ILLEGAL            2
+#define CAUSE_TIMER              7
 #define CAUSE_ECALL_USER         8
 #define CAUSE_ECALL_MACHINE      11
 #define CAUSE_INST_PAGE_FAULT    12

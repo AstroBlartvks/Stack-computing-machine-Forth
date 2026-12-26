@@ -1,24 +1,17 @@
 #include "vm.fth"
-
-: trap_handler ( -- )
-    mcause csr@
-
-    dup 12 = if drop vm.handle_page_fault mret then
-    dup 13 = if drop vm.handle_page_fault mret then
-    dup 15 = if drop vm.handle_page_fault mret then
-
-    drop
-    halt
-;
+#include "trap.fth"
+#include "timer.fth"
 
 : init
-    ' trap_handler mtvec csr!
-
+    trap.init
     vm.init
+
+    270000 timer.set_interval
+    timer.enable
 ;
 
-: main
-    vm.count_free_pages . cr
+: main ( -- )
+
 ;
 
 init

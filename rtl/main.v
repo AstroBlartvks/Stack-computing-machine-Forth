@@ -121,6 +121,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
 
     cu u_cu (
         .timer_irq(timer_irq),
+        .csr_wdata(dbg_tos),
         .clk(clk),
         .rst(rst),
         .stall(stall),

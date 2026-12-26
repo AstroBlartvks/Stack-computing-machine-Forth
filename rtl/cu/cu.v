@@ -46,6 +46,7 @@ module cu (
     output wire [3:0] CauseSel,
     input wire [23:0] csr_operand,
 
+    input wire [31:0] csr_wdata,
     input wire timer_irq
 );
     reg [63:0] MPROGRAM [0:511];
@@ -215,6 +216,7 @@ module cu (
     localparam MEPC_TOS = 64'd1 << 47;
 
     localparam CAUSE_ILLEGAL = 64'd2  << 48;
+    localparam CAUSE_TIMER = 64'd7 << 48;
     localparam CAUSE_UMODE   = 64'd8  << 48;
     localparam CAUSE_MMODE   = 64'd11 << 48;
     localparam CAUSE_INST_PAGE_FAULT  = 64'd12 << 48;
@@ -452,7 +454,15 @@ module cu (
                        LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
 
         // Timer IRQ
-        MPROGRAM[83] = LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
+        MPROGRAM[83] =  LATCH_MEPC |
+                        MEPC_PC |
+                        LATCH_MCAUSE |
+                        CAUSE_TIMER |
+                        LATCH_MPP |
+                        SETMODE_SET_M |
+                        LATCH_PC |
+                        PC_MTVEC |
+                        FETCH;
     end
 
     always @(posedge clk) begin
@@ -471,6 +481,12 @@ module cu (
         end else if (take_timer_irq) begin
             mpc <= 9'd83;
         end else if (micro_commit) begin
+            
+            if (csr_write && MODE && csr_operand == 24'd0) begin
+                MSTATUS[1] <= csr_wdata[1];
+                MSTATUS[3] <= csr_wdata[3];
+            end
+
             if (latchMpc)
                 mpc <= next_to_mpc;
 

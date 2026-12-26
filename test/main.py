@@ -827,7 +827,7 @@ async def test_ecall_user_return(dut):
 
 @cocotb.test()
 async def test_user_illegal(dut):
-    for op in (HALT, MRET, CSR_READ | MEPC, CSR_WRITE | MSCRATCH,):
+    for op in ( HALT, MRET, CSR_READ | MEPC,  CSR_WRITE | MSTATUS, CSR_WRITE | MSCRATCH,):
         program = [
             LIT, 10,
             CSR_WRITE | MTVEC,
@@ -847,7 +847,7 @@ async def test_user_illegal(dut):
 
 @cocotb.test()
 async def test_machine_illegal(dut):
-    for op in (0xFF000000, CSR_WRITE | MSTATUS, CSR_WRITE | MCAUSE, CSR_READ | 7, CSR_READ | 8, CSR_WRITE | 11,):
+    for op in (0xFF000000, CSR_WRITE | MCAUSE, CSR_READ | 7, CSR_READ | 8, CSR_WRITE | 11,):
         program = [
             LIT, 7,
             CSR_WRITE | MTVEC,
@@ -1039,3 +1039,42 @@ async def test_sdram_walk_fetch_store(dut):
     await run_program(dut, program)
     check_trap(dut, 8, 8, 0)
     check_bank(dut, 1, 1337)
+
+@cocotb.test()
+async def test_mstatus_mask(dut):
+    await run_program(dut, compile_words("""
+        0xFFFFFFFF mstatus csr!
+        mstatus csr@
+
+        0 mstatus csr!
+        mstatus csr@
+
+        halt
+    """))
+
+    check_stack(dut, 10, 0)
+
+@cocotb.test()
+async def test_timer_irq(dut):
+    await run_program(dut, compile_words("""
+        : handler
+            mcause csr@
+            halt
+        ;
+
+        : user
+            begin again
+        ;
+
+        ' handler mtvec csr!
+        ' user mepc csr!
+
+        0 0xFFFF0103 !
+        300 0xFFFF0102 !
+
+        10 mstatus csr!
+
+        mret
+    """))
+
+    check_stack(dut, 7)

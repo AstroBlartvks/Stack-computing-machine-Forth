@@ -84,12 +84,12 @@ class CSR(IntEnum):
     MTVAL = 6
 
 WRITABLE_CSRS = frozenset({
+    CSR.MSTATUS,
     CSR.MEPC,
     CSR.MTVEC,
     CSR.MSCRATCH,
     CSR.PTBR,
 })
-
 
 class Instruction(TypedDict, total=False):
     """Одна инструкция в списке машинного кода.
