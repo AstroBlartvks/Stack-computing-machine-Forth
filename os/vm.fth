@@ -18,18 +18,35 @@ variable using_pt
     drop drop
 ;
 
-: free_page ( addr -- )
-    6 >>
+variable available
 
-    dup 5 >>
-    over 31 and
-    swap
+: count_free_pages ( -- n )
+    available @
+;
 
-    used_pages +
+: frame_ok ( pa -- flag )
+    dup constants.SDRAM_BASE >=
+    over constants.SDRAM_END <= and
+    swap 63 and 0= and
+;
 
-    over over @ swap
+: bitmap_bit ( pa -- word mask )
+    dup 11 >> used_pages + swap
+    6 >> 31 and
+    0x80000000 swap >>
+;
 
-    0x80000000 swap >> invert and swap ! drop drop
+: allocated ( pa -- flag )
+    dup frame_ok 0= if drop 0 exit then
+    bitmap_bit swap @ and 0 <>
+;
+
+: free_page ( pa -- )
+    dup allocated 0= if drop exit then
+
+    bitmap_bit invert over @ and swap !
+
+    available @ 1 + available !
 ;
 
 : allocate_page ( -- addr )
@@ -52,6 +69,9 @@ variable using_pt
     dup @ 0x80000000 r@ >> or over !
 
     drop
+
+    available @ 1 - available !
+
     5 << r> + 6 <<
 ;
 
@@ -92,12 +112,19 @@ endstruct
 ;
 
 : get_pte ( ptr index -- pte )
-    swap
-    assign PgTBL pgtbl
+    dup 6 >> if
+        drop drop 0 exit
+    then
+
+    swap assign PgTBL pgtbl
     pgtbl.addr @ + @
 ;
 
 : set_pte ( pte ptr index -- )
+    dup 6 >> if
+        drop drop drop exit
+    then
+
     swap assign PgTBL pgtbl
     pgtbl.addr @ + !
 ;
@@ -163,7 +190,7 @@ Heap heap
     0 heap.free_size !
     0 heap.heap_head !
 
-    heap_reserve drop
+    heap_reserve 0= if halt then
 ;
 
 : init_tail ( next size ptr -- ptr )
@@ -346,20 +373,500 @@ Heap heap
     then
 ;
 
+: ensure_slot ( va table shift -- slot-or-0 )
+    >r
+    over r@ >> 63 and +
+    r> dup 6 = if drop swap drop exit then
+    6 - swap                        
+
+    dup @ 0= if
+        >r
+        allocate_page dup 0= if
+            drop drop drop r> drop 0 exit
+        then
+        dup clear_page
+        dup >r swap ensure_slot    
+        dup 0= if
+            r> free_page r> drop
+        else
+            r> constants.PTE_TABLE or r> !
+        then
+        exit
+    then
+
+    @ dup 3 and constants.PTE_TABLE <> if drop drop drop 0 exit then
+    constants.PTE_PPN_MASK and
+    dup table_ok 0= if drop drop drop 0 exit then
+    swap ensure_slot
+;
+
 : walk_create ( root va -- pte_addr-or-0 )
+    dup 30 >> if drop drop 0 exit then
+
+    swap 
+    
+    dup 0= if drop drop 0 exit then
+
+    PgTBL.addr @
+
+    dup table_ok 0= if drop drop 0 exit then
+
+    24 ensure_slot
+    dup 0= if exit then
+    dup @ dup 0= if drop exit then
+
+    3 and 3 <> if drop 0 then
+;
+
+: flush_tlb ( -- )
+    ptbr csr@ ptbr csr!
 ;
 
 : map_page ( root va pa flags -- success )
+    dup 6 >> over 28 and 0= or if drop drop drop drop 0 exit then
+
+    over table_ok 0= if drop drop drop drop 0 exit then
+
+    3 or or >r dup 63 and if drop drop r> drop 0 exit then
+
+    walk_create
+    dup 0= if r> drop exit then
+    dup @ if drop r> drop 0 exit then
+
+    r> swap !
+    flush_tlb 1
 ;
 
 : unmap_page ( root va -- success )
+    dup 63 and if drop drop 0 exit then
+    walk dup 0= if exit then
+    0 swap !
+    flush_tlb 1
 ;
 
 : translate_address ( root va -- pa success )
+    dup 63 and >r
+    walk dup 0= if r> drop 0 exit then
+    @ constants.PTE_PPN_MASK and
+    dup table_ok 0= if drop r> drop 0 0 exit then
+    r> + 1
+;
+
+: protect_page ( root va flags -- ok )
+    dup 6 >> over 28 and 0= or if
+        drop drop drop 0 exit
+    then
+
+    3 or >r
+
+    dup 63 and if
+        drop drop r> drop 0 exit
+    then
+
+    walk dup 0= if
+        r> drop exit
+    then
+
+    dup @ constants.PTE_PPN_MASK and
+
+    dup allocated 0= if
+        drop drop r> drop 0 exit
+    then
+
+    r> or swap !
+
+    flush_tlb
+    1
+;
+
+#define DEMAND_START 0x00100000
+#define DEMAND_END   0x00110000
+
+PgTBL fault_root
+
+: fault_stop ( -- )
+    ." VM fault cause=" mcause csr@ .
+    ."  va=" mtval csr@ .
+    ."  pc=" mepc csr@ . cr halt
 ;
 
 : handle_page_fault ( -- )
+    mstatus csr@ constants.MSTATUS_MPP and if fault_stop then
+    mcause csr@ dup 13 = swap 15 = or 0= if fault_stop then
+    ptbr csr@ dup 63 and constants.PTBR_MULTI <> if drop fault_stop then
+    constants.PTBR_BASE_MASK and fault_root.addr !
+
+    mtval csr@
+    dup DEMAND_START < over DEMAND_END >= or if drop fault_stop then
+    constants.PAGE_BASE_MASK and
+    fault_root swap                  \ root va
+    over over walk if drop drop fault_stop then
+
+    allocate_page dup 0= if drop drop drop fault_stop then
+    dup clear_page
+    dup >r constants.PTE_USER_RW map_page 0= if
+        r> free_page fault_stop
+    then
+    r> drop
 ;
+
+variable releasing
+
+: visit_tables ( pa level -- ok )
+    over allocated 0= if
+        drop drop 0 exit
+    then
+
+    dup if
+        >r
+
+        dup 64 + swap
+
+        begin
+            over over >
+        while
+            dup @ dup if
+
+                dup 63 and 1 <> if
+                    drop drop drop
+                    r> drop
+                    0 exit
+                then
+
+                constants.PTE_PPN_MASK and
+
+                r@ 1 - visit_tables 0= if
+                    drop drop
+                    r> drop
+                    0 exit
+                then
+
+            else
+                drop
+            then
+
+            1 +
+        repeat
+
+        drop 64 -
+        r> drop
+
+    else
+        drop
+    then
+
+    releasing @ if
+        free_page
+    else
+        drop
+    then
+
+    1
+;
+
+: destroy_page_table ( ptr -- ok )
+    dup 0= if exit then
+
+    dup PgTBL.addr @
+
+    dup ptbr csr@
+    constants.PTBR_BASE_MASK and = if
+        drop drop 0 exit
+    then
+
+    0 releasing !
+
+    dup 3 visit_tables 0= if
+        drop drop 0 exit
+    then
+
+    1 releasing !
+
+    3 visit_tables 0= if
+        drop 0 exit
+    then
+
+    0 swap PgTBL.addr !
+
+    flush_tlb
+    1
+;
+
+variable cp_root
+variable cp_right
+variable cp_write
+variable cp_va
+variable cp_ka
+variable cp_left
+: cp_span ( -- count )
+    64 cp_va @ 63 and -
+
+    dup cp_left @ > if
+        drop cp_left @
+    then
+;
+
+: cp_page ( -- pa-or-0 )
+    cp_root @ cp_va @ walk
+
+    dup 0= if exit then
+
+    @
+
+    dup cp_right @ and cp_right @ <> if
+        drop 0 exit
+    then
+
+    constants.PTE_PPN_MASK and
+
+    dup allocated 0= if
+        drop 0 exit
+    then
+
+    cp_va @ 63 and +
+;
+
+: cp_chunk ( pa n -- )
+    begin
+        dup
+    while
+        over cp_ka @
+
+        cp_right @ 0x28 = if
+            swap
+        then
+
+        swap @ swap !
+
+        cp_ka @ 1 + cp_ka !
+
+        1 -
+        swap 1 + swap
+    repeat
+
+    drop drop
+;
+
+: cp_pass ( va ka n -- ok )
+    cp_left !
+    cp_ka !
+    cp_va !
+
+    begin
+        cp_left @
+    while
+        cp_page dup 0= if exit then
+
+        cp_write @ if
+            cp_span cp_chunk
+        else
+            drop
+        then
+
+        cp_span
+
+        dup cp_va @ + cp_va !
+        cp_left @ swap - cp_left !
+    repeat
+
+    1
+;
+
+: copy_user ( root va ka n mask -- ok )
+    cp_right !
+    cp_left !
+    cp_ka !
+    cp_va !
+    cp_root !
+
+    cp_left @ 0= if 1 exit then
+
+    cp_left @ 0 <
+    cp_left @ 0x201000 > or if
+        0 exit
+    then
+
+    cp_va @ 0 <
+    cp_va @ 0x40000000 cp_left @ - > or if
+        0 exit
+    then
+
+    cp_ka @ 0 <
+    cp_ka @ constants.SDRAM_END 1 +
+    cp_left @ - > or if
+        0 exit
+    then
+
+    cp_va @ cp_ka @ cp_left @
+
+    0 cp_write !
+
+    cp_va @ cp_ka @ cp_left @
+    cp_pass 0= if
+        drop drop drop 0 exit
+    then
+
+    1 cp_write !
+    cp_pass
+;
+
+: copy_to_user ( root va ka n -- ok )
+    0x28 copy_user
+;
+
+: copy_from_user ( root va ka n -- ok )
+    0x24 copy_user
+;
+
+variable rg_root
+variable rg_va
+variable rg_pa
+variable rg_flags
+variable rg_n
+variable rg_i
+: region_ok ( -- flag )
+    rg_n @ 0 <=
+    rg_n @ constants.SDRAM_PAGES > or if
+        0 exit
+    then
+
+    rg_va @ 63 and if
+        0 exit
+    then
+
+    rg_va @ 0 >=
+    rg_va @ 0x40000000 rg_n @ 6 << - <= and
+;
+
+: region_at ( -- root va )
+    rg_root @
+    rg_va @ rg_i @ 6 << +
+;
+
+: empty_table ( pa -- flag )
+    dup 64 + swap
+
+    begin
+        over over >
+    while
+        dup @ if
+            drop drop 0 exit
+        then
+
+        1 +
+    repeat
+
+    drop drop
+    1
+;
+
+: trim_path ( va table shift -- )
+    dup 6 = if
+        drop drop drop exit
+    then
+
+    >r
+
+    over r@ >> 63 and +
+
+    dup @ constants.PTE_PPN_MASK and
+
+    dup allocated 0= if
+        drop drop drop r> drop exit
+    then
+
+    r> 6 - >r
+
+    swap r> swap >r
+
+    over >r trim_path
+
+    r> dup empty_table if
+        0 r@ !
+        free_page
+    else
+        drop
+    then
+
+    r> drop
+;
+
+: remove_prefix ( -- )
+    begin
+        rg_i @
+    while
+        rg_i @ 1 - rg_i !
+
+        region_at unmap_page drop
+
+        region_at swap
+        PgTBL.addr @ 24 trim_path
+    repeat
+;
+
+: map_region ( root va pa pages flags -- ok )
+    rg_flags !
+    rg_n !
+    rg_pa !
+    rg_va !
+    rg_root !
+
+    region_ok 0= if 0 exit then
+
+    rg_pa @ frame_ok 0= if
+        0 exit
+    then
+
+    rg_pa @
+    constants.SDRAM_END 1 + rg_n @ 6 << - > if
+        0 exit
+    then
+
+    0 rg_i !
+
+    begin
+        rg_i @ rg_n @ <
+    while
+        rg_pa @ rg_i @ 6 << +
+
+        dup allocated 0= if
+            drop remove_prefix 0 exit
+        then
+
+        >r
+        region_at r> rg_flags @ map_page 0= if
+            remove_prefix 0 exit
+        then
+
+        rg_i @ 1 + rg_i !
+    repeat
+
+    1
+;
+
+: unmap_region ( root va pages -- ok )
+    rg_n !
+    rg_va !
+    rg_root !
+
+    region_ok 0= if 0 exit then
+
+    0 rg_i !
+
+    begin
+        rg_i @ rg_n @ <
+    while
+        region_at walk 0= if
+            0 exit
+        then
+
+        rg_i @ 1 + rg_i !
+    repeat
+
+    remove_prefix
+    1
+;
+
 
 PgTBL root
 PgTBL other
@@ -375,6 +882,8 @@ PgTBL other
         1 +
     repeat
     drop
+
+    constants.SDRAM_PAGES available !
 
     root create_page_table drop
     other create_page_table drop
