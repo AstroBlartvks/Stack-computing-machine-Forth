@@ -427,11 +427,20 @@ Heap heap
 
     over table_ok 0= if drop drop drop drop 0 exit then
 
-    3 or or >r dup 63 and if drop drop r> drop 0 exit then
+    3 or 
+    or >r dup 63 and if drop drop r> drop 0 exit then
 
     walk_create
-    dup 0= if r> drop exit then
-    dup @ if drop r> drop 0 exit then
+    dup 0= 
+    if 
+        r> drop 
+        exit 
+    then
+    dup @ 
+    if 
+        drop r> drop 0 
+        exit 
+    then
 
     r> swap !
     flush_tlb 1

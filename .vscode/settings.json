@@ -1,5 +1,9 @@
 {
     "python.analysis.extraPaths": [
         "./compiler"
-    ]
+    ],
+    "csaForth.alignPercent": 35,
+    "csaForth.alignColumn": 0,
+    "csaForth.stackBackground": true,
+    "csaForth.showEffects": true
 }

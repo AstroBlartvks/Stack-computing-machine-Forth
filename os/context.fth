@@ -10,29 +10,58 @@ struct Context
     cell last_used
 endstruct
 
+variable ctx_bitmap
 
 : init ( -- )
+    0x00000001 ctx_bitmap !
 ;
 
 : current ( -- id )
+    constants.MCTX @
 ;
 
 : select ( id -- )
+    constants.MCTX !
 ;
 
 : read ( id reg -- value )
+    swap constants.CTX_SHIFT << + constants.CTX_ADDR !
+    constants.CTX_DATA @
 ;
 
 : write ( value id reg -- )
+    swap constants.CTX_SHIFT << + constants.CTX_ADDR ! constants.CTX_DATA !
 ;
 
 : clear ( id -- )
+    0
+    begin dup 11 < while
+        2dup 0 rot rot write
+        1 +
+    repeat
+    drop drop
 ;
 
-: alloc ( -- id )
+: alloc ( -- id-or-NONE )
+    1
+    begin
+        dup constants.CTX_COUNT <
+    while
+        1 over << ctx_bitmap @ and 0=
+        if
+            1 over << ctx_bitmap @ or ctx_bitmap !
+            exit
+        then
+        1 +
+    repeat
+    drop CTX_NONE
 ;
 
 : release ( id -- )
+    dup 0= over constants.CTX_COUNT >= or
+    if drop exit then
+
+    dup clear 1 swap << invert ctx_bitmap @ and ctx_bitmap !
 ;
 
 
