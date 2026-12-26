@@ -159,16 +159,16 @@ def _property(layout: Layout, name: str, *, type_root: bool) -> int | None:
     return {"size": layout.size, "align": layout.align, "count": layout.count}.get(name)
 
 
-def member(layout: Layout, parts: list[str], number: Callable[[str], int], *, on_type: bool) -> tuple[int, bool]:
-    """Return displacement or a compile-time property."""
+def member(layout: Layout, parts: list[str], number: Callable[[str], int], *, on_type: bool) -> tuple[int, bool, Layout]:
+    """Return byte displacement or property, property flag and resolved layout."""
     offset = 0
     for i, part in enumerate(parts):
         if i == len(parts) - 1:
             if on_type and part == "offset" and i:
-                return offset, True
+                return offset, True, layout
             value = _property(layout, part, type_root=on_type and i == 0)
             if value is not None:
-                return value, True
+                return value, True, layout
         name, index = name_and_index(part)
         fields = layout.fields or {}
         if name not in fields:
@@ -177,7 +177,7 @@ def member(layout: Layout, parts: list[str], number: Callable[[str], int], *, on
         field_offset, field = fields[name]
         layout, index_offset = indexed(field, index, number)
         offset += field_offset + index_offset
-    return offset, False
+    return offset, False, layout
 
 
 MEMORY_SCOPE = "\0memory"

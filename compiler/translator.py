@@ -332,7 +332,8 @@ class _TypedData:
         self.types[key] = structure_layout(fields)
         return i + 1
 
-    def reference(self, token: str, scope: _Scope, constants: dict[_Symbol, int], code: list[Instruction]) -> bool:
+    def reference(self, token: str, scope: _Scope, constants: dict[_Symbol, int],
+                  code: list[Instruction], legacy_cell: bool) -> bool:
         parts = re.split(r"\.(?![^\[\]]*\])", token)
 
         def number(value: str) -> int:
@@ -347,25 +348,37 @@ class _TypedData:
             if object_key is not None:
                 layout, address = self.objects[object_key]
                 layout, displacement = indexed(layout, subscript, number)
-                value, is_property = member(layout, parts[size:], number, on_type=False)
-                _lit(code, value if is_property else address + displacement + value)
+                value, prop, leaf = member(layout, parts[size:], number, on_type=False)
+                if not prop:
+                    value += address + displacement
+                    if size < len(parts) and leaf is PRIMITIVES["cell"] and not legacy_cell:
+                        value //= _BYTES_PER_WORD
+                _lit(code, value)
                 return True
             if subscript is not None or size == len(parts):
                 continue
             type_layout = self.type_of(scope, base)
             if type_layout is not None:
-                self._emit_type_reference(type_layout, parts[size:], number, code)
+                self.emit_field(type_layout, parts[size:], number, code, legacy_cell, bound=False)
                 return True
         return False
 
     @staticmethod
-    def _emit_type_reference(
-        layout: Layout, parts: list[str], number: Callable[[str], int], code: list[Instruction]
-    ) -> None:
-        value, is_property = member(layout, parts, number, on_type=True)
-        if is_property or value:
-            _lit(code, value)
-        if value and not is_property:
+    def emit_field(layout: Layout, parts: list[str], number: Callable[[str], int],
+                   code: list[Instruction], legacy_cell: bool, *, bound: bool) -> None:
+        offset, prop, leaf = member(layout, parts, number, on_type=not bound)
+        if prop:
+            _lit(code, offset)
+            return
+        if bound:
+            _op(code, Opcode.R_FETCH)
+        # Structure pointers and layout offsets are bytes. @ and ! use words.
+        if leaf is PRIMITIVES["cell"] and not legacy_cell:
+            _lit(code, 2)
+            _op(code, Opcode.SHR)
+            offset //= _BYTES_PER_WORD
+        if offset:
+            _lit(code, offset)
             _op(code, Opcode.ADD)
 
 
@@ -786,10 +799,59 @@ def _compile_tokens(  # noqa: C901
     in_def = False
     cur: list[Instruction] = main_code
 
+    binding: tuple[str, Layout] | None = None
+    manual_rs = False
     i = 0
     while i < len(tokens):
         tok, scope = tokens[i]
         i += 1
+
+        if tok == ":":
+            binding = None
+            manual_rs = False
+
+        if in_def and tok.lower() in (">r", "r>", "r@"):
+            if binding:
+                raise _TranslateError("assign резервирует стек возвратов")
+            manual_rs = True
+
+        if tok == "assign":
+            if not in_def or ctrl or binding or manual_rs:
+                raise _TranslateError("assign: один раз в слове, вне веток и циклов, без >r/r>/r@")
+            if i + 1 >= len(tokens):
+                raise _TranslateError("Ожидается assign Тип имя")
+            type_name, name = tokens[i][0], tokens[i + 1][0]
+            layout = typed.type_of(scope, type_name)
+            if layout is None or layout.fields is None:
+                raise _TranslateError(f"Неизвестная структура {type_name}")
+            if (not name.isidentifier() or name.lower() in _CONTROL_TOKS
+                    or name.lower() in _BUILTINS or name in MEMORY_WORDS
+                    or name in ("assign", "struct", "endstruct", "exit", "halt", "emit", "key", "cr")
+                    or scope.resolve(name, symbols) is not None
+                    or typed.type_of(scope, name) is not None):
+                raise _TranslateError(f"Недопустимое имя assign: {name}")
+            binding = name, layout
+            i += 2
+            _op(cur, Opcode.TO_R)
+            continue
+
+        # Keep the byte-address ABI for existing field cell@ / field cell! pairs.
+        legacy_cell = i < len(tokens) and tokens[i][0] in ("cell@", "cell!")
+        if binding:
+            name, layout = binding
+            if tok == name:
+                _op(cur, Opcode.R_FETCH)
+                continue
+            if tok.startswith(name + "."):
+                fields = re.split(r"\.(?![^\[\]]*\])", tok[len(name) + 1:])
+                typed.emit_field(layout, fields, lambda v: typed.number(v, scope, const_dict),
+                                 cur, legacy_cell, bound=True)
+                continue
+            if tok in (";", "exit") or tok.lower() == "mret":
+                _op(cur, Opcode.R_FROM)
+                _op(cur, Opcode.DROP)
+            if tok == ";":
+                binding = None
 
         if tok.startswith('." ') or tok.startswith('S" '):
             _handle_string_token(tok, cur, data_section, data_base, addr_print_cstr)
@@ -888,7 +950,7 @@ def _compile_tokens(  # noqa: C901
             i += 1
             continue
 
-        if typed.reference(tok, scope, const_dict, cur):
+        if typed.reference(tok, scope, const_dict, cur, legacy_cell):
             continue
 
         helper = word_dict.get((MEMORY_SCOPE, tok)) if tok in MEMORY_WORDS else None
