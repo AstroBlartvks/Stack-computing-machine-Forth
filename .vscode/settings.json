@@ -12,7 +12,7 @@
     },
     "csaForth.stackHints": "line",
     "csaForth.lineStyle": "column",
-    "csaForth.alignPercent": 20,
+    "csaForth.alignPercent": 30,
     "csaForth.alignColumn": 0,
     "csaForth.lint.enabled": true,
     "csaForth.lint.depth": 6,

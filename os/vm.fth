@@ -9,7 +9,7 @@ variable using_pt
     dup 1 + 6 << swap 6 <<
 
     begin
-        over over >
+        2dup >
     while
         dup 0x00000000 swap !
         1 +
@@ -82,7 +82,7 @@ variable available
         dup 0 >
     while
         1 -
-        over over +
+        2dup +
         over r@ + @ swap !
     repeat
 
@@ -251,7 +251,7 @@ Heap heap
 
         dup Block.flags @ BLOCK_FREE = if
 
-            over over Block.block_size @ <= if
+            2dup Block.block_size @ <= if
                 take_block exit
             then
 
