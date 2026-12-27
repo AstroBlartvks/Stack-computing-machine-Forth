@@ -1,15 +1,15 @@
-#define UNUSED      0
-#define EMBRYO      1
-#define SLEEPING    2
-#define RUNNABLE    3
-#define RUNNING     4
-#define ZOMBIE      5
-#define STOPPED     6
+#define UNUSED   0
+#define EMBRYO   1
+#define SLEEPING 2
+#define RUNNABLE 3
+#define RUNNING  4
+#define ZOMBIE   5
+#define STOPPED  6
 
-#define PF_KTHREAD   0x01
-#define PF_EXITING   0x02
-#define PF_FORKING   0x04
-#define PF_IDLE      0x08
+#define PF_KTHREAD 0x01
+#define PF_EXITING 0x02
+#define PF_FORKING 0x04
+#define PF_IDLE    0x08
 
 variable next_pid
 variable initproc
@@ -75,7 +75,6 @@ endstruct
 : init ( -- )
 ;
 
-
 \ Создание и уничтожение
 
 : allocpid ( -- pid )
@@ -93,7 +92,6 @@ endstruct
 : userinit ( -- )
 ;
 
-
 \ Поиск процессов
 
 : current ( -- proc )
@@ -107,7 +105,6 @@ endstruct
 
 : getppid ( -- pid )
 ;
-
 
 \ Жизненный цикл
 
@@ -132,7 +129,6 @@ endstruct
 : reparent ( proc -- )
 ;
 
-
 \ Управление состоянием
 
 : set_state ( state proc -- )
@@ -146,7 +142,6 @@ endstruct
 
 : is_killed ( proc -- flag )
 ;
-
 
 \ Управление памятью процесса
 
@@ -167,7 +162,6 @@ endstruct
 
 : release_pages ( proc -- )
 ;
-
 
 \ Диагностика
 

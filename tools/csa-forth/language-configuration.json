@@ -1,0 +1,15 @@
+{
+  "comments": {
+    "lineComment": "\\",
+    "blockComment": [
+      "(",
+      ")"
+    ]
+  },
+  "folding": {
+    "markers": {
+      "start": "^\\s*struct\\s+\\S+",
+      "end": "^\\s*endstruct\\b"
+    }
+  }
+}

@@ -4,7 +4,6 @@
 variable ticks
 variable calls
 
-
 : handle_timer ( -- )
     ticks @ 1 + ticks !
     timer.rearm
@@ -15,13 +14,11 @@ variable calls
     mepc csr@ 1 + mepc csr!
 ;
 
-
 : handle_illegal_instruction ( -- )
     ." illegal pc="
     mepc csr@ . cr
     halt
 ;
-
 
 : trap_handler ( -- )
     mcause csr@
@@ -55,7 +52,6 @@ variable calls
     ." cause=" . cr
     halt
 ;
-
 
 : init ( -- )
     timer.disable

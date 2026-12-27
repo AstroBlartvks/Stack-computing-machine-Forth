@@ -2,7 +2,7 @@
 #include "trap.fth"
 #include "timer.fth"
 
-: init
+: init ( -- )
     trap.init
     vm.init
 

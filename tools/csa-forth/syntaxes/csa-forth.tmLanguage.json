@@ -1,0 +1,310 @@
+{
+  "name": "CSA Forth",
+  "scopeName": "source.forth.csa",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#imports"
+    },
+    {
+      "match": "(?<!\\S)(assign)(?:[ \\t]+([^\\s;]+)(?:[ \\t]+([^\\s;]+))?)?(?=\\s|$)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.forth"
+        },
+        "2": {
+          "name": "entity.name.type.struct.forth"
+        },
+        "3": {
+          "name": "variable.other.definition.forth"
+        }
+      }
+    },
+    {
+      "include": "#structures"
+    },
+    {
+      "include": "#definitions"
+    },
+    {
+      "include": "#word-operands"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#builtins"
+    },
+    {
+      "include": "#qualified-words"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.backslash.forth",
+          "match": "(?<!\\S)\\\\.*$"
+        },
+        {
+          "name": "comment.block.parentheses.forth",
+          "begin": "(?<!\\S)\\(",
+          "end": "\\)",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.forth"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.forth"
+            }
+          }
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.forth",
+      "begin": "(?<!\\S)([.S])(\")(?= )",
+      "end": "\"",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.string.forth"
+        },
+        "2": {
+          "name": "punctuation.definition.string.begin.forth"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.forth"
+        }
+      }
+    },
+    "imports": {
+      "patterns": [
+        {
+          "match": "(?<!\\S)(#include)[ \\t]+(\"[^\"\\r\\n]*\")",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.forth"
+            },
+            "2": {
+              "name": "string.quoted.double.include.forth"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\S)(#include)[ \\t]+([^\\s\"]+)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.forth"
+            },
+            "2": {
+              "name": "string.unquoted.include.forth"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\S)(usenamespace)[ \\t]+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.forth"
+            },
+            "2": {
+              "name": "entity.name.namespace.forth"
+            }
+          }
+        },
+        {
+          "name": "keyword.control.import.forth",
+          "match": "(?<!\\S)(?:#include|usenamespace)(?=\\s|$)"
+        }
+      ]
+    },
+    "definitions": {
+      "patterns": [
+        {
+          "match": "(?<!\\S)(#define)[ \\t]+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.directive.forth"
+            },
+            "2": {
+              "name": "constant.other.definition.forth"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\S)(static_string)[ \\t]+(\\S+)[ \\t]+(\"[^\"\\r\\n]*\")",
+          "captures": {
+            "1": {
+              "name": "storage.type.constant.forth"
+            },
+            "2": {
+              "name": "variable.other.definition.forth"
+            },
+            "3": {
+              "name": "string.quoted.double.forth"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\S)(static_string)[ \\t]+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "storage.type.constant.forth"
+            },
+            "2": {
+              "name": "variable.other.definition.forth"
+            }
+          }
+        },
+        {
+          "name": "keyword.control.directive.forth",
+          "match": "(?<!\\S)(?:#define|static_string|org)(?=\\s|$)"
+        },
+        {
+          "match": "(?<!\\S)(:)[ \\t]+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.function.forth"
+            },
+            "2": {
+              "name": "entity.name.function.forth"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\S)(variable)[ \\t]+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "storage.type.variable.forth"
+            },
+            "2": {
+              "name": "variable.other.definition.forth"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\S)(constant)[ \\t]+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "storage.type.constant.forth"
+            },
+            "2": {
+              "name": "constant.other.definition.forth"
+            }
+          }
+        },
+        {
+          "name": "keyword.control.definition.forth",
+          "match": "(?<!\\S)(?::|;|variable|constant)(?=\\s|$)"
+        }
+      ]
+    },
+    "word-operands": {
+      "patterns": [
+        {
+          "match": "(?<!\\S)(\\[(?i:char)\\])[ \\t]+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.character.forth"
+            },
+            "2": {
+              "name": "constant.character.forth"
+            }
+          }
+        },
+        {
+          "match": "(?<!\\S)(')[ \\t]+(\\S+)",
+          "captures": {
+            "1": {
+              "name": "keyword.operator.execution-token.forth"
+            },
+            "2": {
+              "name": "entity.name.function.forth"
+            }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.forth",
+      "match": "(?<!\\S)[+-]?(?:0[xX]_?[0-9A-Fa-f](?:_?[0-9A-Fa-f])*|0[bB]_?[01](?:_?[01])*|0[oO]_?[0-7](?:_?[0-7])*|0(?:_?0)*|[1-9](?:_?[0-9])*)(?=\\s|$)"
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "keyword.control.forth",
+          "match": "(?<!\\S)(?:if|else|then|begin|while|repeat|until|again|exit|halt)(?=\\s|$)"
+        },
+        {
+          "name": "support.function.builtin.forth",
+          "match": "(?<!\\S)(?:(?i:dup|drop|swap|over|>r|r>|r@|execute|csr@|csr!|mret|ecall|nop)|2dup|2drop|nip|rot|cells|chars|cell\\+|char\\+|set_ptbr|set_fault_vector|enter_user|fault_va|fault_pc|fault_access|fault_cause|trap_ret|trap_abort|set_syscall_page|syscall|sysret|tlb_flush|allot|key|emit|cr|\\.)(?=\\s|$)"
+        },
+        {
+          "name": "keyword.operator.forth",
+          "match": "(?<!\\S)(?:(?i:mod|and|or|invert)|negate|1\\+|1-|2\\*|0=|1=|<<|>>|\\|>>|<>|<=|>=|[+*/=<>@!\\-])(?=\\s|$)"
+        }
+      ]
+    },
+    "qualified-words": {
+      "match": "(?<!\\S)([^\\s.]+(?:\\.[^\\s.]+)*)(\\.)([^\\s.]+)(?=\\s|$)",
+      "captures": {
+        "1": {
+          "name": "entity.name.namespace.forth"
+        },
+        "2": {
+          "name": "punctuation.accessor.forth"
+        },
+        "3": {
+          "name": "entity.name.function.forth"
+        }
+      }
+    },
+    "structures": {
+      "patterns": [
+        {
+          "match": "(?<!\\S)(struct)[ \\t]+([^\\s.\\[\\]]+)",
+          "captures": {
+            "1": {
+              "name": "keyword.declaration.struct.forth"
+            },
+            "2": {
+              "name": "entity.name.type.struct.forth"
+            }
+          }
+        },
+        {
+          "name": "keyword.declaration.struct.forth",
+          "match": "(?<!\\S)(?:struct|endstruct)(?=\\s|$)"
+        },
+        {
+          "match": "(?<!\\S)(byte|half|cell)[ \\t]+([^\\s.\\[\\]]+)(?=\\[|\\s|$)",
+          "captures": {
+            "1": {
+              "name": "storage.type.primitive.forth"
+            },
+            "2": {
+              "name": "variable.other.definition.forth"
+            }
+          }
+        },
+        {
+          "name": "storage.type.primitive.forth",
+          "match": "(?<!\\S)(?:byte|half|cell)(?=\\s|$)"
+        },
+        {
+          "name": "support.function.memory.forth",
+          "match": "(?<!\\S)(?:c@|c!|w@|w!|cell@|cell!|c\\+!|c-!|\\+!|-!)(?=\\s|$)"
+        }
+      ]
+    }
+  }
+}

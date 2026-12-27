@@ -64,7 +64,6 @@ variable ctx_bitmap
     dup clear 1 swap << invert ctx_bitmap @ and ctx_bitmap !
 ;
 
-
 \ Работа с аппаратными стеками
 
 : dstack_read ( id index -- value )
@@ -78,7 +77,6 @@ variable ctx_bitmap
 
 : rstack_write ( value id index -- )
 ;
-
 
 \ Сохранение и восстановление
 
@@ -99,7 +97,6 @@ variable ctx_bitmap
 
 : restore_stacks ( buffer id -- )
 ;
-
 
 \ Управление резидентностью контекста
 

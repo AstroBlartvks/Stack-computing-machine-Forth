@@ -4,17 +4,16 @@ variable used_pages 1026 allot
 variable using_pt
 
 : clear_page ( addr -- )
-    6 >> 
-    
-    dup 1 + 6 << swap 6 <<
-    
+    6 >>
 
-    begin 
-       over over >
-    while 
+    dup 1 + 6 << swap 6 <<
+
+    begin
+        over over >
+    while
         dup 0x00000000 swap !
         1 +
-    repeat 
+    repeat
     drop drop
 ;
 
@@ -79,7 +78,7 @@ variable available
     6 >> 6 << swap 6 >> 6 <<
 
     >r 64 \\ addr_to 64
-    begin 
+    begin
         dup 0 >
     while
         1 -
@@ -155,7 +154,7 @@ endstruct
 struct Heap
     cell heap_size
     cell free_size
-    cell heap_head 
+    cell heap_head
 endstruct
 
 Heap heap
@@ -377,7 +376,7 @@ Heap heap
     >r
     over r@ >> 63 and +
     r> dup 6 = if drop swap drop exit then
-    6 - swap                        
+    6 - swap
 
     dup @ 0= if
         >r
@@ -385,7 +384,7 @@ Heap heap
             drop drop drop r> drop 0 exit
         then
         dup clear_page
-        dup >r swap ensure_slot    
+        dup >r swap ensure_slot
         dup 0= if
             r> free_page r> drop
         else
@@ -403,8 +402,8 @@ Heap heap
 : walk_create ( root va -- pte_addr-or-0 )
     dup 30 >> if drop drop 0 exit then
 
-    swap 
-    
+    swap
+
     dup 0= if drop drop 0 exit then
 
     PgTBL.addr @
@@ -427,19 +426,19 @@ Heap heap
 
     over table_ok 0= if drop drop drop drop 0 exit then
 
-    3 or 
+    3 or
     or >r dup 63 and if drop drop r> drop 0 exit then
 
     walk_create
-    dup 0= 
-    if 
-        r> drop 
-        exit 
+    dup 0=
+    if
+        r> drop
+        exit
     then
-    dup @ 
-    if 
-        drop r> drop 0 
-        exit 
+    dup @
+    if
+        drop r> drop 0
+        exit
     then
 
     r> swap !
@@ -508,7 +507,7 @@ PgTBL fault_root
     mtval csr@
     dup DEMAND_START < over DEMAND_END >= or if drop fault_stop then
     constants.PAGE_BASE_MASK and
-    fault_root swap                  \ root va
+    fault_root swap \ root va
     over over walk if drop drop fault_stop then
 
     allocate_page dup 0= if drop drop drop fault_stop then
@@ -607,6 +606,7 @@ variable cp_write
 variable cp_va
 variable cp_ka
 variable cp_left
+
 : cp_span ( -- count )
     64 cp_va @ 63 and -
 
@@ -733,6 +733,7 @@ variable rg_pa
 variable rg_flags
 variable rg_n
 variable rg_i
+
 : region_ok ( -- flag )
     rg_n @ 0 <=
     rg_n @ constants.SDRAM_PAGES > or if
@@ -876,9 +877,9 @@ variable rg_i
     1
 ;
 
-
 PgTBL root
 PgTBL other
+
 : init ( -- )
     0xFFFFFFFF used_pages !
     0xFFFFFFFF used_pages 1 + !

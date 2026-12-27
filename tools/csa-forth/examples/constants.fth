@@ -1,0 +1,3 @@
+#define CTX_SHIFT 10
+#define CTX_ADDR 0xFFFF0200
+#define CTX_DATA 0xFFFF0201

@@ -2,7 +2,6 @@
 
 variable period
 
-
 : get_time ( -- lo hi )
     begin
         constants.MTIME_HI @
@@ -18,12 +17,10 @@ variable period
     again
 ;
 
-
 : set_timer ( lo hi -- )
     constants.MTIMECMP_HI !
     constants.MTIMECMP_LO !
 ;
-
 
 : add_ticks ( lo hi delta -- lo2 hi2 )
     swap >r
@@ -40,13 +37,11 @@ variable period
     then
 ;
 
-
 : rearm ( -- )
     get_time
     period @ add_ticks
     set_timer
 ;
-
 
 : set_interval ( ticks -- )
     dup 0= if halt then
@@ -55,13 +50,11 @@ variable period
     rearm
 ;
 
-
 : enable ( -- )
     mstatus csr@
     10 or
     mstatus csr!
 ;
-
 
 : disable ( -- )
     mstatus csr@

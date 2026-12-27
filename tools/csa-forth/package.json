@@ -1,0 +1,275 @@
+{
+  "name": "csa-forth",
+  "displayName": "CSA Forth",
+  "description": "Forth32 — lint, Quick Fix, formatting, stack inspection and memory effects.",
+  "version": "1.0.1",
+  "publisher": "lab4-csa",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:csa-forth"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "csa-forth",
+        "aliases": [
+          "CSA Forth"
+        ],
+        "extensions": [
+          ".fth"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "csa-forth",
+        "scopeName": "source.forth.csa",
+        "path": "./syntaxes/csa-forth.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[csa-forth]": {
+        "editor.semanticHighlighting.enabled": true,
+        "editor.inlayHints.maximumLength": 0
+      }
+    },
+    "semanticTokenScopes": [
+      {
+        "language": "csa-forth",
+        "scopes": {
+          "struct": [
+            "entity.name.type.struct.forth"
+          ],
+          "struct.declaration": [
+            "entity.name.type.struct.forth"
+          ],
+          "type": [
+            "storage.type.primitive.forth"
+          ],
+          "property": [
+            "variable.other.property.forth"
+          ],
+          "property.declaration": [
+            "variable.other.property.forth"
+          ],
+          "variable": [
+            "variable.other.forth"
+          ],
+          "variable.declaration": [
+            "variable.other.definition.forth"
+          ],
+          "number": [
+            "constant.numeric.forth"
+          ],
+          "keyword": [
+            "keyword.control.forth"
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "csa-forth.toggleStack",
+        "title": "CSA Forth: Переключить подсказки стека"
+      },
+      {
+        "command": "csa-forth.nameResult",
+        "category": "CSA Forth",
+        "title": "Rename",
+        "enablement": "editorLangId == csa-forth"
+      },
+      {
+        "command": "csa-forth.resetResult",
+        "category": "CSA Forth",
+        "title": "Reset Name",
+        "enablement": "editorLangId == csa-forth"
+      },
+      {
+        "command": "csa-forth.stackNames",
+        "category": "CSA Forth",
+        "title": "Имена стека",
+        "enablement": "editorLangId == csa-forth"
+      },
+      {
+        "command": "csa-forth.showStack",
+        "title": "Открыть стек",
+        "category": "CSA Forth",
+        "icon": "$(layers)"
+      },
+      {
+        "command": "csa-forth.lint",
+        "title": "Проверить файл",
+        "category": "CSA Forth",
+        "enablement": "editorLangId == csa-forth"
+      }
+    ],
+    "configuration": {
+      "title": "CSA Forth",
+      "properties": {
+        "csaForth.stackHints": {
+          "type": "string",
+          "enum": [
+            "line",
+            "word",
+            "off"
+          ],
+          "default": "line",
+          "enumDescriptions": [
+            "После последней операции строки.",
+            "После каждой операции.",
+            "Скрыть встроенные подсказки."
+          ],
+          "description": "Показывать состояние стека. Вершина справа."
+        },
+        "csaForth.stackHover": {
+          "type": "boolean",
+          "default": true,
+          "description": "Показывать стек до и после слова при наведении."
+        },
+        "csaForth.returnStack": {
+          "type": "boolean",
+          "default": true,
+          "description": "Показывать значения >r справа от стека данных."
+        },
+        "csaForth.maxItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256,
+          "default": 0,
+          "description": "Число ячеек в строке. 0 показывает весь стек. На отдельную панель это ограничение не влияет."
+        },
+        "csaForth.selectionActions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Показывать Rename и Reset Name над выделенным выражением через CodeLens."
+        },
+        "csaForth.compact": {
+          "type": "boolean",
+          "default": false,
+          "description": "Сокращать длинные выражения в подсказках. Больше информации доступно при наведении."
+        },
+        "csaForth.alignColumn": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 240,
+          "description": "Фиксированная колонка в символах. 0 включает alignPercent в режиме column."
+        },
+        "csaForth.lineStyle": {
+          "type": "string",
+          "enum": [
+            "column",
+            "native"
+          ],
+          "default": "column",
+          "description": "Общая колонка с прозрачным отступом или штатные подсказки VS Code с Ctrl+кликом."
+        },
+        "csaForth.alignPercent": {
+          "type": "integer",
+          "default": 42,
+          "minimum": 15,
+          "maximum": 80,
+          "description": "Положение стека в процентах ширины окна, поделённой на число групп. Для точного размещения задай alignColumn."
+        },
+        "csaForth.stackBackground": {
+          "type": "boolean",
+          "default": true,
+          "description": "Фон только под подписью в общей колонке."
+        },
+        "csaForth.showEffects": {
+          "type": "boolean",
+          "default": true,
+          "description": "Подписывать записи в память и границы цикла после стека в общей колонке."
+        },
+        "csaForth.lint.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Проверять открытые файлы Forth32."
+        },
+        "csaForth.lint.depth": {
+          "type": "integer",
+          "default": 6,
+          "description": "Предупреждать при этой глубине стека данных.",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "csaForth.lint.length": {
+          "type": "integer",
+          "default": 96,
+          "description": "Рекомендуемая длина кода строки внутри слова.",
+          "minimum": 20,
+          "maximum": 512
+        },
+        "csaForth.lint.strict": {
+          "type": "boolean",
+          "default": false,
+          "description": "Искать повторения и имена без ссылок в этом файле."
+        },
+        "csaForth.lint.ignore": {
+          "type": "array",
+          "default": [],
+          "description": "Коды правил для отключения, например H003.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "csa-forth.nameResult",
+          "when": "editorLangId == csa-forth",
+          "group": "1_csaForth@0"
+        },
+        {
+          "command": "csa-forth.resetResult",
+          "when": "editorLangId == csa-forth",
+          "group": "1_csaForth@1"
+        },
+        {
+          "command": "csa-forth.stackNames",
+          "when": "editorLangId == csa-forth",
+          "group": "1_csaForth@2"
+        },
+        {
+          "command": "csa-forth.showStack",
+          "when": "editorLangId == csa-forth",
+          "group": "1_csaForth@3"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "csa-forth.showStack",
+          "when": "resourceLangId == csa-forth",
+          "group": "navigation@1"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "csa-forth.nameResult",
+        "key": "alt+f2",
+        "when": "editorLangId == csa-forth && editorTextFocus"
+      },
+      {
+        "command": "csa-forth.showStack",
+        "key": "ctrl+alt+shift+s",
+        "mac": "cmd+alt+shift+s",
+        "when": "editorLangId == csa-forth && editorTextFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node test/run.js",
+    "package": "python3 scripts/package.py",
+    "lint": "node cli.js"
+  }
+}

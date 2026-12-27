@@ -1,7 +1,7 @@
-#define SCHED_NORMAL  0
-#define SCHED_FIFO    1
-#define SCHED_RR      2
-#define SCHED_IDLE    3
+#define SCHED_NORMAL 0
+#define SCHED_FIFO   1
+#define SCHED_RR     2
+#define SCHED_IDLE   3
 
 #define DEFAULT_SLICE 10
 #define DEFAULT_PRIO  120
@@ -27,7 +27,6 @@ RunQueue rq
 : init ( -- )
 ;
 
-
 \ Работа с очередью
 
 : enqueue_task ( proc -- )
@@ -41,7 +40,6 @@ RunQueue rq
 
 : pick_next_task ( -- proc )
 ;
-
 
 \ Планирование
 
@@ -63,7 +61,6 @@ RunQueue rq
 : idle ( -- )
 ;
 
-
 \ Блокировка и пробуждение
 
 : sleep ( chan -- )
@@ -81,7 +78,6 @@ RunQueue rq
 : check_sleepers ( -- )
 ;
 
-
 \ Управление приоритетами
 
 : set_priority ( priority proc -- )
@@ -92,7 +88,6 @@ RunQueue rq
 
 : set_nice ( nice proc -- )
 ;
-
 
 \ Управление вытеснением
 
@@ -107,7 +102,6 @@ RunQueue rq
 
 : preempt_enable ( -- )
 ;
-
 
 \ Статистика
 

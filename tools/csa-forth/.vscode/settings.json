@@ -1,0 +1,19 @@
+{
+  "[csa-forth]": {
+    "editor.defaultFormatter": "lab4-csa.csa-forth",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4,
+    "editor.codeLens": true,
+    "editor.wordWrap": "off"
+  },
+  "csaForth.stackHints": "line",
+  "csaForth.lineStyle": "column",
+  "csaForth.alignPercent": 42,
+  "csaForth.alignColumn": 0,
+  "csaForth.lint.enabled": true,
+  "csaForth.lint.depth": 6,
+  "csaForth.lint.length": 96,
+  "csaForth.lint.strict": false,
+  "csaForth.lint.ignore": []
+}

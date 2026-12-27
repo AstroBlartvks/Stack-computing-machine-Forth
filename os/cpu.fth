@@ -20,4 +20,3 @@ endstruct
 
 : myproc ( -- proc )
 ;
-
