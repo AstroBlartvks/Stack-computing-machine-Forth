@@ -357,24 +357,59 @@ variable victim_time
     1
 ;
 
-: switch_to ( prev_ctx next_ctx -- success )
-    \ Загружает next_ctx, обновляет last_used и выбирает банк. Аргумент prev_ctx пока не используется.
-    \ Пример: ctx_a ctx_b context.switch_to . cr
-    dup 0= if drop drop 0 exit then
+: switch_to ( ctx -- success )
+    \ Выбирает контекст для выполнения. При необходимости загружает его из RAM.
+    \ Пример: ctx_b context.switch_to drop
 
-    swap drop
+    dup ensure_resident
 
-    dup load 0= if
-        drop 0 exit
+    dup CTX_NONE = if
+        drop drop 0 exit
     then
 
-    assign Context next
+    swap assign Context next
 
     ctx_ticks @ 1 +
     dup ctx_ticks !
     next.last_used !
 
-    next.id @ select
+    select
 
     1
+;
+
+: ensure_resident ( ctx -- id-or-NONE )
+    \ Возвращает банк контекста. Если он выгружен, восстанавливает его из RAM.
+    \ Пример: ctx_a context.ensure_resident . cr
+
+    dup 0= if drop CTX_NONE exit then
+
+    dup load 0= if
+        drop CTX_NONE exit
+    then
+
+    assign Context c
+    c.id @
+;
+
+: current_ctx ( -- ctx-or-0 )
+    \ Возвращает указатель на контекст выбранного банка.
+    \ Пример: context.current_ctx . cr
+
+    current ctx_table + @
+;
+
+: is_resident ( ctx -- flag )
+    \ Проверяет, занимает ли контекст аппаратный банк.
+    \ Пример: ctx_a context.is_resident . cr
+
+    dup 0= if exit then
+
+    assign Context c
+
+    c.id @ CTX_NONE = if 0 exit then
+    c.id @ 0 <= if 0 exit then
+    c.id @ constants.CTX_COUNT >= if 0 exit then
+
+    c.id @ ctx_table + @ c =
 ;
