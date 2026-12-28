@@ -258,14 +258,13 @@ variable victim_time \ Наименьшая метка последнего за
             dup ctx_table + @
 
             dup if
-                assign Context candidate
-
-                candidate.buffer @ 0 <> if
-                    candidate.last_used @ victim_time @ < if
-                        candidate.last_used @ victim_time !
-                        dup victim_id !
+                dup Context.buffer @ 0 <> if
+                    dup Context.last_used @ victim_time @ < if
+                        dup Context.last_used @ victim_time !
+                        over victim_id !
                     then
                 then
+                drop
             else
                 drop
             then
