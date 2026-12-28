@@ -6,6 +6,8 @@
 На квартусе имплементацию для Cyclone IV FPGA - 21.12.2026
 Разработка ОС началась 25.12.2026
 
+[API для разработки на ОС](https://astroblartvks.github.io/Stack-computing-machine-Forth/)
+
 # Stack Computing Machine - Forth
 
 Проект аппаратной реализации стекового процессора из
