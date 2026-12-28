@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForthDoc · Forth32</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#1a293d;--sub:#54657b;--panel:#f5f7fb;--edge:#dae1eb;--blue:#195db8;--sel:#e2edff;--green:#087564;--warm:#995004;--bar:#132a47;--mono:Consolas,"Liberation Mono",monospace}
+:root.dark{color-scheme:dark;--bg:#131922;--fg:#e4ebf6;--sub:#a4b3c9;--panel:#192230;--edge:#304052;--blue:#8ebeff;--sel:#203c62;--green:#6bdbc6;--warm:#ffbe72;--bar:#0e1520}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif}
+header{height:60px;background:var(--bar);color:white;display:flex;align-items:center;gap:20px;padding:0 22px}
+header a{color:inherit}header a:hover{color:#a7d6ff}header strong{font:700 21px var(--mono)}i{color:#66e5c4;font-style:normal}
+button,select,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:6px;padding:6px 11px;min-width:0}button,select,summary{cursor:pointer}
+header button,header input{background:#ffffff0d;border-color:#ffffff42}header input{margin-left:auto;width:min(35vw,480px)}input::placeholder{color:#c4d3e6}
+a{text-decoration:none;color:var(--blue)}a:hover{text-decoration:underline}button:hover{border-color:var(--blue)}:focus-visible{outline:2px solid #3997ff}
+#wrap{display:grid;grid-template-columns:clamp(265px,24vw,390px) minmax(0,1fr);height:calc(100dvh - 60px)}
+aside,main{overflow:auto;scrollbar-width:thin}aside{background:var(--panel);border-right:1px solid var(--edge);padding:0 12px 30px}
+#tools{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--panel);padding:15px 7px;z-index:1}
+#tools b,.tag{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--sub)}
+#tools button{font-size:12px;padding:3px 7px}
+nav a,nav summary{display:block;color:var(--fg);padding:5px 8px;border-radius:4px;overflow-wrap:anywhere;font-size:14px}
+nav summary{display:flex;align-items:center;gap:5px;list-style:none}summary::-webkit-details-marker{display:none}
+nav summary:before{content:'›';display:inline-block;font:20px/1 var(--mono);color:var(--sub);transition:transform .1s}
+details[open]>summary:before{transform:rotate(90deg)}
+nav details details{margin-left:17px;border-left:1px solid var(--edge);padding-left:6px}nav summary a{font:600 14px var(--mono);padding:2px 0;flex:1}
+nav a:hover,nav summary:hover{background:var(--sel)}nav details details>a{font:13px/1.5 var(--mono);padding-left:24px}
+nav .on{background:var(--sel);color:var(--blue)}nav small{margin-left:auto;color:var(--sub)}nav>details{margin-top:3px}
+main{padding:24px clamp(18px,4vw,70px) 60px;overflow-wrap:anywhere}#body{max-width:1160px;margin:auto}
+.crumb,.sub,small{color:var(--sub)}.crumb{font-size:14px;margin-bottom:24px}h1{font-size:clamp(24px,3vw,34px);line-height:1.25;letter-spacing:-.6px;margin:0 0 9px}h2{font-size:19px;margin:28px 0 10px}
+p{margin:8px 0 16px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
+.row a,.row button{border:1px solid var(--edge);padding:5px 11px;border-radius:6px;font-size:14px}
+.row .on{background:var(--blue);color:var(--bg);border-color:var(--blue)}.row small{margin-left:auto}
+table{width:100%;border-spacing:0;border:1px solid var(--edge);border-radius:8px;overflow:hidden;font-size:14px}
+td,th{text-align:left;padding:11px 15px;vertical-align:top}th{font-size:13px;background:var(--panel);color:var(--sub);font-weight:600}
+td{border-top:1px solid var(--edge)}tr:hover td{background:var(--panel)}td:first-child{width:31%}
+code,pre,.mono{font:14px/1.6 var(--mono)}td a.mono{font-weight:bold}td small{display:block;font-size:12px}
+em{color:var(--warm);font-size:12px;font-style:normal}pre,.signature{background:var(--panel);padding:16px;border:1px solid var(--edge);border-radius:7px;overflow:auto}
+.signature{border-left:4px solid var(--green);font:16px/1.6 var(--mono);margin:18px 0}.signature b{color:var(--green)}
+pre{margin:0;tab-size:4}pre a{text-decoration:underline;text-underline-offset:3px}
+.pair{display:flex;gap:15px;flex-wrap:wrap}.pair>div{flex:1;min-width:125px}.pair code{display:inline-block;background:var(--sel);color:var(--blue);border-radius:4px;padding:2px 8px;margin:5px 4px 0 0}
+.pair label{display:block;color:var(--sub);font-size:13px}.head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 9px}.head h2{margin:0}.head button{font-size:12px}.foot{display:flex;justify-content:space-between;gap:18px;margin-top:30px;border-top:1px solid var(--edge);padding:16px 0}#menu{display:none}
+@media(max-width:850px){header{padding:0 10px;gap:9px}header>a:not(:first-of-type){display:none}header strong{font-size:16px}header input{flex:1}#wrap{display:block}main{height:100%}#menu{display:block}aside{display:none;position:fixed;top:60px;bottom:0;left:0;width:min(360px,94vw);z-index:2;box-shadow:0 12px 45px #0004}aside.show{display:block}td,th{padding:9px 7px}td:first-child{width:41%}header button{padding:6px}#theme{font-size:12px}.wide{display:none}}
+</style></head>
+<body>
+<header><button id="menu" aria-label="Дерево модулей">☰</button><a href="#home"><strong><i>:</i> ForthDoc</strong></a><a href="#home">Обзор</a><a href="#index">Индекс</a><input type="search" id="search" aria-label="Поиск по API" placeholder="Поиск по API   /"><button id="theme"></button></header>
+<div id="wrap"><aside><div id="tools"><b>Модули · @@modules@@</b><button id="collapse">Свернуть всё</button></div><nav></nav></aside>
+<main><div id="body"></div></main></div>
+<template id="data">@@sections@@</template>
+<noscript>Для навигации по справочнику включи JavaScript.</noscript>
+<script>
+const $=s=>document.querySelector(s), root=$('#body'), nav=$('nav'), q=$('#search'), aside=$('aside');
+const el=(tag,text='',cls='')=>{let e=document.createElement(tag);e.className=cls;e.textContent=text;return e};
+function link(id,name,cls=''){let a=el('a',name,cls);a.href='#'+id;return a}
+function button(name,fn){let b=el('button',name);b.onclick=fn;return b}
+function theme(dark){document.documentElement.classList.toggle('dark',dark);$('#theme').textContent=dark?'☀ Светлая':'☾ Тёмная'}
+let dark=matchMedia('(prefers-color-scheme:dark)').matches;
+try{dark=JSON.parse(localStorage.getItem('forthdoc.dark'))??dark}catch{}
+theme(dark);$('#theme').onclick=()=>{theme(dark=!dark);try{localStorage.setItem('forthdoc.dark',JSON.stringify(dark))}catch{}};
+$('#menu').onclick=()=>aside.classList.toggle('show');
+const kinds={'Слово':'Слова','Структура':'Структуры','Константа':'Константы','Переменная':'Переменные','Строка':'Строки'};
+const mods=[],all=[],map=new Map(), leaves=new Map();
+nav.append(link('home','Обзор модулей'),link('index','Алфавитный указатель'),link('stubs','Заглушки'));
+function branch(label,n){let d=el('details'),s=el('summary');s.append(label,el('small',n));d.append(s);return d}
+for(const s of $('#data').content.querySelectorAll('section')){
+ const m={id:s.id,name:s.querySelector('h2').textContent,items:[]};mods.push(m);map.set(m.id,m);
+ for(const a of s.querySelectorAll('article')){
+ const get=x=>a.querySelector(x)?.textContent||'';
+ const r={m,id:a.id,name:a.querySelector('h3').firstChild.textContent.trim(),sig:get('small'),kind:a.dataset.kind,status:get('em'),stub:a.dataset.stub==='1',desc:get('p'),examples:[...a.querySelectorAll('.sample code')].map(e=>e.textContent),code:get('details code')||get('pre code'),line:get('.meta a').split(' · ').pop().replace(' #','')};
+ r.query=[m.name,m.name.split("/").pop().replace(/\.fth$/,"")+"."+r.name,r.name,r.sig,r.desc,...r.examples].join(' ').toLowerCase();all.push(r);m.items.push(r);map.set(r.id,r)
+ }
+ const d=branch(link(m.id,m.name),m.items.length);m.tree=d;nav.append(d);
+ for(const [kind,title] of Object.entries(kinds)){
+ const items=m.items.filter(r=>r.kind===kind);if(!items.length)continue;
+ const group=branch(title,items.length);d.append(group);
+ for(const r of items){let a=link(r.id,r.name);a.title=r.sig;group.append(a);leaves.set(r.id,a)}
+ }
+}
+function expand(m){m.tree.open=true;const group=m.tree.querySelector('details');if(group)group.open=true}
+expand(mods.find(m=>m.name.endsWith('context.fth'))||mods[0]);
+$('#collapse').onclick=()=>nav.querySelectorAll('details').forEach(d=>d.open=false);
+function table(labels,rows){const t=el('table'),h=el('tr');labels.forEach(x=>h.append(el('th',x)));t.append(h);
+for(const row of rows){const tr=el('tr');row.forEach((v,i)=>{const td=el('td');if(i===2)td.className='wide';td.append(v);tr.append(td)});t.append(tr)}
+if(labels.length>2)h.lastChild.className='wide';root.append(t)}
+function crumb(m,name){const c=el('div','','crumb');c.append(link('home','Forth32'),'  /  ');if(m)c.append(link(m.id,m.name),'  /  ');c.append(name);root.append(c)}
+function home(){
+root.append(el('div','Forth32   /   API','crumb'),el('h1','Модули'),el('p','Модули · @@modules@@     /     Слова · @@words@@     /     Все определения · @@total@@','sub'));
+const tabs=el('div','','row');tabs.append(link('index','Весь API'),link('stubs','Заглушки · '+all.filter(x=>x.stub).length));root.append(tabs);
+table(['Модуль','Состав','Заглушки'],mods.map(m=>[link(m.id,m.name,'mono'),Object.keys(kinds).map(k=>[k,m.items.filter(r=>r.kind===k).length]).filter(x=>x[1]).map(([k,n])=>kinds[k]+' '+n).join(' · '),String(m.items.filter(x=>x.stub).length)]))}
+
+function list(m,stub,query='',kind=''){
+root.replaceChildren();let title=query?'Результаты поиска':m?m.name:stub?'Заглушки':'Алфавитный указатель';
+crumb(null,title);root.append(el('h1',title));
+let items=(m?m.items:all).filter(x=>(!stub||x.stub)&&query.toLowerCase().split(/\s+/).every(p=>x.query.includes(p)));
+if(!m)items.sort((a,b)=>Number(b.name.toLowerCase()===query.toLowerCase())-Number(a.name.toLowerCase()===query.toLowerCase())||a.name.localeCompare(b.name));
+const tabs=el('div','','row');for(const [k,text] of [['','Все'],...Object.entries(kinds)]){
+if(k&&!items.some(x=>x.kind===k))continue;
+const b=button(text,()=>list(m,stub,query,k));if(kind===k)b.className='on';tabs.append(b)}
+const hits=items.filter(x=>!kind||x.kind===kind);
+tabs.append(el('small','Найдено · '+hits.length));root.append(tabs);
+if(!hits.length){root.append(el('p','Ничего не найдено. Проверь имя или нажми Esc.'));return}
+table(['Имя','Сигнатура и описание','Тип'],hits.map(r=>{
+let n=el('div');n.append(link(r.id,r.name,'mono'));if(!m)n.append(el('small',r.m.name));
+let d=el('div');if(r.sig)d.append(el('code',r.sig));if(r.desc)d.append(el('div',r.desc));else if(!r.sig&&r.kind!=='Структура')d.append(el('code',r.code));
+if(r.status)n.append(el('em',r.status));return[n,d,r.kind]}))}
+function codeBlock(label,text,r){
+let head=el('div','','head'),pre=el('pre'),code=el('code');
+let copy=button('Копировать',async()=>{try{await navigator.clipboard.writeText(text);copy.textContent='Скопировано'}catch{let range=document.createRange();range.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(range);copy.textContent='Ctrl+C'}setTimeout(()=>copy.textContent='Копировать',1800)});
+head.append(el('h2',label),copy);
+for(const token of text.split(/(\s+)/)){
+let ref=r.m.items.find(x=>x.name===token)||all.find(x=>x.m.name.split('/').pop().replace(/\.fth$/,'')+'.'+x.name===token);
+code.append(ref&&ref!==r?link(ref.id,token):token)}
+pre.append(code);root.append(head,pre)}
+function detail(r){
+crumb(r.m,r.name);root.append(el('div',r.kind+' · '+r.m.name+' · строка '+r.line,'tag'),el('h1',r.name));
+if(r.status)root.append(el('em',r.status));
+if(r.kind==='Слово'){
+const sig=el('div','','signature');sig.append(': ',el('b',r.name),' '+r.sig);root.append(sig)}
+if(r.desc)root.append(el('p',r.desc));
+if(r.sig.includes('--')){
+const pair=el('div','','pair');r.sig.slice(1,-1).split('--').forEach((side,i)=>{const d=el('div');d.append(el('label',i?'Выход':'Вход'));
+for(const x of side.trim()?side.trim().split(/[\s,]+/):['∅'])d.append(el('code',x));pair.append(d)});root.append(pair)}
+for(const ex of r.examples)codeBlock('Пример',ex,r);
+codeBlock(r.kind==='Слово'?'Исходный код':'Объявление',r.code,r);
+const foot=el('div','','foot'),seq=r.m.items,i=seq.indexOf(r);
+if(i)foot.append(link(seq[i-1].id,'← '+seq[i-1].name));foot.append(link(r.m.id,'К модулю'));if(i+1<seq.length)foot.append(link(seq[i+1].id,seq[i+1].name+' →'));root.append(foot)}
+function render(){
+let id=location.hash.slice(1)||'home',r=map.get(id);
+root.replaceChildren();$('main').scrollTop=0;aside.classList.remove('show');
+nav.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
+if(q.value.trim()){list(null,false,q.value.trim());return}
+const a=leaves.get(id)||[...nav.querySelectorAll('a')].find(x=>x.hash==='#'+id);
+if(a){a.classList.add('on');if(r?.m){r.m.tree.open=true;a.parentElement.open=true}else if(r)expand(r);
+let z=a.getBoundingClientRect();if(z.top<112||z.bottom>innerHeight)aside.scrollTop+=z.top-innerHeight/2}
+if(r?.m)detail(r);else if(r)list(r,false);else if(['index','stubs'].includes(id))list(null,id==='stubs');else home();
+document.title=(r?.name||$('h1').textContent)+' · ForthDoc'}
+q.oninput=render;window.onhashchange=()=>{q.value='';render()};
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash){q.value='';render()}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&e.target!==q&&!e.ctrlKey&&!e.metaKey){e.preventDefault();q.focus()}if(e.key==='Escape'){q.value='';q.blur();render()}if(e.key==='Enter'&&e.target===q){$('main td a')?.click();q.blur()}});
+render();
+</script></body></html>
