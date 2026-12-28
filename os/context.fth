@@ -358,6 +358,20 @@ variable victim_time \ Наименьшая метка последнего за
     1
 ;
 
+: ensure_resident ( ctx -- id-or-CTX_NONE )
+    \ Возвращает номер банка, загружая контекст из памяти при необходимости. При ошибке возвращает CTX_NONE.
+    \ Пример: ctx_a context.ensure_resident . cr
+
+    dup 0= if drop CTX_NONE exit then
+
+    dup load 0= if
+        drop CTX_NONE exit
+    then
+
+    assign Context c
+    c.id @
+;
+
 : switch_to ( ctx -- success )
     \ Загружает контекст, обновляет метку использования и записывает номер банка в MCTX. При отказе возвращает 0.
     \ Пример: ctx_b context.switch_to . cr
@@ -377,20 +391,6 @@ variable victim_time \ Наименьшая метка последнего за
     select
 
     1
-;
-
-: ensure_resident ( ctx -- id-or-CTX_NONE )
-    \ Возвращает номер банка, загружая контекст из памяти при необходимости. При ошибке возвращает CTX_NONE.
-    \ Пример: ctx_a context.ensure_resident . cr
-
-    dup 0= if drop CTX_NONE exit then
-
-    dup load 0= if
-        drop CTX_NONE exit
-    then
-
-    assign Context c
-    c.id @
 ;
 
 : current_ctx ( -- ctx-or-0 )

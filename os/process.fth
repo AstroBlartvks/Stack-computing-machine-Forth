@@ -1,3 +1,7 @@
+#include "vm.fth"
+#include "context.fth"
+#include "timer.fth"
+
 #define UNUSED   0 \ Свободная запись таблицы процессов.
 #define EMBRYO   1 \ Дескриптор в процессе создания.
 #define SLEEPING 2 \ Ожидание события или срока пробуждения.
@@ -47,7 +51,8 @@ struct Proc
     cell vruntime \ Виртуальное время выполнения
 
     \ Статистика
-    cell start_time \ Момент запуска
+    cell start_time_lo \ Момент запуска.lo
+    cell start_time_hi \ Момент запуска.hi
     cell utime \ Время выполнения в пользовательском режиме
     cell stime \ Время выполнения в ядре
     cell switches \ Число переключений контекста
@@ -76,28 +81,111 @@ endstruct
 : init ( -- )
     \ Не реализовано. Готовит список процессов и учёт идентификаторов.
     \ Пример: process.init
+
+    0 next_pid !
 ;
 
 \ Создание и уничтожение
 
 : allocpid ( -- pid )
-    \ Не реализовано. Выделяет идентификатор нового процесса.
+    \ Выделяет идентификатор нового процесса.
     \ Пример: process.allocpid
+    next_pid @ dup 1 + next_pid !
 ;
 
 : allocproc ( -- proc )
-    \ Не реализовано. Выделяет дескриптор процесса.
+    \ Выделяет дескриптор процесса.
     \ Пример: process.allocproc
+    Proc.size vm.malloc
+    dup 0= if
+        vm.MLC_ERR_HLT vm.if_malloc_bad
+    then
+
+    assign Proc ptrProc
+    allocpid ptrProc.pid !
+
+    context.Context.size vm.malloc
+    dup 0= if
+        vm.MLC_ERR_HLT vm.if_malloc_bad
+    then
+
+    assign context.Context ctx
+    ctx ptrProc.ctx !
+
+    EMBRYO ptrProc.state !
+    timer.get_time
+    ptrProc.start_time_hi !
+    ptrProc.start_time_lo !
+    ptrProc
 ;
 
 : freeproc ( proc -- )
-    \ Не реализовано. Освобождает дескриптор процесса.
+    \ Освобождает дескриптор процесса.
     \ Пример: proc_a process.freeproc
+    assign Proc proc
+
+    proc.ctx context.unload 0 =
+    if
+        exit
+    then
+    proc.ctx vm.free
+
+    proc.run_prev assign Proc prevProcRun
+    proc.run_next assign Proc nextProcRun
+    prevProcRun 0 <> nextProcRun 0 <> and
+    if
+        nextProcRun prevProcRun.run_next !
+        prevProcRun nextProcRun.run_prev !
+    else
+        prevProcRun 0 <>
+        if
+            prevProcRun.run_next 0 !
+        else
+            nextProcRun.run_prev 0 !
+        then
+    then
+
+    proc.prev assign Proc prevProc
+    proc.next assign Proc nextProc
+
+    prevProc 0 <> nextProc 0 <> and
+    if
+        nextProc prevProc.next !
+        prevProc nextProc.prev !
+    else
+        prevProc 0 <>
+        if
+            prevProc.next 0 !
+        else
+            nextProc.prev 0 !
+        then
+    then
+
+    proc vm.free
 ;
 
 : create ( entry name -- proc )
-    \ Не реализовано. Создаёт процесс с заданной точкой входа и именем.
-    \ Пример: entry name process.create
+    \ Создаёт процесс с заданной точкой входа и именем.
+    \ Пример: ' task_a S" task_a" process.create
+
+    allocproc
+
+    dup 0= if
+        drop drop drop 0 exit
+    then
+
+    assign Proc p
+
+    p.name !
+
+    \ ещесделать
+    \ 1. Создание адресного пространства
+    \ 2. Инициализация PC, PTBR, MSTATUS
+    \ 3. Регистрация процесса
+
+    drop \ Временно убираем entry
+
+    p
 ;
 
 : userinit ( -- )

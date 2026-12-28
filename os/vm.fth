@@ -323,6 +323,27 @@ Heap heap \ Список блоков и счётчики памяти ядра 
     take_block
 ;
 
+#define MLC_ERR_HLT      0x00
+#define MLC_ERR_CONTINUE 0x01
+
+: if_malloc_bad ( cause -- )
+    \ Обработчик, если malloc не выделил память
+    \ Пример: MLC_ERR_CONTINUE if_malloc_bad
+    0 swap
+    dup MLC_ERR_HLT = if
+        halt
+    then
+
+    dup MLC_ERR_CONTINUE = if
+        swap drop 1 swap
+    then
+
+    swap 0 = if
+        halt
+    then
+    drop
+;
+
 : merge_pair ( ptr -- merged )
     \ Сливает блок с его соседом по списку, если оба свободны и смежны в одной странице. Возвращает 1 при слиянии, иначе 0.
     \ Пример: block_ptr vm.merge_pair . cr
