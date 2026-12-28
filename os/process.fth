@@ -1,6 +1,7 @@
 #include "vm.fth"
 #include "context.fth"
 #include "timer.fth"
+#include "sched.fth"
 
 #define UNUSED   0 \ Свободная запись таблицы процессов.
 #define EMBRYO   1 \ Дескриптор в процессе создания.
@@ -79,10 +80,13 @@ struct Proc
 endstruct
 
 : init ( -- )
-    \ Не реализовано. Готовит список процессов и учёт идентификаторов.
+    \ Инициализирует общий список процессов.
     \ Пример: process.init
-
     0 next_pid !
+    0 proc_head !
+    0 proc_tail !
+    0 proc_count !
+    0 initproc !
 ;
 
 \ Создание и уничтожение
@@ -93,75 +97,118 @@ endstruct
     next_pid @ dup 1 + next_pid !
 ;
 
-: allocproc ( -- proc )
-    \ Выделяет дескриптор процесса.
+: allocproc ( -- proc-or-0 )
+    \ Выделяет процесс и добавляет его в общий список.
     \ Пример: process.allocproc
     Proc.size vm.malloc
-    dup 0= if
-        vm.MLC_ERR_HLT vm.if_malloc_bad
-    then
-
-    assign Proc ptrProc
-    allocpid ptrProc.pid !
-
-    context.Context.size vm.malloc
-    dup 0= if
-        vm.MLC_ERR_HLT vm.if_malloc_bad
-    then
-
-    assign context.Context ctx
-    ctx ptrProc.ctx !
-
-    EMBRYO ptrProc.state !
-    timer.get_time
-    ptrProc.start_time_hi !
-    ptrProc.start_time_lo !
-    ptrProc
-;
-
-: freeproc ( proc -- )
-    \ Освобождает дескриптор процесса.
-    \ Пример: proc_a process.freeproc
-    assign Proc proc
-
-    proc.ctx context.unload 0 =
+    dup 0=
     if
         exit
     then
-    proc.ctx vm.free
 
-    proc.run_prev assign Proc prevProcRun
-    proc.run_next assign Proc nextProcRun
-    prevProcRun 0 <> nextProcRun 0 <> and
+    assign Proc p
+
+    p 2 >> dup Proc.size 2 >> +
+    begin
+        2dup <
+    while
+        1 -
+        0 over !
+    repeat
+    drop drop
+
+    context.Context.size vm.malloc
+    dup 0=
     if
-        nextProcRun prevProcRun.run_next !
-        prevProcRun nextProcRun.run_prev !
+        p vm.free
+        exit
+    then
+    p.ctx !
+
+    context.CTX_NONE p.ctx @ context.Context.id !
+    p p.ctx @ context.Context.owner !
+    0 p.ctx @ context.Context.saved !
+    0 p.ctx @ context.Context.buffer !
+    0 p.ctx @ context.Context.last_used !
+
+    allocpid p.pid !
+    EMBRYO p.state !
+
+    timer.get_time
+    p.start_time_hi !
+    p.start_time_lo !
+
+    proc_tail @ p.prev !
+
+    p.prev @ if
+        p p.prev @ Proc.next !
     else
-        prevProcRun 0 <>
-        if
-            prevProcRun.run_next 0 !
-        else
-            nextProcRun.run_prev 0 !
-        then
+        p proc_head !
     then
 
-    proc.prev assign Proc prevProc
-    proc.next assign Proc nextProc
+    p proc_tail !
+    proc_count @ 1 + proc_count !
 
-    prevProc 0 <> nextProc 0 <> and
-    if
-        nextProc prevProc.next !
-        prevProc nextProc.prev !
+    p
+;
+
+: freeproc ( proc -- )
+    \ Освобождает дескриптор снятого с очереди процесса.
+    \ Пример: proc_a process.freeproc
+    dup 0= if drop exit then
+
+    assign Proc p
+    p.state @ RUNNING = if exit then
+
+    p.run_prev @ p.run_next @ or if exit then
+    sched.rq.head @ p = sched.rq.tail @ p = or if exit then
+    sched.rq.curr @ p = sched.rq.idle @ p = or if exit then
+
+    p.pagetable @ p.pages @ or p.children @ or if exit then
+    p.files @ p.cwd @ or p.parent @ or if exit then
+
+    p.ctx @ 0= if exit then
+    p.ctx @ context.Context.owner @ p <> if exit then
+    p.ctx @ context.Context.buffer @ if exit then
+
+    p.ctx @ context.Context.id @
+
+    dup context.CTX_NONE = if
+        drop
     else
-        prevProc 0 <>
-        if
-            prevProc.next 0 !
-        else
-            nextProc.prev 0 !
-        then
+        dup 0 <= over constants.CTX_COUNT >= or
+        if drop exit then
+
+        dup context.current =
+        if drop exit then
+
+        dup context.ctx_table + @ p.ctx @ <>
+        if drop exit then
+
+        0 over context.ctx_table + !
+        context.release
     then
 
-    proc vm.free
+    p.prev @ if
+        p.next @ p.prev @ Proc.next !
+    else
+        p.next @ proc_head !
+    then
+
+    p.next @ if
+        p.prev @ p.next @ Proc.prev !
+    else
+        p.prev @ proc_tail !
+    then
+
+    initproc @ p = if
+        0 initproc !
+    then
+
+    proc_count @ 1 - proc_count !
+
+    p.ctx @ vm.free
+    p vm.free
 ;
 
 : create ( entry name -- proc )
