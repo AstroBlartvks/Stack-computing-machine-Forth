@@ -1,172 +1,231 @@
-#define UNUSED   0
-#define EMBRYO   1
-#define SLEEPING 2
-#define RUNNABLE 3
-#define RUNNING  4
-#define ZOMBIE   5
-#define STOPPED  6
+#define UNUSED   0 \ Свободная запись таблицы процессов.
+#define EMBRYO   1 \ Дескриптор в процессе создания.
+#define SLEEPING 2 \ Ожидание события или срока пробуждения.
+#define RUNNABLE 3 \ Готовность к выполнению на процессоре.
+#define RUNNING  4 \ Выполнение на процессоре.
+#define ZOMBIE   5 \ Завершённый процесс, статус которого ещё ожидает родителя.
+#define STOPPED  6 \ Приостановленный процесс.
 
-#define PF_KTHREAD 0x01
-#define PF_EXITING 0x02
-#define PF_FORKING 0x04
-#define PF_IDLE    0x08
+#define PF_KTHREAD 0x01 \ Признак потока ядра.
+#define PF_EXITING 0x02 \ Признак начатого завершения процесса.
+#define PF_FORKING 0x04 \ Признак создания дочернего процесса.
+#define PF_IDLE    0x08 \ Признак фонового процесса простоя.
 
-variable next_pid
-variable initproc
-variable proc_head
-variable proc_tail
-variable proc_count
+variable next_pid \ Следующий идентификатор для выдачи.
+variable initproc \ Указатель на первый пользовательский процесс.
+variable proc_head \ Начало общего списка процессов.
+variable proc_tail \ Конец общего списка процессов.
+variable proc_count \ Число процессов в общем списке.
 
 struct Proc
+    \ Описывает процесс, его память, связи и состояние выполнения.
     \ Идентификация
-    cell pid
-    cell ppid
-    cell name
-    cell state
-    cell flags
+    cell pid \ Идентификатор процесса
+    cell ppid \ Идентификатор родителя
+    cell name \ Имя процесса
+    cell state \ Состояние жизненного цикла
+    cell flags \ Битовая маска признаков процесса
 
     \ Родственные процессы
-    cell parent
-    cell children
+    cell parent \ Указатель на родительский процесс
+    cell children \ Список дочерних процессов
 
     \ Адресное пространство
-    cell pagetable
-    cell sz
-    cell brk
-    cell pages
+    cell pagetable \ Корень таблицы страниц
+    cell sz \ Размер адресного пространства
+    cell brk \ Текущая граница кучи
+    cell pages \ Страницы, закреплённые за процессом
 
     \ Аппаратный контекст
-    cell ctx
+    cell ctx \ Указатель на аппаратный контекст
 
     \ Планирование
-    cell priority
-    cell nice
-    cell policy
-    cell timeslice
-    cell vruntime
+    cell priority \ Приоритет для выбора задачи
+    cell nice \ Поправка к приоритету
+    cell policy \ Политика планирования
+    cell timeslice \ Квант процессорного времени
+    cell vruntime \ Виртуальное время выполнения
 
     \ Статистика
-    cell start_time
-    cell utime
-    cell stime
-    cell switches
+    cell start_time \ Момент запуска
+    cell utime \ Время выполнения в пользовательском режиме
+    cell stime \ Время выполнения в ядре
+    cell switches \ Число переключений контекста
 
     \ Ожидание
-    cell chan
-    cell wakeup_time
+    cell chan \ Канал ожидания события
+    cell wakeup_time \ Срок пробуждения по таймеру
 
     \ Завершение
-    cell killed
-    cell exit_code
+    cell killed \ Признак запроса на завершение
+    cell exit_code \ Код завершения для родителя
 
     \ Системные ресурсы
-    cell files
-    cell cwd
+    cell files \ Открытые файлы процесса
+    cell cwd \ Текущий рабочий каталог
 
     \ Связные списки процессов
-    cell next
-    cell prev
+    cell next \ Следующий процесс в общем списке
+    cell prev \ Предыдущий процесс в общем списке
 
     \ Очередь планировщика
-    cell run_next
-    cell run_prev
+    cell run_next \ Следующий процесс в очереди выполнения
+    cell run_prev \ Предыдущий процесс в очереди выполнения
 endstruct
 
 : init ( -- )
+    \ Не реализовано. Готовит список процессов и учёт идентификаторов.
+    \ Пример: process.init
 ;
 
 \ Создание и уничтожение
 
 : allocpid ( -- pid )
+    \ Не реализовано. Выделяет идентификатор нового процесса.
+    \ Пример: process.allocpid
 ;
 
 : allocproc ( -- proc )
+    \ Не реализовано. Выделяет дескриптор процесса.
+    \ Пример: process.allocproc
 ;
 
 : freeproc ( proc -- )
+    \ Не реализовано. Освобождает дескриптор процесса.
+    \ Пример: proc_a process.freeproc
 ;
 
 : create ( entry name -- proc )
+    \ Не реализовано. Создаёт процесс с заданной точкой входа и именем.
+    \ Пример: entry name process.create
 ;
 
 : userinit ( -- )
+    \ Не реализовано. Готовит первый пользовательский процесс.
+    \ Пример: process.userinit
 ;
 
 \ Поиск процессов
 
 : current ( -- proc )
+    \ Не реализовано. Возвращает дескриптор выполняемого процесса.
+    \ Пример: process.current
 ;
 
 : find ( pid -- proc )
+    \ Не реализовано. Ищет дескриптор процесса по PID.
+    \ Пример: pid process.find
 ;
 
 : getpid ( -- pid )
+    \ Не реализовано. Возвращает PID текущего процесса.
+    \ Пример: process.getpid
 ;
 
 : getppid ( -- pid )
+    \ Не реализовано. Возвращает PID родителя текущего процесса.
+    \ Пример: process.getppid
 ;
 
 \ Жизненный цикл
 
 : fork ( -- pid )
+    \ Не реализовано. Создаёт дочерний процесс и возвращает PID.
+    \ Пример: process.fork
 ;
 
 : exec ( path argv -- status )
+    \ Не реализовано. Заменяет образ процесса программой по указанному пути с аргументами argv.
+    \ Пример: path argv process.exec
 ;
 
 : do_exit ( status -- )
+    \ Не реализовано. Завершает текущий процесс с указанным кодом.
+    \ Пример: status process.do_exit
 ;
 
 : wait ( status_ptr -- pid )
+    \ Не реализовано. Ждёт завершения дочернего процесса и передаёт его статус по указателю.
+    \ Пример: status_ptr process.wait
 ;
 
 : waitpid ( pid status_ptr options -- pid )
+    \ Не реализовано. Ожидает дочерний процесс с учётом параметров ожидания и возвращает PID завершившегося процесса.
+    \ Пример: pid status_ptr options process.waitpid
 ;
 
 : kill ( pid -- status )
+    \ Не реализовано. Запрашивает завершение процесса по PID.
+    \ Пример: pid process.kill
 ;
 
 : reparent ( proc -- )
+    \ Не реализовано. Назначает нового родителя дочерним процессам указанного процесса.
+    \ Пример: proc_a process.reparent
 ;
 
 \ Управление состоянием
 
 : set_state ( state proc -- )
+    \ Не реализовано. Устанавливает состояние процесса.
+    \ Пример: process.RUNNABLE proc_a process.set_state
 ;
 
 : get_state ( proc -- state )
+    \ Не реализовано. Возвращает состояние процесса.
+    \ Пример: proc_a process.get_state
 ;
 
 : set_killed ( proc -- )
+    \ Не реализовано. Помечает процесс для завершения.
+    \ Пример: proc_a process.set_killed
 ;
 
 : is_killed ( proc -- flag )
+    \ Не реализовано. Проверяет, запрошено ли завершение процесса.
+    \ Пример: proc_a process.is_killed
 ;
 
 \ Управление памятью процесса
 
 : proc_pagetable ( proc -- pagetable )
+    \ Не реализовано. Возвращает таблицу страниц процесса.
+    \ Пример: proc_a process.proc_pagetable
 ;
 
 : free_pagetable ( proc -- )
+    \ Не реализовано. Освобождает таблицу страниц процесса.
+    \ Пример: proc_a process.free_pagetable
 ;
 
 : growproc ( size -- status )
+    \ Не реализовано. Изменяет размер адресного пространства текущего процесса.
+    \ Пример: size process.growproc
 ;
 
 : sbrk ( size -- old_brk )
+    \ Не реализовано. Сдвигает границу кучи и возвращает её прежнее значение.
+    \ Пример: size process.sbrk
 ;
 
 : alloc_page ( proc -- pa )
+    \ Не реализовано. Выделяет процессу страницу и возвращает физический адрес.
+    \ Пример: proc_a process.alloc_page
 ;
 
 : release_pages ( proc -- )
+    \ Не реализовано. Освобождает страницы процесса.
+    \ Пример: proc_a process.release_pages
 ;
 
 \ Диагностика
 
 : dump ( proc -- )
+    \ Не реализовано. Выводит сведения об одном процессе.
+    \ Пример: proc_a process.dump
 ;
 
 : procdump ( -- )
+    \ Не реализовано. Выводит сведения о процессах системы.
+    \ Пример: process.procdump
 ;

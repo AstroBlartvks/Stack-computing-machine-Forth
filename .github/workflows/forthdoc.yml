@@ -1,0 +1,88 @@
+name: ForthDoc
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Test ForthDoc
+        run: |
+          python - <<'PY'
+          import unittest
+          from tools.forthdoc.forthdoc import parse
+
+          class TestForthDoc(unittest.TestCase):
+              def test_word(self):
+                  word, = parse(
+                      ": square ( n -- result )\n"
+                      "    \\ Возвращает квадрат числа.\n"
+                      "    \\ Пример: 3 square\n"
+                      "    dup *\n;"
+                  )
+                  self.assertEqual(word["sig"], "( n -- result )")
+                  self.assertEqual(word["desc"], "Возвращает квадрат числа.")
+                  self.assertEqual(word["examples"], ["3 square"])
+                  self.assertFalse(word["status"])
+
+              def test_stub(self):
+                  stub, = parse(": pending ( -- ) ;")
+                  self.assertEqual(stub["status"], "Заглушка")
+
+          def load_tests(loader, tests, pattern):
+              tests.addTests(loader.discover("tools/forthdoc"))
+              return tests
+
+          unittest.main()
+          PY
+
+      - name: Generate ForthDoc
+        run: python tools/forthdoc os -o build/forthdoc/index.html
+
+      - name: Check generated page
+        run: test -s build/forthdoc/index.html
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: forthdoc
+          path: build/forthdoc/index.html
+          if-no-files-found: error
+
+      - name: Package site for GitHub Pages
+        if: github.ref == 'refs/heads/develop' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/forthdoc
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/develop' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v6
+      - name: Publish ForthDoc
+        id: deployment
+        uses: actions/deploy-pages@v5

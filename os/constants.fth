@@ -1,120 +1,120 @@
-#define BRAM_BASE   0x00000000
-#define BRAM_END    0x00000FFF
-#define BRAM_WORDS  0x00001000
-#define BRAM_BYTES  0x00004000
-#define SDRAM_BASE  0x00001000
-#define SDRAM_END   0x00200FFF
-#define SDRAM_WORDS 0x00200000
-#define SDRAM_BYTES 0x00800000
-#define MMIO_BASE   0xFFFF0000
-#define MMIO_END    0xFFFFFFFF
+#define BRAM_BASE   0x00000000 \ Начало встроенной памяти в адресах слов.
+#define BRAM_END    0x00000FFF \ Последнее слово встроенной памяти.
+#define BRAM_WORDS  0x00001000 \ Число слов во встроенной памяти.
+#define BRAM_BYTES  0x00004000 \ Объём встроенной памяти в байтах.
+#define SDRAM_BASE  0x00001000 \ Первое слово внешней памяти.
+#define SDRAM_END   0x00200FFF \ Последнее доступное слово внешней памяти.
+#define SDRAM_WORDS 0x00200000 \ Число слов во внешней памяти.
+#define SDRAM_BYTES 0x00800000 \ Объём внешней памяти в байтах.
+#define MMIO_BASE   0xFFFF0000 \ Первый словный адрес регистров устройств.
+#define MMIO_END    0xFFFFFFFF \ Последний словный адрес области устройств.
 
-#define WORD_BYTES 4
-#define WORD_BITS  32
+#define WORD_BYTES 4 \ Размер слова в байтах.
+#define WORD_BITS  32 \ Разрядность слова процессора.
 
-#define UART_BASE  0xFFFF0000
-#define IN_PORT    0xFFFF0000
-#define IN_STATUS  0xFFFF0001
-#define OUT_PORT   0xFFFF0002
-#define OUT_STATUS 0xFFFF0003
+#define UART_BASE  0xFFFF0000 \ Базовый словный адрес портов UART.
+#define IN_PORT    0xFFFF0000 \ Чтение забирает принятое слово из входного порта.
+#define IN_STATUS  0xFFFF0001 \ Бит 0 равен 1, если есть данные для чтения.
+#define OUT_PORT   0xFFFF0002 \ Принимает слово для передачи при готовности порта.
+#define OUT_STATUS 0xFFFF0003 \ Бит 0 равен 1, когда порт принимает новое слово.
 
-#define TIMER_BASE  0xFFFF0100
-#define MTIME_LO    0xFFFF0100
-#define MTIME_HI    0xFFFF0101
-#define MTIMECMP_LO 0xFFFF0102
-#define MTIMECMP_HI 0xFFFF0103
+#define TIMER_BASE  0xFFFF0100 \ Базовый словный адрес таймера в машинном режиме.
+#define MTIME_LO    0xFFFF0100 \ Младшие 32 бита счётчика тактов.
+#define MTIME_HI    0xFFFF0101 \ Старшие 32 бита счётчика тактов.
+#define MTIMECMP_LO 0xFFFF0102 \ Запись младшей половины фиксирует весь порог прерывания.
+#define MTIMECMP_HI 0xFFFF0103 \ Буфер старшей половины порога. Записывается первым.
 
-#define CTX_BASE  0xFFFF0200
-#define CTX_ADDR  0xFFFF0200
-#define CTX_DATA  0xFFFF0201
-#define CTX_ERROR 0xFFFF0202
-#define MCTX      0xFFFF0203
+#define CTX_BASE  0xFFFF0200 \ Базовый словный адрес блока контекстов.
+#define CTX_ADDR  0xFFFF0200 \ Выбирает банк и смещение слова внутри него.
+#define CTX_DATA  0xFFFF0201 \ Читает или пишет выбранное слово и сдвигает курсор.
+#define CTX_ERROR 0xFFFF0202 \ Хранит ошибку доступа до записи единицы в бит 0.
+#define MCTX      0xFFFF0203 \ Выбирает пользовательский банк с номером от 1 до 3.
 
-#define CTX_COUNT      4
-#define USER_CTX_COUNT 3
-#define STACK_DEPTH    256
-#define KERNEL_CTX     0
-#define USER_CTX_1     1
-#define USER_CTX_2     2
-#define USER_CTX_3     3
-#define CTX_SHIFT      10
-#define CTX_STRIDE     1024
+#define CTX_COUNT      4 \ Число аппаратных банков с учётом ядра.
+#define USER_CTX_COUNT 3 \ Число банков для пользовательских контекстов.
+#define STACK_DEPTH    256 \ Число ячеек в каждом аппаратном стеке банка.
+#define KERNEL_CTX     0 \ Банк ядра в машинном режиме.
+#define USER_CTX_1     1 \ Первый пользовательский банк.
+#define USER_CTX_2     2 \ Второй пользовательский банк.
+#define USER_CTX_3     3 \ Третий пользовательский банк.
+#define CTX_SHIFT      10 \ Число бит смещения внутри банка.
+#define CTX_STRIDE     1024 \ Шаг между банками в словах для CTX_ADDR.
 
-#define CTX0_BASE 0x00000000
-#define CTX1_BASE 0x00000400
-#define CTX2_BASE 0x00000800
-#define CTX3_BASE 0x00000C00
+#define CTX0_BASE 0x00000000 \ Начало банка ядра в пространстве контекстов.
+#define CTX1_BASE 0x00000400 \ Начало пользовательского банка 1 в пространстве контекстов.
+#define CTX2_BASE 0x00000800 \ Начало пользовательского банка 2 в пространстве контекстов.
+#define CTX3_BASE 0x00000C00 \ Начало пользовательского банка 3 в пространстве контекстов.
 
-#define CTX_TOS      0
-#define CTX_NOS      1
-#define CTX_TORS     2
-#define CTX_DSP      3
-#define CTX_RSP      4
-#define CTX_PC       5
-#define CTX_PTBR     6
-#define CTX_MSTATUS  7
-#define CTX_MCAUSE   8
-#define CTX_MTVAL    9
-#define CTX_MSCRATCH 10
-#define CTX_DSTACK   16
-#define CTX_RSTACK   272
-#define CTX_WORDS    528
-#define CTX_BYTES    2112
+#define CTX_TOS      0 \ Верхнее значение стека данных.
+#define CTX_NOS      1 \ Второе значение стека данных.
+#define CTX_TORS     2 \ Верхнее значение стека возвратов.
+#define CTX_DSP      3 \ Глубина аппаратного стека данных.
+#define CTX_RSP      4 \ Глубина аппаратного стека возвратов.
+#define CTX_PC       5 \ Сохранённый счётчик команд при входе в ядро.
+#define CTX_PTBR     6 \ База таблицы страниц и режим трансляции при перехвате.
+#define CTX_MSTATUS  7 \ Сохранённые флаги и режим прерванного кода.
+#define CTX_MCAUSE   8 \ Код причины перехода в ядро.
+#define CTX_MTVAL    9 \ Значение регистра адреса ошибки при захвате контекста.
+#define CTX_MSCRATCH 10 \ Сохранённый служебный регистр ядра.
+#define CTX_DSTACK   16 \ Смещение начала стека данных в словах банка.
+#define CTX_RSTACK   272 \ Смещение начала стека возвратов в словах банка.
+#define CTX_WORDS    528 \ Размер образа банка в словах с учётом зазора перед стеками.
+#define CTX_BYTES    2112 \ Размер буфера для образа банка в байтах.
 
-#define CSR_MSTATUS  0
-#define CSR_MEPC     1
-#define CSR_MTVEC    2
-#define CSR_MSCRATCH 3
-#define CSR_MCAUSE   4
-#define CSR_PTBR     5
-#define CSR_MTVAL    6
+#define CSR_MSTATUS  0 \ Номер CSR состояния процессора и разрешений прерываний.
+#define CSR_MEPC     1 \ Номер CSR со словным адресом возврата из ловушки.
+#define CSR_MTVEC    2 \ Номер CSR с адресом обработчика ловушек.
+#define CSR_MSCRATCH 3 \ Номер служебного CSR для временных данных ядра.
+#define CSR_MCAUSE   4 \ Номер CSR с причиной последней ловушки.
+#define CSR_PTBR     5 \ Номер CSR с корнем таблицы страниц и режимом MMU.
+#define CSR_MTVAL    6 \ Номер CSR с виртуальным адресом сбоя страницы.
 
-#define MSTATUS_MPP  1
-#define MSTATUS_MIE  2
-#define MSTATUS_MTIE 8
-#define USER_MODE    0
-#define MACHINE_MODE 1
+#define MSTATUS_MPP  1 \ Маска бита предыдущего режима для возврата по mret.
+#define MSTATUS_MIE  2 \ Маска общего разрешения прерываний.
+#define MSTATUS_MTIE 8 \ Маска разрешения прерывания машинного таймера.
+#define USER_MODE    0 \ Код пользовательского режима.
+#define MACHINE_MODE 1 \ Код машинного режима.
 
-#define CAUSE_ILLEGAL          2
-#define CAUSE_TIMER            7
-#define CAUSE_ECALL_USER       8
-#define CAUSE_ECALL_MACHINE    11
-#define CAUSE_INST_PAGE_FAULT  12
-#define CAUSE_LOAD_PAGE_FAULT  13
-#define CAUSE_STORE_PAGE_FAULT 15
+#define CAUSE_ILLEGAL          2 \ Причина ловушки при недопустимой инструкции.
+#define CAUSE_TIMER            7 \ Причина прерывания при достижении порога таймера.
+#define CAUSE_ECALL_USER       8 \ Код ecall из пользовательского режима.
+#define CAUSE_ECALL_MACHINE    11 \ Код ecall из машинного режима.
+#define CAUSE_INST_PAGE_FAULT  12 \ Ошибка страницы при выборке инструкции.
+#define CAUSE_LOAD_PAGE_FAULT  13 \ Ошибка страницы при чтении данных.
+#define CAUSE_STORE_PAGE_FAULT 15 \ Ошибка страницы при записи данных.
 
-#define PAGE_WORDS       64
-#define PAGE_BYTES       256
-#define PAGE_SHIFT       6
-#define PAGE_OFFSET_MASK 0x3F
-#define PAGE_BASE_MASK   0xFFFFFFC0
-#define PT_ENTRIES       64
-#define PT_LEVELS        4
-#define SDRAM_PAGES      32768
-#define BRAM_PAGES       64
+#define PAGE_WORDS       64 \ Число слов в странице памяти.
+#define PAGE_BYTES       256 \ Размер страницы в байтах.
+#define PAGE_SHIFT       6 \ Число младших бит словного адреса для смещения в странице.
+#define PAGE_OFFSET_MASK 0x3F \ Выделяет смещение слова в странице.
+#define PAGE_BASE_MASK   0xFFFFFFC0 \ Оставляет словный адрес начала страницы.
+#define PT_ENTRIES       64 \ Число записей на одной странице таблицы.
+#define PT_LEVELS        4 \ Число уровней для 30-битного виртуального адреса.
+#define SDRAM_PAGES      32768 \ Число физических страниц внешней памяти.
+#define BRAM_PAGES       64 \ Число страниц встроенной памяти.
 
-#define PTBR_ENABLE     1
-#define PTBR_FOUR_LEVEL 2
-#define PTBR_DISABLED   0
-#define PTBR_SINGLE     1
-#define PTBR_MULTI      3
-#define PTBR_BASE_MASK  0xFFFFFFC0
+#define PTBR_ENABLE     1 \ Бит включения страничной трансляции.
+#define PTBR_FOUR_LEVEL 2 \ Бит выбора четырёх уровней таблиц.
+#define PTBR_DISABLED   0 \ Режим без трансляции адресов.
+#define PTBR_SINGLE     1 \ Режим с одной таблицей на 64 записи.
+#define PTBR_MULTI      3 \ Режим с четырьмя уровнями по шесть бит индекса.
+#define PTBR_BASE_MASK  0xFFFFFFC0 \ Выделяет физический словный адрес корневой таблицы.
 
-#define PTE_V          0x00000001
-#define PTE_L          0x00000002
-#define PTE_R          0x00000004
-#define PTE_W          0x00000008
-#define PTE_X          0x00000010
-#define PTE_U          0x00000020
-#define PTE_FLAGS_MASK 0x0000003F
-#define PTE_PPN_MASK   0xFFFFFFC0
-#define PTE_TABLE      0x00000001
-#define PTE_USER_R     0x00000027
-#define PTE_USER_RW    0x0000002F
-#define PTE_USER_X     0x00000033
-#define PTE_USER_RX    0x00000037
-#define PTE_USER_RWX   0x0000003F
-#define PTE_KERNEL_R   0x00000007
-#define PTE_KERNEL_RW  0x0000000F
-#define PTE_KERNEL_RX  0x00000017
-#define PTE_KERNEL_RWX 0x0000001F
+#define PTE_V          0x00000001 \ Бит действительной записи таблицы страниц.
+#define PTE_L          0x00000002 \ Признак конечной записи с адресом кадра.
+#define PTE_R          0x00000004 \ Разрешение чтения данных.
+#define PTE_W          0x00000008 \ Разрешение записи данных.
+#define PTE_X          0x00000010 \ Разрешение выборки инструкций.
+#define PTE_U          0x00000020 \ Разрешение доступа из пользовательского режима.
+#define PTE_FLAGS_MASK 0x0000003F \ Выделяет шесть младших бит флагов записи.
+#define PTE_PPN_MASK   0xFFFFFFC0 \ Выделяет словную базу физической страницы без флагов.
+#define PTE_TABLE      0x00000001 \ Обозначает ссылку на таблицу следующего уровня.
+#define PTE_USER_R     0x00000027 \ Разрешает пользователю читать страницу.
+#define PTE_USER_RW    0x0000002F \ Разрешает пользователю читать и изменять данные.
+#define PTE_USER_X     0x00000033 \ Разрешает пользователю выполнять код без чтения данных.
+#define PTE_USER_RX    0x00000037 \ Разрешает пользователю читать и выполнять код.
+#define PTE_USER_RWX   0x0000003F \ Разрешает пользователю читать, писать и выполнять код.
+#define PTE_KERNEL_R   0x00000007 \ Задаёт чтение без пользовательского доступа.
+#define PTE_KERNEL_RW  0x0000000F \ Задаёт чтение и запись без пользовательского доступа.
+#define PTE_KERNEL_RX  0x00000017 \ Задаёт чтение и исполнение без пользовательского доступа.
+#define PTE_KERNEL_RWX 0x0000001F \ Задаёт все три права без пользовательского доступа.

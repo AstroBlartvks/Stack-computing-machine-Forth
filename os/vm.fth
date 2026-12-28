@@ -1,9 +1,11 @@
 #include "constants.fth"
 
-variable used_pages 1026 allot
-variable using_pt
+variable used_pages 1026 allot \ Карта физических страниц. Первые 64 бита резервируют встроенную память.
+variable using_pt \ Ячейка для признака использования таблицы страниц. В этом модуле к ней нет обращений.
 
 : clear_page ( addr -- )
+    \ Обнуляет страницу из 64 слов по любому адресу слова внутри неё.
+    \ Пример: pa vm.clear_page
     6 >>
 
     dup 1 + 6 << swap 6 <<
@@ -17,30 +19,40 @@ variable using_pt
     drop drop
 ;
 
-variable available
+variable available \ Число свободных кадров внешней памяти.
 
-: count_free_pages ( -- n )
+: count_free_pages ( -- count )
+    \ Возвращает число свободных физических страниц по счётчику распределителя.
+    \ Пример: vm.count_free_pages . cr
     available @
 ;
 
 : frame_ok ( pa -- flag )
+    \ Проверяет границы внешней памяти и выравнивание физического адреса на границу страницы.
+    \ Пример: pa vm.frame_ok . cr
     dup constants.SDRAM_BASE >=
     over constants.SDRAM_END <= and
     swap 63 and 0= and
 ;
 
-: bitmap_bit ( pa -- word mask )
+: bitmap_bit ( pa -- bitmap_addr mask )
+    \ Вычисляет словный адрес ячейки карты занятости и маску кадра по его физическому адресу.
+    \ Пример: pa vm.bitmap_bit . . cr
     dup 11 >> used_pages + swap
     6 >> 31 and
     0x80000000 swap >>
 ;
 
 : allocated ( pa -- flag )
+    \ Проверяет бит занятости кадра. Возвращает 0 для неверного адреса или свободной страницы.
+    \ Пример: pa vm.allocated . cr
     dup frame_ok 0= if drop 0 exit then
     bitmap_bit swap @ and 0 <>
 ;
 
 : free_page ( pa -- )
+    \ Снимает бит занятого кадра и увеличивает счётчик свободных страниц. Повторный вызов пропускает.
+    \ Пример: pa vm.free_page
     dup allocated 0= if drop exit then
 
     bitmap_bit invert over @ and swap !
@@ -48,7 +60,9 @@ variable available
     available @ 1 + available !
 ;
 
-: allocate_page ( -- addr )
+: allocate_page ( -- pa-or-0 )
+    \ Занимает первую свободную страницу без очистки. Возвращает физический словный адрес или 0.
+    \ Пример: vm.allocate_page . cr
     0
     begin
         dup used_pages + @ 0xFFFFFFFF =
@@ -74,7 +88,9 @@ variable available
     5 << r> + 6 <<
 ;
 
-: copy_page ( addr_from addr_to -- )
+: copy_page ( src_addr dst_addr -- )
+    \ Копирует 64 слова из исходной страницы в целевую. Оба адреса округляет вниз до начала страницы.
+    \ Пример: src_pa dst_pa vm.copy_page
     6 >> 6 << swap 6 >> 6 <<
 
     >r 64 \\ addr_to 64
@@ -91,15 +107,20 @@ variable available
 ;
 
 : set_ptbr ( ptbr -- )
+    \ Записывает в PTBR физический адрес корня в словах и флаги режима. Сбрасывает TLB.
+    \ Пример: vm.root.addr @ constants.PTBR_MULTI or vm.set_ptbr
     ptbr csr!
 ;
 
 struct PgTBL
-    cell addr
-    cell level
+    \ Описывает страницу таблицы и её положение в дереве трансляции.
+    cell addr \ Физический адрес таблицы в словах
+    cell level \ Номер уровня, заданный владельцем дескриптора
 endstruct
 
-: create_page_table ( ptr -- ptr )
+: create_page_table ( ptr -- ptr-or-0 )
+    \ Выделяет пустую таблицу уровня 0. Возвращает указатель на тот же дескриптор или 0 при нехватке памяти.
+    \ Пример: tbl vm.create_page_table . cr
     assign PgTBL pgtbl
 
     allocate_page dup 0= if exit then
@@ -111,6 +132,8 @@ endstruct
 ;
 
 : get_pte ( ptr index -- pte )
+    \ Читает запись таблицы по индексу от 0 до 63. При выходе за границы возвращает 0.
+    \ Пример: tbl 3 vm.get_pte . cr
     dup 6 >> if
         drop drop 0 exit
     then
@@ -120,6 +143,8 @@ endstruct
 ;
 
 : set_pte ( pte ptr index -- )
+    \ Записывает PTE по индексу от 0 до 63. Пропускает индекс за границами таблицы.
+    \ Пример: pte tbl 3 vm.set_pte
     dup 6 >> if
         drop drop drop exit
     then
@@ -129,41 +154,53 @@ endstruct
 ;
 
 : get_level ( ptr -- level )
+    \ Возвращает уровень из дескриптора таблицы страниц.
+    \ Пример: tbl vm.get_level . cr
     assign PgTBL pgtbl
     pgtbl.level @
 ;
 
 : set_level ( level ptr -- )
+    \ Меняет поле уровня дескриптора без перестройки дерева таблиц.
+    \ Пример: 1 tbl vm.set_level
     assign PgTBL pgtbl
     pgtbl.level !
 ;
 
 struct Block
-    cell block_size
-    cell flags
-    cell next
+    \ Описывает участок кучи с заголовком перед данными.
+    cell block_size \ Размер данных в байтах без заголовка
+    cell flags \ Признак свободного или занятого блока
+    cell next \ Байтовый адрес следующего заголовка или 0
 endstruct
 
-#define BLOCK_FREE 0
-#define BLOCK_USED 1
+#define BLOCK_FREE 0 \ Свободный блок кучи.
+#define BLOCK_USED 1 \ Блок, занятый вызывающим кодом.
 
 : align_size ( size -- aligned )
+    \ Округляет размер вверх до ближайшего числа байтов, кратного четырём.
+    \ Пример: 13 vm.align_size . cr
     3 + 0xFFFFFFFC and
 ;
 
 struct Heap
-    cell heap_size
-    cell free_size
-    cell heap_head
+    \ Хранит список блоков и баланс памяти кучи.
+    cell heap_size \ Общий объём выделенных страниц в байтах
+    cell free_size \ Доступные байты данных без заголовков
+    cell heap_head \ Байтовый адрес первого заголовка или 0
 endstruct
 
-Heap heap
+Heap heap \ Список блоков кучи и счётчики байтов.
 
 : capacity ( -- bytes )
+    \ Возвращает число байтов страницы, доступных для данных после заголовка блока.
+    \ Пример: vm.capacity . cr
     constants.PAGE_BYTES Block.size -
 ;
 
 : heap_reserve ( -- block-or-0 )
+    \ Добавляет свободный блок в начало кучи. Возвращает байтовый адрес заголовка или 0 при нехватке страниц.
+    \ Пример: vm.heap_reserve . cr
     allocate_page dup 0= if exit then
 
     2 <<
@@ -185,6 +222,8 @@ Heap heap
 ;
 
 : heap_init ( -- )
+    \ Сбрасывает список и счётчики кучи. Если первую страницу получить не удалось, останавливает процессор.
+    \ Пример: vm.heap_init
     0 heap.heap_size !
     0 heap.free_size !
     0 heap.heap_head !
@@ -192,7 +231,9 @@ Heap heap
     heap_reserve 0= if halt then
 ;
 
-: init_tail ( next size ptr -- ptr )
+: init_tail ( next size_bytes ptr -- ptr )
+    \ Готовит заголовок свободного остатка размером size_bytes и возвращает его исходный адрес.
+    \ Пример: next_block size_bytes tail_ptr vm.init_tail drop
     assign Block tail
 
     tail.block_size !
@@ -202,7 +243,9 @@ Heap heap
     tail
 ;
 
-: split_tail ( size ptr -- )
+: split_tail ( size_bytes ptr -- )
+    \ Отделяет свободный остаток после size_bytes байтов данных и вставляет его в список после блока.
+    \ Пример: size_bytes block_ptr vm.split_tail
     assign Block b
 
     dup b + Block.size +
@@ -214,7 +257,9 @@ Heap heap
     init_tail b.next !
 ;
 
-: take_block ( size ptr -- data )
+: take_block ( size_bytes ptr -- data_ptr )
+    \ Занимает блок под size_bytes байтов, отделяет пригодный остаток и возвращает байтовый адрес данных.
+    \ Пример: size_bytes block_ptr vm.take_block . cr
     assign Block b
 
     b.block_size @ over -
@@ -237,7 +282,9 @@ Heap heap
     b Block.size +
 ;
 
-: malloc ( size -- ptr-or-0 )
+: malloc ( size_bytes -- ptr-or-0 )
+    \ Выделяет блок с выравниванием 4 байта. При недопустимом размере или нехватке памяти возвращает 0.
+    \ Пример: 64 vm.malloc . cr
     dup 0 <= over capacity > or
     if
         drop 0 exit
@@ -270,6 +317,8 @@ Heap heap
 ;
 
 : merge_pair ( ptr -- merged )
+    \ Объединяет два смежных свободных блока одной страницы. Возвращает 1 при слиянии и 0 при отказе.
+    \ Пример: block_ptr vm.merge_pair . cr
     assign Block b
 
     b.flags @ BLOCK_FREE <> if 0 exit then
@@ -299,6 +348,8 @@ Heap heap
 ;
 
 : merge_blocks ( -- )
+    \ Объединяет соседние свободные блоки в пределах каждой страницы и учитывает байты их заголовков.
+    \ Пример: vm.merge_blocks
     heap.heap_head @
 
     begin dup while
@@ -311,6 +362,8 @@ Heap heap
 ;
 
 : free ( ptr -- )
+    \ Освобождает данные по байтовому указателю и объединяет свободные блоки. Пропускает нулевой и уже свободный блок.
+    \ Пример: data_ptr vm.free
     dup 0= if drop exit then
 
     Block.size -
@@ -327,6 +380,8 @@ Heap heap
 ;
 
 : table_ok ( pa -- flag )
+    \ Проверяет, что физический адрес таблицы ненулевой, кратен 64 словам и попадает в память.
+    \ Пример: table_pa vm.table_ok . cr
     dup 0 >
     over constants.SDRAM_END <= and
 
@@ -335,6 +390,8 @@ Heap heap
 ;
 
 : walk ( root_ptr va -- pte_addr-or-0 )
+    \ Ищет конечную запись для виртуального адреса в четырёх уровнях. Возвращает её словный адрес или 0.
+    \ Пример: vm.root va vm.walk . cr
     dup 30 >> if drop drop 0 exit then
 
     swap dup 0= if drop drop 0 exit then
@@ -373,6 +430,8 @@ Heap heap
 ;
 
 : ensure_slot ( va table shift -- slot-or-0 )
+    \ Спускается по индексам va и выделяет недостающие таблицы. Возвращает адрес ячейки или 0 с откатом новых таблиц.
+    \ Пример: va table_pa 24 vm.ensure_slot . cr
     >r
     over r@ >> 63 and +
     r> dup 6 = if drop swap drop exit then
@@ -400,6 +459,8 @@ Heap heap
 ;
 
 : walk_create ( root va -- pte_addr-or-0 )
+    \ Находит пустую или конечную ячейку, создавая промежуточные таблицы. При ошибке возвращает 0.
+    \ Пример: vm.root va vm.walk_create . cr
     dup 30 >> if drop drop 0 exit then
 
     swap
@@ -418,10 +479,14 @@ Heap heap
 ;
 
 : flush_tlb ( -- )
+    \ Перезаписывает PTBR текущим значением и сбрасывает кэш трансляций.
+    \ Пример: vm.flush_tlb
     ptbr csr@ ptbr csr!
 ;
 
 : map_page ( root va pa flags -- success )
+    \ Заполняет свободную запись и сбрасывает TLB. Возвращает 1 при успехе и 0 при отказе.
+    \ Пример: vm.root va pa constants.PTE_USER_RW vm.map_page . cr
     dup 6 >> over 28 and 0= or if drop drop drop drop 0 exit then
 
     over table_ok 0= if drop drop drop drop 0 exit then
@@ -446,13 +511,17 @@ Heap heap
 ;
 
 : unmap_page ( root va -- success )
+    \ Удаляет отображение выровненной страницы и сбрасывает TLB. Оставляет кадр занятым. При отказе возвращает 0.
+    \ Пример: vm.root va vm.unmap_page . cr
     dup 63 and if drop drop 0 exit then
     walk dup 0= if exit then
     0 swap !
     flush_tlb 1
 ;
 
-: translate_address ( root va -- pa success )
+: translate_address ( root va -- pa-or-0 success )
+    \ Переводит виртуальный адрес слова в физический с учётом смещения. При ошибке возвращает два нуля.
+    \ Пример: vm.root va vm.translate_address . . cr
     dup 63 and >r
     walk dup 0= if r> drop 0 exit then
     @ constants.PTE_PPN_MASK and
@@ -461,6 +530,8 @@ Heap heap
 ;
 
 : protect_page ( root va flags -- ok )
+    \ Меняет права отображённой страницы занятого кадра и сбрасывает TLB. Возвращает 1 при успехе и 0 при отказе.
+    \ Пример: vm.root va constants.PTE_USER_R vm.protect_page . cr
     dup 6 >> over 28 and 0= or if
         drop drop drop 0 exit
     then
@@ -487,18 +558,22 @@ Heap heap
     1
 ;
 
-#define DEMAND_START 0x00100000
-#define DEMAND_END   0x00110000
+#define DEMAND_START 0x00100000 \ Первый виртуальный адрес слова в области выделения по требованию.
+#define DEMAND_END   0x00110000 \ Исключающая верхняя граница области выделения в словных адресах.
 
-PgTBL fault_root
+PgTBL fault_root \ Дескриптор активного корня при обработке ошибки страницы.
 
 : fault_stop ( -- )
+    \ Печатает причину сбоя, виртуальный адрес и счётчик команд, затем останавливает процессор.
+    \ Пример: vm.fault_stop
     ." VM fault cause=" mcause csr@ .
     ."  va=" mtval csr@ .
     ."  pc=" mepc csr@ . cr halt
 ;
 
 : handle_page_fault ( -- )
+    \ Выделяет обнулённую страницу при первом чтении или записи в разрешённом диапазоне. При отказе останавливает процессор.
+    \ Пример: vm.handle_page_fault
     mstatus csr@ constants.MSTATUS_MPP and if fault_stop then
     mcause csr@ dup 13 = swap 15 = or 0= if fault_stop then
     ptbr csr@ dup 63 and constants.PTBR_MULTI <> if drop fault_stop then
@@ -518,9 +593,11 @@ PgTBL fault_root
     r> drop
 ;
 
-variable releasing
+variable releasing \ Режим обхода таблиц. Ноль включает проверку, единица включает освобождение.
 
 : visit_tables ( pa level -- ok )
+    \ Проверяет дерево таблиц до заданной глубины и при включённом освобождении возвращает страницы таблиц в пул.
+    \ Пример: table_pa 3 vm.visit_tables . cr
     over allocated 0= if
         drop drop 0 exit
     then
@@ -573,6 +650,8 @@ variable releasing
 ;
 
 : destroy_page_table ( ptr -- ok )
+    \ Освобождает таблицы и обнуляет адрес корня. Кадры данных сохраняет. Для активного корня возвращает 0.
+    \ Пример: tbl vm.destroy_page_table . cr
     dup 0= if exit then
 
     dup PgTBL.addr @
@@ -600,14 +679,16 @@ variable releasing
     1
 ;
 
-variable cp_root
-variable cp_right
-variable cp_write
-variable cp_va
-variable cp_ka
-variable cp_left
+variable cp_root \ Дескриптор корня для копирования пользовательских данных.
+variable cp_right \ Маска прав и направление копирования между ядром и процессом.
+variable cp_write \ Флаг второго прохода, при котором переносятся данные.
+variable cp_va \ Текущий виртуальный адрес слова пользователя.
+variable cp_ka \ Текущий словный адрес буфера ядра.
+variable cp_left \ Число слов до конца копирования.
 
 : cp_span ( -- count )
+    \ Возвращает длину следующего фрагмента в словах до конца страницы или диапазона.
+    \ Пример: vm.cp_span . cr
     64 cp_va @ 63 and -
 
     dup cp_left @ > if
@@ -616,6 +697,8 @@ variable cp_left
 ;
 
 : cp_page ( -- pa-or-0 )
+    \ Возвращает физический адрес слова после проверки прав и занятости кадра или 0 при отказе.
+    \ Пример: vm.cp_page . cr
     cp_root @ cp_va @ walk
 
     dup 0= if exit then
@@ -635,7 +718,9 @@ variable cp_left
     cp_va @ 63 and +
 ;
 
-: cp_chunk ( pa n -- )
+: cp_chunk ( pa count -- )
+    \ Копирует слова в пределах кадра и сдвигает адрес буфера ядра. Направление задаёт маска прав.
+    \ Пример: pa count vm.cp_chunk
     begin
         dup
     while
@@ -656,7 +741,9 @@ variable cp_left
     drop drop
 ;
 
-: cp_pass ( va ka n -- ok )
+: cp_pass ( va ka count -- ok )
+    \ Проверяет страницы или копирует слова в зависимости от режима прохода. При отказе возвращает 0.
+    \ Пример: va ka count vm.cp_pass . cr
     cp_left !
     cp_ka !
     cp_va !
@@ -681,7 +768,9 @@ variable cp_left
     1
 ;
 
-: copy_user ( root va ka n mask -- ok )
+: copy_user ( root va ka count mask -- ok )
+    \ Проверяет диапазон до копирования. Маска 0x28 задаёт запись, а 0x24 задаёт чтение. При отказе возвращает 0.
+    \ Пример: vm.root va buf 1 0x24 vm.copy_user . cr
     cp_right !
     cp_left !
     cp_ka !
@@ -719,22 +808,28 @@ variable cp_left
     cp_pass
 ;
 
-: copy_to_user ( root va ka n -- ok )
+: copy_to_user ( root va ka count -- ok )
+    \ Проверяет право записи и переносит слова из буфера ядра в память пользователя. При отказе возвращает 0.
+    \ Пример: vm.root va buf 1 vm.copy_to_user . cr
     0x28 copy_user
 ;
 
-: copy_from_user ( root va ka n -- ok )
+: copy_from_user ( root va ka count -- ok )
+    \ Проверяет право чтения и копирует слова из памяти пользователя в буфер ядра. При отказе возвращает 0.
+    \ Пример: vm.root va buf 1 vm.copy_from_user . cr
     0x24 copy_user
 ;
 
-variable rg_root
-variable rg_va
-variable rg_pa
-variable rg_flags
-variable rg_n
-variable rg_i
+variable rg_root \ Корень таблицы для текущей операции с регионом.
+variable rg_va \ Начальный виртуальный адрес региона в словах.
+variable rg_pa \ Физическая база первого кадра региона в словах.
+variable rg_flags \ Флаги для отображения всех страниц региона.
+variable rg_n \ Длина региона в страницах.
+variable rg_i \ Индекс текущей страницы или длина участка для отката.
 
 : region_ok ( -- flag )
+    \ Проверяет число страниц, выравнивание и границы виртуального диапазона в словах.
+    \ Пример: vm.region_ok . cr
     rg_n @ 0 <=
     rg_n @ constants.SDRAM_PAGES > or if
         0 exit
@@ -749,11 +844,15 @@ variable rg_i
 ;
 
 : region_at ( -- root va )
+    \ Возвращает корень и виртуальный адрес страницы с текущим индексом региона.
+    \ Пример: vm.region_at . . cr
     rg_root @
     rg_va @ rg_i @ 6 << +
 ;
 
 : empty_table ( pa -- flag )
+    \ Проверяет, равны ли нулю все 64 записи таблицы по физическому адресу.
+    \ Пример: table_pa vm.empty_table . cr
     dup 64 + swap
 
     begin
@@ -771,6 +870,8 @@ variable rg_i
 ;
 
 : trim_path ( va table shift -- )
+    \ Освобождает пустые дочерние таблицы на пути к виртуальному адресу и обнуляет ссылки на них.
+    \ Пример: va table_pa 24 vm.trim_path
     dup 6 = if
         drop drop drop exit
     then
@@ -802,6 +903,8 @@ variable rg_i
 ;
 
 : remove_prefix ( -- )
+    \ Снимает отображения обработанной части региона в обратном порядке и освобождает пустые таблицы.
+    \ Пример: vm.remove_prefix
     begin
         rg_i @
     while
@@ -815,6 +918,8 @@ variable rg_i
 ;
 
 : map_region ( root va pa pages flags -- ok )
+    \ Отображает последовательность занятых кадров. При ошибке отменяет созданные отображения и возвращает 0.
+    \ Пример: vm.root va pa 2 constants.PTE_USER_RW vm.map_region . cr
     rg_flags !
     rg_n !
     rg_pa !
@@ -855,6 +960,8 @@ variable rg_i
 ;
 
 : unmap_region ( root va pages -- ok )
+    \ Проверяет весь диапазон и снимает отображения, сохраняя кадры данных. При отказе возвращает 0.
+    \ Пример: vm.root va 2 vm.unmap_region . cr
     rg_n !
     rg_va !
     rg_root !
@@ -877,10 +984,12 @@ variable rg_i
     1
 ;
 
-PgTBL root
-PgTBL other
+PgTBL root \ Первый корень четырёхуровневой таблицы страниц.
+PgTBL other \ Второй независимый корень таблицы страниц.
 
 : init ( -- )
+    \ Резервирует память ядра, создаёт два корня таблиц, печатает их адреса и готовит кучу.
+    \ Пример: vm.init
     0xFFFFFFFF used_pages !
     0xFFFFFFFF used_pages 1 + !
 

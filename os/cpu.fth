@@ -1,22 +1,29 @@
 struct Cpu
-    cell id
+    \ Хранит состояние процессора и его планировщика.
+    cell id \ Идентификатор процессора
 
-    cell curr
-    cell scheduler_ctx
-    cell runqueue
+    cell curr \ Текущий процесс
+    cell scheduler_ctx \ Контекст планировщика
+    cell runqueue \ Очередь готовых процессов
 
-    cell preempt_count
-    cell irq_depth
+    cell preempt_count \ Глубина запрета вытеснения
+    cell irq_depth \ Глубина вложенных прерываний
 
-    cell ticks
-    cell online
+    cell ticks \ Число тиков процессора
+    cell online \ Признак готовности к работе
 endstruct
 
 : cpuid ( -- id )
+    \ Не реализовано. Возвращает идентификатор текущего процессора.
+    \ Пример: cpu.cpuid
 ;
 
 : mycpu ( -- cpu )
+    \ Не реализовано. Возвращает указатель на описание текущего процессора.
+    \ Пример: cpu.mycpu
 ;
 
 : myproc ( -- proc )
+    \ Не реализовано. Возвращает указатель на процесс, который выполняет процессор.
+    \ Пример: cpu.myproc
 ;

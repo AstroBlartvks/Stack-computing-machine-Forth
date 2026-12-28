@@ -1,4 +1,6 @@
 [![RTL Tests](https://github.com/AstroBlartvks/Stack-computing-machine-Forth/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/AstroBlartvks/Stack-computing-machine-Forth/actions/workflows/ci.yml)
+[![Forth Lint](https://github.com/AstroBlartvks/Stack-computing-machine-Forth/actions/workflows/forth-lint.yml/badge.svg?branch=develop)](https://github.com/AstroBlartvks/Stack-computing-machine-Forth/actions/workflows/forth-lint.yml)
+[![ForthDoc](https://github.com/AstroBlartvks/Stack-computing-machine-Forth/actions/workflows/forthdoc.yml/badge.svg?branch=develop)](https://github.com/AstroBlartvks/Stack-computing-machine-Forth/actions/workflows/forthdoc.yml)
 
 Релиз версии 0.1.0 - 21.12.2026
 На квартусе имплементацию для Cyclone IV FPGA - 21.12.2026
@@ -293,6 +295,23 @@ TLB и MMU. Процессор предназначен для запуска н
 - [ ] Результаты синтеза и тестирования
 - [ ] Указание используемых сторонних библиотек и лицензий
 
+## Справочник ОС Forth32
+
+[ForthDoc на GitHub Pages](https://astroblartvks.github.io/Stack-computing-machine-Forth/) содержит описания слов из `os/` и вложенных каталогов.
+Для локальной генерации выполните из корня проекта с Python 3.12:
+
+```bash
+python tools/forthdoc os -o build/forthdoc/index.html
+```
+
+Откройте `build/forthdoc/index.html` в браузере. Описания и примеры ForthDoc
+берёт из двух строк комментариев после сигнатуры слова.
+
+При push в `develop` и `main`, при pull request и ручном запуске ForthDoc
+проверяет генератор и собирает справочник из исходников текущего запуска.
+HTML доступен в разделе **Artifacts** под именем `forthdoc`.
+GitHub Pages обновляется только при push в `develop` или ручном запуске из `develop`.
+
 ## Линтер и форматирование
 
 Проект использует CSA Forth. Требуется Node.js 18+.
@@ -306,6 +325,12 @@ node tools/csa-forth/cli.js --fail-on-stubs os # Запрет заглушек
 ```
 
 Вместо `os` можно указать отдельный `.fth` файл.
+
+Для проверки форматирования из корня проекта выполните
+`node tools/csa-forth/cli.js --check-format os`. В GitHub Actions Forth Lint
+запускает обе проверки на Node.js 22, даже если форматирование не прошло.
+Ошибки форматирования и линтера приводят к сбою проверки. Предупреждения
+и подсказки, включая W009 для заглушек, остаются в журнале.
 
 ### VS Code
 

@@ -33,3 +33,7 @@ errors.log
 #draw io
 .$scheme.drawio.bkp
 .$scheme.drawio.dtmp
+
+# ForthDoc
+/build/forthdoc/
+/tools/forthdoc/build/

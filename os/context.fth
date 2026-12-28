@@ -1,21 +1,22 @@
 #include "constants.fth"
 
-#define CTX_NONE 0xFFFFFFFF
+#define CTX_NONE 0xFFFFFFFF \ Обозначает отсутствие аппаратного банка.
 
 struct Context
-    cell id
-    cell owner
-    cell saved
-    cell buffer
-    cell last_used
+    \ Связывает контекст с аппаратным банком и копией в памяти.
+    cell id \ Номер банка или CTX_NONE после выгрузки
+    cell owner \ Владелец контекста
+    cell saved \ Признак сохранённой копии в памяти
+    cell buffer \ Словный адрес буфера на 528 слов
+    cell last_used \ Номер последнего переключения на этот контекст
 endstruct
 
-variable ctx_bitmap
-variable ctx_table 4 allot
-variable ctx_ticks
+variable ctx_bitmap \ Маска занятых банков. Бит 0 закреплён за ядром.
+variable ctx_table 4 allot \ Указатели на контексты по номерам банков. Ноль означает пустую запись.
+variable ctx_ticks \ Счётчик успешных переключений для выбора банка на выгрузку.
 
 : init ( -- )
-    \ Сбрасывает таблицу и счётчик переключений. Банк 0 оставляет ядру.
+    \ Сбрасывает таблицу и счётчик переключений. Резервирует банк 0 для ядра.
     \ Пример: context.init
     1 ctx_bitmap !
     0 ctx_ticks !
@@ -31,33 +32,33 @@ variable ctx_ticks
 ;
 
 : current ( -- id )
-    \ Возвращает номер банка, выбранного в MCTX.
+    \ Возвращает номер пользовательского банка из MCTX.
     \ Пример: context.current . cr
     constants.MCTX @
 ;
 
 : select ( id -- )
-    \ Записывает номер банка в MCTX.
-    \ Пример: 2 context.select
+    \ Выбирает банк 1, 2 или 3 для пользовательского режима. Ядро работает в банке 0.
+    \ Пример: id context.select
     constants.MCTX !
 ;
 
 : read ( id reg -- value )
-    \ Читает слово по смещению reg в банке id.
-    \ Пример: 2 constants.CTX_PC context.read . cr
+    \ Читает слово по смещению reg в банке id. При ошибке возвращает 0 и устанавливает CTX_ERROR.
+    \ Пример: id constants.CTX_PC context.read . cr
     swap constants.CTX_SHIFT << + constants.CTX_ADDR !
     constants.CTX_DATA @
 ;
 
 : write ( value id reg -- )
-    \ Записывает value по смещению reg в банке id.
-    \ Пример: 4096 2 constants.CTX_PC context.write
+    \ Пишет слово по смещению reg в банке id. При ошибке доступа аппаратура ставит CTX_ERROR.
+    \ Пример: resume_pc id constants.CTX_PC context.write
     swap constants.CTX_SHIFT << + constants.CTX_ADDR ! constants.CTX_DATA !
 ;
 
 : clear ( id -- )
-    \ Обнуляет регистры с 0 по 10. Память стеков не очищает.
-    \ Пример: 2 context.clear
+    \ Обнуляет регистры банка с 0 по 10, сохраняя содержимое памяти стеков.
+    \ Пример: id context.clear
     0
     begin dup 11 < while
         2dup 0 rot rot write
@@ -66,8 +67,8 @@ variable ctx_ticks
     drop drop
 ;
 
-: alloc ( -- id-or-NONE )
-    \ Занимает первый свободный банк и возвращает его номер или CTX_NONE.
+: alloc ( -- id-or-CTX_NONE )
+    \ Занимает первый свободный пользовательский банк. Если свободных банков нет, возвращает CTX_NONE.
     \ Пример: context.alloc . cr
     1
     begin
@@ -84,16 +85,16 @@ variable ctx_ticks
 ;
 
 : release ( id -- )
-    \ Обнуляет регистры и освобождает банк в ctx_bitmap. Запись в ctx_table оставляет.
-    \ Пример: 2 context.release
+    \ Обнуляет регистры и снимает бит занятости банка. Сохраняет запись в ctx_table.
+    \ Пример: id context.release
     dup 0= over constants.CTX_COUNT >= or
     if drop exit then
 
     dup clear 1 swap << invert ctx_bitmap @ and ctx_bitmap !
 ;
 
-: find_free ( -- id )
-    \ Возвращает номер свободного банка или CTX_NONE. Банк не занимает.
+: find_free ( -- id-or-CTX_NONE )
+    \ Ищет свободный банк без резервирования. Возвращает CTX_NONE, если все заняты.
     \ Пример: context.find_free . cr
     1
     begin
@@ -111,32 +112,32 @@ variable ctx_ticks
 \ Работа с аппаратными стеками
 
 : dstack_read ( id index -- value )
-    \ Читает ячейку стека данных по индексу от 0 до 255 без изменения DSP.
-    \ Пример: 2 5 context.dstack_read . cr
+    \ Читает ячейку стека данных по индексу 0..255 без изменения DSP. За пределами текущей глубины возвращает 0.
+    \ Пример: id 5 context.dstack_read . cr
     constants.CTX_DSTACK + read
 ;
 
 : dstack_write ( value id index -- )
-    \ Записывает значение в ячейку стека данных без изменения DSP.
-    \ Пример: 42 2 5 context.dstack_write
+    \ Записывает ячейку стека данных без изменения DSP.
+    \ Пример: value id 5 context.dstack_write
     constants.CTX_DSTACK + write
 ;
 
 : rstack_read ( id index -- value )
-    \ Читает ячейку стека возвратов по индексу от 0 до 255 без изменения RSP.
-    \ Пример: 2 10 context.rstack_read . cr
+    \ Читает ячейку стека возвратов по индексу 0..255 без изменения RSP. За пределами текущей глубины возвращает 0.
+    \ Пример: id 10 context.rstack_read . cr
     constants.CTX_RSTACK + read
 ;
 
 : rstack_write ( value id index -- )
-    \ Записывает значение в ячейку стека возвратов без изменения RSP.
-    \ Пример: 1337 2 10 context.rstack_write
+    \ Записывает ячейку стека возвратов без изменения RSP.
+    \ Пример: value id 10 context.rstack_write
     constants.CTX_RSTACK + write
 ;
 
 : save_regs ( id buffer -- )
-    \ Копирует 11 регистров банка в начало буфера.
-    \ Пример: 2 buf context.save_regs
+    \ Копирует 11 регистров банка в начало буфера по словному адресу buffer.
+    \ Пример: id buf context.save_regs
     0
     begin
         dup 11 <
@@ -152,8 +153,8 @@ variable ctx_ticks
 ;
 
 : restore_regs ( buffer id -- )
-    \ Загружает 11 регистров из начала буфера в указанный банк.
-    \ Пример: buf 2 context.restore_regs
+    \ Загружает 11 регистров банка из начала буфера.
+    \ Пример: buf id context.restore_regs
     0
     begin
         dup 11 <
@@ -169,8 +170,8 @@ variable ctx_ticks
 ;
 
 : save_stacks ( id buffer -- )
-    \ Копирует оба стека в буфер, начиная со смещения 16 слов.
-    \ Пример: 2 buf context.save_stacks
+    \ Копирует оба стека в буфер со смещения 16 слов.
+    \ Пример: id buf context.save_stacks
     constants.CTX_DSTACK
     begin
         dup constants.CTX_WORDS <
@@ -186,8 +187,8 @@ variable ctx_ticks
 ;
 
 : restore_stacks ( buffer id -- )
-    \ Восстанавливает оба стека из буфера. Регистры DSP и RSP не меняет.
-    \ Пример: buf 2 context.restore_stacks
+    \ Восстанавливает оба стека из буфера, сохраняя значения DSP и RSP.
+    \ Пример: buf id context.restore_stacks
     constants.CTX_DSTACK
     begin
         dup constants.CTX_WORDS <
@@ -203,8 +204,8 @@ variable ctx_ticks
 ;
 
 : save ( id buffer -- success )
-    \ Сохраняет регистры и оба стека в буфер на 528 слов. Банк остаётся занят.
-    \ Пример: 2 buf context.save if ." saved" then
+    \ Сохраняет регистры и стеки в буфер на 528 слов. Банк остаётся занят. При ошибке возвращает 0.
+    \ Пример: id buf context.save . cr
     over 0 <=
     if drop drop 0 exit then
 
@@ -221,8 +222,8 @@ variable ctx_ticks
 ;
 
 : restore ( buffer id -- success )
-    \ Восстанавливает стеки и регистры из буфера в указанный банк. Возвращает флаг успеха.
-    \ Пример: buf 2 context.restore if ." restored" then
+    \ Восстанавливает стеки и регистры из буфера на 528 слов. При ошибке возвращает 0.
+    \ Пример: buf id context.restore . cr
     dup 0 <=
     if drop drop 0 exit then
 
@@ -240,11 +241,11 @@ variable ctx_ticks
 
 \ Управление резидентностью контекста
 
-variable victim_id
-variable victim_time
+variable victim_id \ Номер кандидата на выгрузку или CTX_NONE.
+variable victim_time \ Наименьшая метка последнего запуска среди кандидатов на выгрузку.
 
-: find_victim ( -- id )
-    \ Ищет банк с буфером, который дольше всех не выбирали. Пропускает текущий банк и ядро.
+: find_victim ( -- id-or-CTX_NONE )
+    \ Ищет пользовательский банк с буфером и наименьшей меткой, пропуская текущий. При отказе возвращает CTX_NONE.
     \ Пример: context.find_victim . cr
     CTX_NONE victim_id !
     0x7FFFFFFF victim_time !
@@ -277,8 +278,8 @@ variable victim_time
 ;
 
 : unload ( ctx -- success )
-    \ Сохраняет контекст в его буфер и освобождает банк. Текущий банк выгрузить нельзя.
-    \ Пример: ctx_a context.unload if ." unloaded" then
+    \ Сохраняет контекст и освобождает его банк. Для уже выгруженного возвращает 1, для текущего 0.
+    \ Пример: ctx_a context.unload . cr
     dup 0= if drop 0 exit then
 
     assign Context c
@@ -307,8 +308,8 @@ variable victim_time
 ;
 
 : load ( ctx -- success )
-    \ Проверяет банк контекста или загружает его из буфера. При нехватке банков вытесняет другой контекст.
-    \ Пример: ctx_a context.load if ." loaded" then
+    \ Проверяет привязку или загружает контекст из буфера, при необходимости вытесняя другой. При отказе возвращает 0.
+    \ Пример: ctx_a context.load . cr
     dup 0= if drop 0 exit then
 
     assign Context c
@@ -358,8 +359,8 @@ variable victim_time
 ;
 
 : switch_to ( ctx -- success )
-    \ Выбирает контекст для выполнения. При необходимости загружает его из RAM.
-    \ Пример: ctx_b context.switch_to drop
+    \ Загружает контекст, обновляет метку использования и записывает номер банка в MCTX. При отказе возвращает 0.
+    \ Пример: ctx_b context.switch_to . cr
 
     dup ensure_resident
 
@@ -378,8 +379,8 @@ variable victim_time
     1
 ;
 
-: ensure_resident ( ctx -- id-or-NONE )
-    \ Возвращает банк контекста. Если он выгружен, восстанавливает его из RAM.
+: ensure_resident ( ctx -- id-or-CTX_NONE )
+    \ Возвращает номер банка, загружая контекст из памяти при необходимости. При ошибке возвращает CTX_NONE.
     \ Пример: ctx_a context.ensure_resident . cr
 
     dup 0= if drop CTX_NONE exit then
@@ -393,14 +394,14 @@ variable victim_time
 ;
 
 : current_ctx ( -- ctx-or-0 )
-    \ Возвращает указатель на контекст выбранного банка.
+    \ Возвращает указатель из таблицы выбранного банка или 0 для пустой записи.
     \ Пример: context.current_ctx . cr
 
     current ctx_table + @
 ;
 
 : is_resident ( ctx -- flag )
-    \ Проверяет, занимает ли контекст аппаратный банк.
+    \ Проверяет номер банка и обратную ссылку на контекст в таблице. Для нулевого указателя возвращает 0.
     \ Пример: ctx_a context.is_resident . cr
 
     dup 0= if exit then
