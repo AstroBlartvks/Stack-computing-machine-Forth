@@ -5,6 +5,7 @@
 
 #include "vm.fth"
 #include "timer.fth"
+#include "sched.fth"
 
 variable ticks \ Число прерываний таймера после trap.init. Счётчик растёт на единицу за вызов обработчика.
 variable calls \ Счётчик ecall из пользовательского и машинного режимов. trap.init обнуляет его вместе со счётчиком тиков.
@@ -14,6 +15,13 @@ variable calls \ Счётчик ecall из пользовательского и
     \ Пример: trap.handle_timer
     ticks @ 1 + ticks !
     timer.rearm
+
+    sched.scheduler_tick
+
+    sched.need_resched
+    if
+        sched.schedule
+    then
 ;
 
 : handle_ecall ( -- )
