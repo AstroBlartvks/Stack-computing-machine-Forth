@@ -612,7 +612,7 @@ PgTBL fault_root \ Корень из PTBR для обработки текуще
     dup DEMAND_START < over DEMAND_END >= or if drop fault_stop then
     constants.PAGE_BASE_MASK and
     fault_root swap \ root va
-    over over walk if drop drop fault_stop then
+    2dup walk if drop drop fault_stop then
 
     allocate_page dup 0= if drop drop drop fault_stop then
     dup clear_page
@@ -637,7 +637,7 @@ variable releasing \ Режим обхода дерева. Значение 0 з
         dup 64 + swap
 
         begin
-            over over >
+            2dup >
         while
             dup @ dup if
 
