@@ -8,6 +8,7 @@
 #include "constants.fth"
 
 variable used_pages 1026 allot \ Карта занятости кадров. Единица отмечает занятый кадр. Первые 64 бита резервируют встроенную память.
+variable frame_start \ Первый кадр за образом ядра.
 variable using_pt \ Ячейка для признака использования таблиц страниц. Код vm к ней не обращается.
 
 : clear_page ( addr -- )
@@ -37,7 +38,7 @@ variable available \ Счётчик свободных кадров SDRAM. Вы�
 : frame_ok ( pa -- flag )
     \ Проверяет, что pa указывает на первое слово страницы SDRAM. Для адреса внутри страницы возвращает 0.
     \ Пример: pa vm.frame_ok . cr
-    dup constants.SDRAM_BASE >=
+    dup frame_start @ >=
     over constants.SDRAM_END <= and
     swap 63 and 0= and
 ;
@@ -1015,28 +1016,29 @@ variable rg_i \ Индекс проверяемой страницы. При о�
 PgTBL root \ Основной дескриптор дерева страниц. При инициализации получает собственный пустой корень.
 PgTBL other \ Дополнительный дескриптор с отдельным корнем для независимых отображений.
 
-: init ( -- )
-    \ Резервирует встроенную память, создаёт таблицы root и other, выводит их адреса в словах и готовит кучу.
-    \ Пример: vm.init
-    0xFFFFFFFF used_pages !
-    0xFFFFFFFF used_pages 1 + !
-
-    2
-    begin
-        dup 1026 <
-    while
-        0 over used_pages + !
+: init_image ( words -- )
+    \ Резервирует память под образ с адреса 0 с шагом в 32 страницы.
+    \ Пример: 12288 vm.init_image
+    dup 0 < over constants.SDRAM_END 2048 - > or if drop halt then
+    dup constants.SDRAM_BASE < if drop constants.SDRAM_BASE then
+    2047 + 11 >> dup 11 << frame_start !
+    0
+    begin dup 1026 < while
+        2dup > if 0xFFFFFFFF else 0 then
+        over used_pages + !
         1 +
     repeat
     drop
-
-    constants.SDRAM_PAGES available !
-
-    root create_page_table drop
-    other create_page_table drop
-
+    2 - 5 << constants.SDRAM_PAGES swap - available !
+    root create_page_table 0= if halt then
+    other create_page_table 0= if halt then
     ." root: " root.addr @ . cr
     ." other: " other.addr @ . cr
-
     heap_init
+;
+
+: init ( -- )
+    \ Обычная загрузка из встроенной памяти.
+    \ Пример: vm.init
+    constants.BRAM_WORDS init_image
 ;
