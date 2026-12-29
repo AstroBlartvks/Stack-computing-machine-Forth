@@ -31,6 +31,8 @@ struct Proc
     cell state \ Состояние жизненного цикла
     cell flags \ Битовая маска признаков процесса
 
+    cell entry \ Точка входа программы
+
     \ Родственные процессы
     cell parent \ Указатель на родительский процесс
     cell children \ Список дочерних процессов
@@ -79,10 +81,37 @@ struct Proc
     cell run_prev \ Предыдущий процесс в очереди выполнения
 endstruct
 
+struct Frame
+    cell pa
+    cell link
+endstruct
+
+: alloc_page ( proc -- pa )
+    \ Выделяет чистую страницу процесса.
+    \ Пример: proc_a process.alloc_page
+    assign Proc p
+
+    Frame.size vm.malloc
+    dup 0= if exit then
+
+    vm.allocate_page
+    dup 0= if
+        swap vm.free exit
+    then
+
+    dup vm.clear_page
+    over Frame.pa !
+
+    p.pages @ over Frame.link !
+    dup p.pages !
+
+    Frame.pa @
+;
+
 : init ( -- )
     \ Инициализирует общий список процессов.
     \ Пример: process.init
-    0 next_pid !
+    1 next_pid !
     0 proc_head !
     0 proc_tail !
     0 proc_count !
@@ -212,12 +241,9 @@ endstruct
 ;
 
 : create ( entry name -- proc )
-    \ Создаёт процесс с заданной точкой входа и именем.
+    \ Создаёт процесс из встроенной программы.
     \ Пример: ' task_a S" task_a" process.create
-
-    allocproc
-
-    dup 0= if
+    allocproc dup 0= if
         drop drop drop 0 exit
     then
 
@@ -225,142 +251,123 @@ endstruct
 
     p.name !
 
-    \ ещесделать
-    \ 1. Создание адресного пространства
-    \ 2. Инициализация PC, PTBR, MSTATUS
-    \ 3. Регистрация процесса
+    p prepare 0= if
+        p discard
+        0 exit
+    then
 
-    drop \ Временно убираем entry
+    current p.parent !
+    getpid p.ppid !
+
+    sched.DEFAULT_SLICE p.timeslice !
+    sched.DEFAULT_PRIO p.priority !
+
+    RUNNABLE p.state !
 
     p
 ;
 
-: userinit ( -- )
-    \ Не реализовано. Готовит первый пользовательский процесс.
-    \ Пример: process.userinit
+: first_task ( -- )
+    \ Тестовый пользовательский процесс.
+    \ Пример: process.first_task
+    begin
+        1
+    while
+    repeat
 ;
 
-\ Поиск процессов
+: userinit ( -- )
+    \ Создаёт первый пользовательский процесс.
+    \ Пример: process.userinit
+    initproc @ if exit then
+
+    ' first_task S" init" create initproc !
+;
 
 : current ( -- proc )
-    \ Не реализовано. Возвращает дескриптор выполняемого процесса.
+    \ Возвращает текущий процесс.
     \ Пример: process.current
+    sched.rq.curr @
 ;
 
 : find ( pid -- proc )
-    \ Не реализовано. Ищет дескриптор процесса по PID.
-    \ Пример: pid process.find
+    \ Ищет процесс по PID. При отсутствии возвращает 0.
+    \ Пример: 2 process.find
+    proc_head @
+
+    begin dup while
+        2dup Proc.pid @ = if
+            swap drop exit
+        then
+
+        Proc.next @
+    repeat
+
+    swap drop
 ;
 
 : getpid ( -- pid )
-    \ Не реализовано. Возвращает PID текущего процесса.
+    \ Возвращает PID текущего процесса.
     \ Пример: process.getpid
+    current dup if Proc.pid @ then
 ;
 
 : getppid ( -- pid )
-    \ Не реализовано. Возвращает PID родителя текущего процесса.
+    \ Возвращает PID родительского процесса.
     \ Пример: process.getppid
+    current dup if Proc.ppid @ then
 ;
-
-\ Жизненный цикл
-
-: fork ( -- pid )
-    \ Не реализовано. Создаёт дочерний процесс и возвращает PID.
-    \ Пример: process.fork
-;
-
-: exec ( path argv -- status )
-    \ Не реализовано. Заменяет образ процесса программой по указанному пути с аргументами argv.
-    \ Пример: path argv process.exec
-;
-
-: do_exit ( status -- )
-    \ Не реализовано. Завершает текущий процесс с указанным кодом.
-    \ Пример: status process.do_exit
-;
-
-: wait ( status_ptr -- pid )
-    \ Не реализовано. Ждёт завершения дочернего процесса и передаёт его статус по указателю.
-    \ Пример: status_ptr process.wait
-;
-
-: waitpid ( pid status_ptr options -- pid )
-    \ Не реализовано. Ожидает дочерний процесс с учётом параметров ожидания и возвращает PID завершившегося процесса.
-    \ Пример: pid status_ptr options process.waitpid
-;
-
-: kill ( pid -- status )
-    \ Не реализовано. Запрашивает завершение процесса по PID.
-    \ Пример: pid process.kill
-;
-
-: reparent ( proc -- )
-    \ Не реализовано. Назначает нового родителя дочерним процессам указанного процесса.
-    \ Пример: proc_a process.reparent
-;
-
-\ Управление состоянием
 
 : set_state ( state proc -- )
-    \ Не реализовано. Устанавливает состояние процесса.
-    \ Пример: process.RUNNABLE proc_a process.set_state
+    Proc.state !
 ;
 
 : get_state ( proc -- state )
-    \ Не реализовано. Возвращает состояние процесса.
-    \ Пример: proc_a process.get_state
+    Proc.state @
 ;
 
 : set_killed ( proc -- )
-    \ Не реализовано. Помечает процесс для завершения.
-    \ Пример: proc_a process.set_killed
+    1 swap Proc.killed !
 ;
 
 : is_killed ( proc -- flag )
-    \ Не реализовано. Проверяет, запрошено ли завершение процесса.
-    \ Пример: proc_a process.is_killed
+    Proc.killed @
 ;
-
-\ Управление памятью процесса
 
 : proc_pagetable ( proc -- pagetable )
-    \ Не реализовано. Возвращает таблицу страниц процесса.
-    \ Пример: proc_a process.proc_pagetable
+    Proc.pagetable @
 ;
 
-: free_pagetable ( proc -- )
-    \ Не реализовано. Освобождает таблицу страниц процесса.
-    \ Пример: proc_a process.free_pagetable
+: kill ( pid -- status )
+    \ Запрашивает завершение процесса.
+    \ Пример: 2 process.kill
+    find dup 0= if
+        drop -1 exit
+    then
+
+    dup initproc @ =
+    over get_state ZOMBIE = or
+    if
+        drop -1 exit
+    then
+
+    set_killed
+    0
 ;
 
 : growproc ( size -- status )
-    \ Не реализовано. Изменяет размер адресного пространства текущего процесса.
-    \ Пример: size process.growproc
+    current dup 0= if
+        drop drop -1 exit
+    then
+
+    resize
 ;
 
 : sbrk ( size -- old_brk )
-    \ Не реализовано. Сдвигает границу кучи и возвращает её прежнее значение.
-    \ Пример: size process.sbrk
-;
+    current dup 0= if
+        drop drop -1 exit
+    then
 
-: alloc_page ( proc -- pa )
-    \ Не реализовано. Выделяет процессу страницу и возвращает физический адрес.
-    \ Пример: proc_a process.alloc_page
-;
-
-: release_pages ( proc -- )
-    \ Не реализовано. Освобождает страницы процесса.
-    \ Пример: proc_a process.release_pages
-;
-
-\ Диагностика
-
-: dump ( proc -- )
-    \ Не реализовано. Выводит сведения об одном процессе.
-    \ Пример: proc_a process.dump
-;
-
-: procdump ( -- )
-    \ Не реализовано. Выводит сведения о процессах системы.
-    \ Пример: process.procdump
+    Proc.brk @ swap growproc
+    if drop -1 then
 ;

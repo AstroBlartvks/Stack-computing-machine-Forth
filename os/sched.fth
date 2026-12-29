@@ -1,3 +1,5 @@
+#include "process.fth"
+
 #define SCHED_NORMAL 0 \ Обычный режим планирования.
 #define SCHED_FIFO   1 \ Обслуживание в порядке поступления.
 #define SCHED_RR     2 \ Циклическая выдача квантов времени.
@@ -26,15 +28,32 @@ endstruct
 RunQueue rq \ Очередь готовых задач планировщика.
 
 : init ( -- )
-    \ Не реализовано. Готовит очередь выполнения и счётчики планировщика.
+    \ Готовит очередь выполнения и счётчики планировщика.
     \ Пример: sched.init
+    9
+    begin
+        1 - dup 0
+        >
+    while
+        dup 2 << rq + 0 swap !
+    repeat
+    drop
+    SCHED_IDLE rq.idle !
 ;
 
 \ Работа с очередью
 
 : enqueue_task ( proc -- )
-    \ Не реализовано. Добавляет процесс в очередь готовых задач.
+    \ Добавляет процесс в очередь готовых задач.
     \ Пример: proc_a sched.enqueue_task
+    assign process.Proc proc
+    rq.tail @
+    dup 0 = if
+        rq.head proc !
+        rq.tail proc !
+    then
+    assign process.Proc tail_proc
+    tail_proc.run_next proc !
 ;
 
 : dequeue_task ( proc -- )
