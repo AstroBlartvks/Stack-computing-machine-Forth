@@ -240,3 +240,36 @@ variable depth
     process.SLEEPING p process.set_state
     idle
 ;
+
+: prepare_return ( -- )
+    \ Восстанавливает регистры выбранного процесса перед mret.
+    \ Пример: sched.prepare_return
+
+    process.current
+
+    dup 0= if
+        ." NO TASK" cr
+        halt
+    then
+
+    process.Proc.ctx @
+    context.Context.id @
+
+    dup context.current <> if
+        ." BAD BANK" cr
+        halt
+    then
+
+    dup constants.CTX_PC context.read
+    mepc csr!
+
+    dup constants.CTX_PTBR context.read
+    ptbr csr!
+
+    dup constants.CTX_MSCRATCH context.read
+    mscratch csr!
+
+    constants.CTX_MSTATUS context.read
+    constants.MSTATUS_MPP invert and
+    mstatus csr!
+;

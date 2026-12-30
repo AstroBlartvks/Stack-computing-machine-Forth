@@ -11,6 +11,11 @@
 variable ticks \ Число прерываний таймера после trap.init. Счётчик растёт на единицу за вызов обработчика.
 variable calls \ Счётчик ecall из пользовательского и машинного режимов. trap.init обнуляет его вместе со счётчиком тиков.
 
+syscall.SysCallArgs request
+
+variable user_va
+variable turns
+
 : handle_timer ( -- )
     \ Увеличивает ticks на единицу и через timer.rearm назначает следующий тик от текущего времени.
     \ Пример: trap.handle_timer
@@ -26,14 +31,72 @@ variable calls \ Счётчик ecall из пользовательского и
 ;
 
 : handle_ecall ( -- )
-    \ Учитывает ecall из обоих режимов и сдвигает mepc на одно слово. После mret выполняется следующая команда.
-    \ Пример: trap.handle_ecall
+    \ Принимает структуру системного вызова из пользовательской памяти.
+    \ Пример: handle_ecall
     calls @ 1 + calls !
-    mepc csr@ 1 + mepc csr!
+
+    context.current constants.CTX_DSP context.read
+    0= if halt then
 
     context.current constants.CTX_TOS context.read
+
+    dup 3 and if
+        ." BAD PTR" cr
+        halt
+    then
+
+    2 >> user_va !
+
+    process.current process.proc_pagetable
+    user_va @
+    request 2 >>
+    syscall.SysCallArgs.size 2 >>
+
+    vm.copy_from_user 0= if
+        ." BAD READ" cr
+        halt
+    then
+
     context.current context.drop_tos
-    syscall.syscall_handler
+    request syscall.syscall_handler
+
+    process.current process.proc_pagetable
+    user_va @ 7 +
+    request.result
+    1
+
+    vm.copy_to_user 0= if
+        ." BAD WRITE" cr
+        halt
+    then
+
+    request.syscall @ constants.SYSCALL_YIELD = if
+        process.getpid . 32 emit
+        request.arg0 @ . cr
+        turns @ 1 and 1 +
+        process.getpid <> if
+            ." BAD PID" cr
+            halt
+        then
+
+        turns @ 1 >> 10 *
+        process.getpid +
+        request.arg0 @ <> if
+            ." BAD SUM" cr
+            halt
+        then
+
+        turns @ 1 + dup turns !
+
+        6 = if
+            ." PASS" cr
+            halt
+        then
+    then
+
+    sched.need_resched if
+        sched.schedule
+    then
 ;
 
 : handle_illegal_instruction ( -- )
@@ -55,9 +118,10 @@ variable calls \ Счётчик ecall из пользовательского и
         mret
     then
 
-    dup 8 = over 11 = or if
+    dup 8 = if
         drop
         handle_ecall
+        sched.prepare_return
         mret
     then
 
@@ -86,6 +150,7 @@ variable calls \ Счётчик ecall из пользовательского и
 
     0 ticks !
     0 calls !
+    0 turns !
 
     ' trap_handler mtvec csr!
 ;

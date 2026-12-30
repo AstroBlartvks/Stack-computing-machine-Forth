@@ -57,20 +57,26 @@ variable ctx_ticks \ Счётчик успешных переключений д
 ;
 
 : drop_tos ( id -- )
-    \ Дропает TOS в банке по id, в том числе и id=0
+    \ Удаляет верхнюю ячейку стека пользовательского контекста.
     \ Пример: 2 drop_tos
-    dup constants.CTX_NOS read
-    over constants.CTX_TOS
-    write
+    dup 0 <= over constants.CTX_COUNT >= or
+    if drop exit then
 
-    dup constants.CTX_DSP read dup >r 1 -
-    over constants.CTX_DSP
-    write
+    dup constants.CTX_DSP read
+    dup 0= if
+        drop drop exit
+    then
+    >r
+    r@ 1 > if
+        dup constants.CTX_NOS read
+    else 0 then
 
-    r> over swap read
-    over constants.CTX_NOS
-    write
-    drop
+    over constants.CTX_TOS write
+    r@ 2 > if
+        dup r@ 1 - constants.CTX_DSTACK + read
+    else 0 then
+    over constants.CTX_NOS write
+    r> 1 - swap constants.CTX_DSP write
 ;
 
 : clear ( id -- )
