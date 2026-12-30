@@ -122,4 +122,11 @@
 #define HEAP_BASE 0x200000
 #define HEAP_END  0x210000
 
-#define SYSCALL_EXIT 1
+#define SYSCALL_EXIT   1 \ Завершение текущего процесса
+#define SYSCALL_WRITE  2 \ Запись данных в файл или устройство
+#define SYSCALL_READ   3 \ Чтение данных из файла или устройства
+#define SYSCALL_GETPID 4 \ Получение PID текущего процесса
+#define SYSCALL_FORK   5 \ Создание дочернего процесса
+#define SYSCALL_WAIT   6 \ Ожидание завершения дочернего процесса
+#define SYSCALL_SBRK   7 \ Изменение границы динамической памяти
+#define SYSCALL_YIELD  8 \ Добровольная передача управления планировщику

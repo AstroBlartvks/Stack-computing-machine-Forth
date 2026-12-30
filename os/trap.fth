@@ -30,7 +30,10 @@ variable calls \ Счётчик ecall из пользовательского и
     \ Пример: trap.handle_ecall
     calls @ 1 + calls !
     mepc csr@ 1 + mepc csr!
-    \ syscall.syscall_handler
+
+    context.current constants.CTX_TOS context.read
+    context.current context.drop_tos
+    syscall.syscall_handler
 ;
 
 : handle_illegal_instruction ( -- )
@@ -42,7 +45,7 @@ variable calls \ Счётчик ecall из пользовательского и
 ;
 
 : trap_handler ( -- )
-    \ Выбирает обработчик по mcause и возвращается через mret. Для неизвестной причины печатает код и останавливает процессор.
+    \ Выбирает обработчик по mcause, если ecall, то вытаскивает  и возвращается через mret. Для неизвестной причины печатает код и останавливает процессор.
     \ Пример: ' trap.trap_handler mtvec csr!
     mcause csr@
 
