@@ -14,31 +14,35 @@ variable calls \ Счётчик ecall из пользовательского и
 syscall.SysCallArgs request
 
 variable user_va
-variable turns
+variable caller_pid
+variable caller_root
 
 : handle_timer ( -- )
-    \ Увеличивает ticks на единицу и через timer.rearm назначает следующий тик от текущего времени.
+    \ Учитывает тик и при необходимости переключает процесс.
     \ Пример: trap.handle_timer
     ticks @ 1 + ticks !
-    timer.rearm
 
+    sched.poll_uart
     sched.scheduler_tick
 
-    sched.need_resched
-    if
+    sched.need_resched if
         sched.schedule
     then
+
+    sched.arm
 ;
 
 : handle_ecall ( -- )
-    \ Принимает структуру системного вызова из пользовательской памяти.
-    \ Пример: handle_ecall
+    \ Обрабатывает системный вызов и при необходимости блокирует процесс.
+    \ Пример: trap.handle_ecall
     calls @ 1 + calls !
-
     context.current constants.CTX_DSP context.read
-    0= if halt then
 
-    context.current constants.CTX_TOS context.read
+    0= if
+        halt
+    then
+
+    context.current constants.CTX_TOS context.read ( as args_ptr )
 
     dup 3 and if
         ." BAD PTR" cr
@@ -47,7 +51,10 @@ variable turns
 
     2 >> user_va !
 
+    process.getpid caller_pid !
     process.current process.proc_pagetable
+    dup caller_root !
+
     user_va @
     request 2 >>
     syscall.SysCallArgs.size 2 >>
@@ -57,41 +64,28 @@ variable turns
         halt
     then
 
-    context.current context.drop_tos
     request syscall.syscall_handler
 
-    process.current process.proc_pagetable
-    user_va @ 7 +
-    request.result
-    1
+    syscall.restart @ if
+        context.current constants.CTX_PC context.read
+        1 -
+        context.current constants.CTX_PC context.write
 
-    vm.copy_to_user 0= if
-        ." BAD WRITE" cr
-        halt
-    then
+    else
+        context.current context.drop_tos
+        caller_root @
 
-    request.syscall @ constants.SYSCALL_YIELD = if
-        process.getpid . 32 emit
-        request.arg0 @ . cr
-        turns @ 1 and 1 +
-        process.getpid <> if
-            ." BAD PID" cr
+        user_va @
+        syscall.SysCallArgs.result.offset 2 >> +
+
+        request.result
+        1
+
+        vm.copy_to_user 0= if
+            ." BAD WRITE" cr
             halt
         then
 
-        turns @ 1 >> 10 *
-        process.getpid +
-        request.arg0 @ <> if
-            ." BAD SUM" cr
-            halt
-        then
-
-        turns @ 1 + dup turns !
-
-        6 = if
-            ." PASS" cr
-            halt
-        then
     then
 
     sched.need_resched if
@@ -107,33 +101,53 @@ variable turns
     halt
 ;
 
+: dispatch ( -- )
+    \ Выбирает обработчик таймера или системного вызова.
+    \ Пример: trap.dispatch
+    mcause csr@
+
+    dup constants.CAUSE_TIMER = if
+        drop
+        handle_timer
+        exit
+    then
+
+    dup constants.CAUSE_ECALL_USER = if
+        drop
+        handle_ecall
+        exit
+    then
+
+    ." BAD CAUSE " . cr
+    halt
+;
+
 : trap_handler ( -- )
-    \ Выбирает обработчик по mcause, если ecall, то вытаскивает  и возвращается через mret. Для неизвестной причины печатает код и останавливает процессор.
+    \ Обрабатывает прерывания и исключения процессора.
     \ Пример: ' trap.trap_handler mtvec csr!
     mcause csr@
 
-    dup 7 = if
+    dup constants.CAUSE_TIMER =
+    over constants.CAUSE_ECALL_USER = or
+
+    if
         drop
-        handle_timer
+        dispatch
+        sched.wait_ready
         sched.prepare_return
+
         mret
     then
 
-    dup 8 = if
-        drop
-        handle_ecall
-        sched.prepare_return
-        mret
-    then
-
-    dup 2 = if
+    dup constants.CAUSE_ILLEGAL = if
         drop
         handle_illegal_instruction
     then
 
-    dup 12 =
-    over 13 = or
-    over 15 = or
+    dup constants.CAUSE_INST_PAGE_FAULT =
+    over constants.CAUSE_LOAD_PAGE_FAULT = or
+    over constants.CAUSE_STORE_PAGE_FAULT = or
+
     if
         drop
         vm.handle_page_fault
@@ -151,7 +165,7 @@ variable turns
 
     0 ticks !
     0 calls !
-    0 turns !
+    0 caller_pid !
 
     ' trap_handler mtvec csr!
 ;

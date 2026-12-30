@@ -1,4 +1,5 @@
 #include "process.fth"
+#include "timer.fth"
 #include "runq.fth"
 
 #define SCHED_NORMAL 0 \ Обычный режим планирования.
@@ -10,11 +11,18 @@
 #define DEFAULT_PRIO  120 \ Исходный приоритет задачи.
 
 variable depth
+variable rr_active
+variable deadline_lo
+
+#define RX_CHANNEL -1
+#define TX_CHANNEL -2
 
 : init ( -- )
-    \ Готовит очередь выполнения и счётчики планировщика.
+    \ Инициализирует планировщик и очередь процессов.
     \ Пример: sched.init
     0 depth !
+    0 rr_active !
+
     runq.init
 ;
 
@@ -241,6 +249,17 @@ variable depth
     idle
 ;
 
+: arm ( -- )
+    \ Устанавливает порог следующего прерывания таймера.
+    \ Пример: sched.arm
+    timer.get_time
+    timer.period @ timer.add_ticks
+
+    over deadline_lo !
+
+    timer.set_timer
+;
+
 : prepare_return ( -- )
     \ Восстанавливает регистры выбранного процесса перед mret.
     \ Пример: sched.prepare_return
@@ -271,5 +290,62 @@ variable depth
 
     constants.CTX_MSTATUS context.read
     constants.MSTATUS_MPP invert and
+
+    rr_active @ if
+        constants.MSTATUS_MIE or
+        constants.MSTATUS_MTIE or
+    then
+
     mstatus csr!
+;
+
+: start_rr ( interval -- )
+    \ Включает вытеснение и задаёт длительность тика в тактах.
+    \ Пример: 270000 sched.start_rr
+    dup 0 <= if
+        drop halt
+    then
+
+    timer.period !
+    1 rr_active !
+
+    arm
+;
+
+: poll_uart ( -- )
+    \ Будит процессы, ожидающие готовности UART.
+    \ Пример: sched.poll_uart
+    constants.IN_STATUS @ 1 and if
+        RX_CHANNEL wakeup
+    then
+
+    constants.OUT_STATUS @ 1 and if
+        TX_CHANNEL wakeup
+    then
+;
+
+: wait_ready ( -- )
+    \ Ожидает появления готового процесса.
+    \ Пример: sched.wait_ready
+    begin
+        process.current 0=
+    while
+        poll_uart
+
+        rr_active @ if
+            constants.MTIME_LO @ deadline_lo @ - 0 >= if
+                scheduler_tick
+                arm
+            then
+        then
+
+        pick_next_task if
+            schedule
+
+            process.current 0= if
+                ." SWITCH FAIL" cr
+                halt
+            then
+        then
+    repeat
 ;

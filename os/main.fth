@@ -8,7 +8,7 @@
     trap.init
 
     ." VM init" cr
-    14336 vm.init_image
+    20480 vm.init_image
 
     ." Context init" cr
     context.init

@@ -593,14 +593,39 @@ endstruct
 ;
 
 : do_exit ( status -- )
-    \ Записывает статус и просит перепланирование. Вызывать из ядра.
+    \ Завершает процесс и пробуждает ожидающего родителя.
     \ Пример: 42 process.do_exit
-    current dup 0= if drop drop exit then
+    current dup 0= if
+        drop drop exit
+    then
+
     assign Proc p
-    p initproc @ = if drop exit then
+
+    p initproc @ = if
+        drop exit
+    then
+
     p.exit_code !
-    initproc @ if p reparent then
+
+    initproc @ if
+        p reparent
+    then
+
     ZOMBIE p set_state
+    p.parent @ dup if
+        dup Proc.state @ SLEEPING =
+        over Proc.chan @ p.parent @ = and
+        if
+            0 over Proc.chan !
+            RUNNABLE swap set_state
+        else
+            drop
+        then
+
+    else
+        drop
+    then
+
     0 runq.rq.curr !
     1 runq.rq.need_resched !
 ;

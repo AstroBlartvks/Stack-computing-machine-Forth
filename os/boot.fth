@@ -3,7 +3,7 @@
 
 #define KERNEL_BASE      0x00001000 \ Адрес загрузки ядра
 #define BOOT_MAGIC       0x464F5254 \ Сигнатура FORT
-#define KERNEL_MAX_WORDS 10240 \ Максимальный размер ядра в словах
+#define KERNEL_MAX_WORDS 16384 \ Максимальный размер ядра в словах
 
 #define BE_BAD_SIGNATURE   1
 #define BE_BAD_SIZE_KERNEL 2
