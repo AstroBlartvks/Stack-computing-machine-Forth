@@ -56,6 +56,23 @@ variable ctx_ticks \ Счётчик успешных переключений д
     swap constants.CTX_SHIFT << + constants.CTX_ADDR ! constants.CTX_DATA !
 ;
 
+: drop_tos ( id -- )
+    \ Дропает TOS в банке по id, в том числе и id=0
+    \ Пример: 2 drop_tos
+    dup constants.CTX_NOS read
+    over constants.CTX_TOS
+    write
+
+    dup constants.CTX_DSP read dup >r 1 -
+    over constants.CTX_DSP
+    write
+
+    r> over swap read
+    over constants.CTX_NOS
+    write
+    drop
+;
+
 : clear ( id -- )
     \ Обнуляет регистры банка с 0 по 10, сохраняя содержимое памяти стеков.
     \ Пример: id context.clear
