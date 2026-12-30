@@ -55,7 +55,7 @@ try{dark=JSON.parse(localStorage.getItem('forthdoc.dark'))??dark}catch{}
 theme(dark);$('#theme').onclick=()=>{theme(dark=!dark);try{localStorage.setItem('forthdoc.dark',JSON.stringify(dark))}catch{}};
 $('#menu').onclick=()=>aside.classList.toggle('show');
 const kinds={'Слово':'Слова','Структура':'Структуры','Константа':'Константы','Переменная':'Переменные','Строка':'Строки'};
-const mods=[],all=[],map=new Map(), leaves=new Map();
+const mods=[],all=[],map=new Map(), leaves=new Map(), folders=new Map();
 nav.append(link('home','Обзор модулей'),link('index','Алфавитный указатель'),link('stubs','Заглушки'));
 function branch(label,n){let d=el('details'),s=el('summary');s.append(label,el('small',n));d.append(s);return d}
 for(const s of $('#data').content.querySelectorAll('section')){
@@ -65,14 +65,52 @@ for(const s of $('#data').content.querySelectorAll('section')){
  const r={m,id:a.id,name:a.querySelector('h3').firstChild.textContent.trim(),sig:get('small'),kind:a.dataset.kind,status:get('em'),stub:a.dataset.stub==='1',desc:get('p'),examples:[...a.querySelectorAll('.sample code')].map(e=>e.textContent),code:get('details code')||get('pre code'),line:get('.meta a').split(' · ').pop().replace(' #','')};
  r.query=[m.name,m.name.split("/").pop().replace(/\.fth$/,"")+"."+r.name,r.name,r.sig,r.desc,...r.examples].join(' ').toLowerCase();all.push(r);m.items.push(r);map.set(r.id,r)
  }
- const d=branch(link(m.id,m.name),m.items.length);m.tree=d;nav.append(d);
+ const parts = m.name.split('/');
+let parent = nav;
+let full = '';
+
+for (const part of parts.slice(0, -1)) {
+    full = full ? full + '/' + part : part;
+
+    let folder = folders.get(full);
+
+    if (!folder) {
+        folder = branch('📁 ' + part, '');
+        folder.classList.add('folder');
+        parent.append(folder);
+        folders.set(full, folder);
+    }
+
+    parent = folder;
+}
+
+const d = branch(link(m.id, parts.at(-1)), m.items.length);
+d.classList.add('module');
+m.tree = d;
+parent.append(d);
  for(const [kind,title] of Object.entries(kinds)){
  const items=m.items.filter(r=>r.kind===kind);if(!items.length)continue;
  const group=branch(title,items.length);d.append(group);
  for(const r of items){let a=link(r.id,r.name);a.title=r.sig;group.append(a);leaves.set(r.id,a)}
  }
 }
-function expand(m){m.tree.open=true;const group=m.tree.querySelector('details');if(group)group.open=true}
+function expand(m) {
+    m.tree.open = true;
+
+    for (
+        let p = m.tree.parentElement;
+        p && p !== nav;
+        p = p.parentElement
+    ) {
+        if (p.tagName === 'DETAILS') {
+            p.open = true;
+        }
+    }
+
+    const group = m.tree.querySelector('details');
+    if (group) group.open = true;
+}
+
 expand(mods.find(m=>m.name.endsWith('context.fth'))||mods[0]);
 $('#collapse').onclick=()=>nav.querySelectorAll('details').forEach(d=>d.open=false);
 function table(labels,rows){const t=el('table'),h=el('tr');labels.forEach(x=>h.append(el('th',x)));t.append(h);
@@ -126,7 +164,7 @@ root.replaceChildren();$('main').scrollTop=0;aside.classList.remove('show');
 nav.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
 if(q.value.trim()){list(null,false,q.value.trim());return}
 const a=leaves.get(id)||[...nav.querySelectorAll('a')].find(x=>x.hash==='#'+id);
-if(a){a.classList.add('on');if(r?.m){r.m.tree.open=true;a.parentElement.open=true}else if(r)expand(r);
+if(a){a.classList.add('on');if(r?.m){expand(r.m);a.parentElement.open=true}else if(r)expand(r);
 let z=a.getBoundingClientRect();if(z.top<112||z.bottom>innerHeight)aside.scrollTop+=z.top-innerHeight/2}
 if(r?.m)detail(r);else if(r)list(r,false);else if(['index','stubs'].includes(id))list(null,id==='stubs');else home();
 document.title=(r?.name||$('h1').textContent)+' · ForthDoc'}
