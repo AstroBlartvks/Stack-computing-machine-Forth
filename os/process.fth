@@ -440,8 +440,16 @@ endstruct
     \ Пример: va flags p process.push_mapping
     assign Proc p
     p.pagetable @ swap rot swap
-    p alloc_page dup 0= if drop drop drop drop 0 exit then
-    swap vm.map_page dup 0= if p pop_page then
+    p
+    alloc_page dup
+    0= if
+        drop drop drop drop 0 exit
+    then
+    swap
+    vm.map_page dup
+    0= if
+        p pop_page
+    then
 ;
 
 : round_page ( n -- end )
@@ -537,28 +545,66 @@ endstruct
     \ Готовит корень, копию кода и начальный образ контекста.
     \ Пример: entry p process.prepare
     assign Proc p
-    dup 0 <= over vm.frame_start @ 64 - >= or if drop 0 exit then
-    dup p.entry !
-    vm.PgTBL.size vm.malloc dup 0= if drop drop 0 exit then
-    dup vm.create_page_table 0= if vm.free drop 0 exit then
-    p.pagetable !
-    dup constants.PAGE_BASE_MASK and constants.PTE_USER_X p push_mapping
-    0= if drop 0 exit then
-    dup p.pages @ Frame.pa @ vm.copy_page
-
-    dup 63 and 0 <> if
-        dup constants.PAGE_BASE_MASK and 64 +
-        dup constants.PTE_USER_X p push_mapping
-        0= if drop drop 0 exit then
-        p.pages @ Frame.pa @ vm.copy_page
+    dup 0 <= over vm.frame_start @ 64 - >= or
+    if
+        drop 0 exit
     then
-    buffer_alloc dup 0= if drop drop 0 exit then
-    dup p.ctx @ context.Context.buffer !
+
+    dup p.entry !
+
+    vm.PgTBL.size vm.malloc dup
+    0= if
+        drop drop 0 exit
+    then
+    dup vm.create_page_table
+    0= if
+        vm.free drop 0 exit
+    then
+
+    p.pagetable !
+    dup constants.PAGE_BASE_MASK and ( as va )
+    constants.PTE_USER_X ( as flags )
+    p
+    push_mapping
+    0= if
+        drop 0 exit
+    then
+
+    dup
+    p.pages @ Frame.pa @ ( as p.pages.pa )
+    vm.copy_page
+
+    dup 63 and 0 <>
+    if
+        dup
+        constants.PAGE_BASE_MASK and 64 + (as va)
+        dup constants.PTE_USER_X (as flags_x)
+        p
+        push_mapping
+        0= if
+            drop drop 0 exit
+        then
+        p.pages @ Frame.pa @
+        vm.copy_page
+    then
+
+    buffer_alloc dup
+    0= if
+        drop drop 0 exit
+    then
+
+    dup p.ctx @
+    context.Context.buffer !
+
     swap over constants.CTX_PC + !
+
     p.pagetable @ vm.PgTBL.addr @ constants.PTBR_MULTI or
     over constants.CTX_PTBR + !
+
     0 swap constants.CTX_MSTATUS + !
+
     1 p.ctx @ context.Context.saved !
+
     constants.HEAP_BASE p.brk !
     constants.HEAP_BASE p.sz !
     1

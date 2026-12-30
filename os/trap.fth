@@ -55,11 +55,13 @@ variable caller_root
     process.current process.proc_pagetable
     dup caller_root !
 
-    user_va @
-    request 2 >>
-    syscall.SysCallArgs.size 2 >>
+    user_va @ ( as va )
+    request 2 >> (as ka)
+    syscall.SysCallArgs.size
+    2 >> ( as count )
 
-    vm.copy_from_user 0= if
+    vm.copy_from_user
+    0= if
         ." BAD READ" cr
         halt
     then
