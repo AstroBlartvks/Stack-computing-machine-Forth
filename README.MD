@@ -14,9 +14,6 @@
 [lab4-csa](https://github.com/AstroBlartvks/lab4-csa/tree/main)
 на Verilog с использованием cocotb и Verilator.
 
-Архитектура реализована в упрощённом виде, без Cache, VM,
-TLB и MMU. Процессор предназначен для запуска на FPGA.
-
 ## Схема процессора
 
 - Красный - не реализовано.

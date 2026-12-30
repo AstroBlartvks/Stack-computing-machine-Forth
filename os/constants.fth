@@ -121,3 +121,5 @@
 
 #define HEAP_BASE 0x200000
 #define HEAP_END  0x210000
+
+#define SYSCALL_EXIT 1

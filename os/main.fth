@@ -3,21 +3,33 @@
 #include "timer.fth"
 
 : init ( -- )
-    \ Готовит обработчики и память, затем включает таймер с интервалом 270000 тактов.
-    \ Пример: main.init
+    \ Инициализирует подсистемы ядра.
+    \ Пример: init
     trap.init
+
+    ." VM init" cr
     14336 vm.init_image
+
+    ." Context init" cr
     context.init
+
+    ." Process init" cr
     process.init
+
+    ." Scheduler init" cr
     sched.init
 
     270000 timer.set_interval
-    timer.enable
+    \ timer.enable
 ;
 
 : main ( -- )
-    \ Не реализовано. Служит точкой входа ОС после инициализации ядра.
-    \ Пример: main.main
+    \ Проверяет успешную загрузку ядра.
+    \ Пример: main
+    ." Kernel started!" cr
+
+    ." Free pages: "
+    vm.count_free_pages . cr
 ;
 
 init

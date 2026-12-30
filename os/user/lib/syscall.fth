@@ -1,4 +1,12 @@
-: syscall_handler ( -- )
+struct SyscallInput
+    cell syscall
+    cell arg2
+    cell arg3
+    cell arg4
+endstruct
+
+: syscall_handler ( ptrSyscallInput -- )
+    drop
 ;
 
 : sys_exit ( -- )

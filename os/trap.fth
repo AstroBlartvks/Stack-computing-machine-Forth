@@ -6,6 +6,7 @@
 #include "vm.fth"
 #include "timer.fth"
 #include "sched.fth"
+#include "user/lib/syscall.fth"
 
 variable ticks \ Число прерываний таймера после trap.init. Счётчик растёт на единицу за вызов обработчика.
 variable calls \ Счётчик ecall из пользовательского и машинного режимов. trap.init обнуляет его вместе со счётчиком тиков.
@@ -29,6 +30,7 @@ variable calls \ Счётчик ecall из пользовательского и
     \ Пример: trap.handle_ecall
     calls @ 1 + calls !
     mepc csr@ 1 + mepc csr!
+    \ syscall.syscall_handler
 ;
 
 : handle_illegal_instruction ( -- )
