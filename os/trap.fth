@@ -115,6 +115,7 @@ variable turns
     dup 7 = if
         drop
         handle_timer
+        sched.prepare_return
         mret
     then
 

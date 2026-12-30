@@ -1,25 +1,27 @@
 #include "../os/trap.fth"
 
-#define ARG_VA 0x10000
+#define ARG_PTR   0x40000
+#define IMAGE_END 14336
+#define STEP      10
 
 : worker ( -- )
     \ Получает PID и увеличивает счётчик между переключениями.
     \ Пример: ' worker
 
-    constants.SYSCALL_GETPID ARG_VA !
+    ARG_PTR assign syscall.SysCallArgs args
 
-    ARG_VA 2 << ecall
+    constants.SYSCALL_GETPID args.syscall !
+    args ecall ( args -- )
 
-    ARG_VA 7 + @
+    args.result @ ( as counter )
 
     begin
-        dup ARG_VA 1 + !
+        dup args.arg0 !
 
-        constants.SYSCALL_YIELD ARG_VA !
+        constants.SYSCALL_YIELD args.syscall !
+        args ecall ( args -- )
 
-        ARG_VA 2 << ecall
-
-        10 +
+        STEP + ( as counter )
     again
 ;
 
@@ -27,16 +29,18 @@
     \ Создаёт процесс и выделяет страницу для SysCallArgs.
     \ Пример: S" worker" spawn
 
-    ' worker swap
-    process.create
+    ' worker swap process.create ( as proc )
 
     dup 0= if
         ." CREATE FAIL" cr
         halt
     then
 
-    ARG_VA constants.PTE_USER_RW rot
-    process.push_mapping
+    ARG_PTR 2 >> ( as va )
+    constants.PTE_USER_RW
+    rot
+
+    process.push_mapping ( as success )
 
     0= if
         ." MAP FAIL" cr
@@ -47,7 +51,7 @@
 \ Инициализация ядра
 
 trap.init
-14336 vm.init_image
+IMAGE_END vm.init_image
 
 context.init
 process.init
