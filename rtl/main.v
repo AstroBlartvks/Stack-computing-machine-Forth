@@ -15,8 +15,9 @@ module main #(parameter DEBUG_ENABLE = 0)(
     input wire [11:0] dbg_ram_addr,
     input wire [31:0] dbg_ram_wdata,
     output wire [31:0] dbg_ram_rdata,
-    output wire [31:0] dbg_pc, dbg_tos, dbg_nos, dbg_tors
-
+    output wire [31:0] dbg_pc, dbg_tos, dbg_nos, dbg_tors,
+    input wire [1:0] spi_miso,
+    output wire [1:0] spi_mosi, spi_sck, spi_cs_n, spi_dc
 );
     wire [23:0] csr_operand;
     wire page_fault, latchPTBR, raw_req;
@@ -88,6 +89,11 @@ module main #(parameter DEBUG_ENABLE = 0)(
     wire [31:0] ctx_data_out;
 
     wire timer_irq;
+    wire [1:0] dma_irq;
+    wire io_sel = pa[31:6] == 26'h3FFFC0C;
+    wire [31:0] io_response;
+    reg [31:0] io_response_q;
+    reg io_sel_q;
     wire ctx_error;
 
     wire uart_sel  = pa[15:2] == 14'h0000;
@@ -120,7 +126,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
 
 
     cu u_cu (
-        .timer_irq(timer_irq),
+        .timer_irq(timer_irq), .dma_irq(|dma_irq),
         .csr_wdata(dbg_tos),
         .clk(clk),
         .rst(rst),
@@ -247,18 +253,42 @@ module main #(parameter DEBUG_ENABLE = 0)(
     wire dbg_sel = (DEBUG_ENABLE != 0) && dbg_ram_en;
     wire rd, wr;
     wire bus_ready = !dbg_sel && (!select_sdram || sdram_done);
-`ifdef SDRAM_SIM
     wire [31:0] offset = pa - 32'h1000;
+    wire shared_req, shared_we;
+    wire [20:0] shared_addr;
+    wire [31:0] shared_wdata, shared_rdata;
+    wire device_done;
+    reg shared_done;
+    always @(posedge clk) begin
+        if (rst) shared_done <= 0;
+        else shared_done <= device_done;
+    end
+`ifdef SDRAM_SIM
+    localparam MEMORY_PRESENT = 1;
     sdram_model u_sdram (
         .clk(clk), .rst(rst),
-        .req((rd || wr) && select_sdram && !dbg_sel),
-        .we(wr), .addr(offset[20:0]), .wdata(wdata),
-        .done(sdram_done), .rdata(sdram_data)
+        .req(shared_req && !shared_done), .we(shared_we),
+        .addr(shared_addr), .wdata(shared_wdata),
+        .done(device_done), .rdata(shared_rdata)
     );
 `else
-    assign sdram_done = 1'b0;
-    assign sdram_data = 32'd0;
+    localparam MEMORY_PRESENT = 0;
+    assign device_done = 0;
+    assign shared_rdata = 0;
 `endif
+    io_subsystem #(.MEMORY_PRESENT(MEMORY_PRESENT)) u_io (
+        .clk(clk), .rst(rst),
+        .mm_wr(mmio_write && io_sel && MODE),
+        .mm_rd(mmio_read && io_sel && MODE),
+        .mm_addr(pa[5:0]), .mm_wdata(wdata), .mm_rdata(io_response),
+        .irq(dma_irq), .sck(spi_sck), .cs_n(spi_cs_n), .dc(spi_dc),
+        .mosi(spi_mosi), .miso(spi_miso),
+        .cpu_req((rd || wr) && select_sdram && !dbg_sel),
+        .cpu_we(wr), .cpu_addr(offset[20:0]), .cpu_wdata(wdata),
+        .cpu_done(sdram_done), .cpu_rdata(sdram_data),
+        .mem_req(shared_req), .mem_we(shared_we), .mem_addr(shared_addr),
+        .mem_wdata(shared_wdata), .mem_done(shared_done), .mem_rdata(shared_rdata)
+    );
     mmu u_mmu (
         .clk(clk), .rst(rst), .MAR(mem_addr), .MDR(mem_data_in),
         .req(raw_req), .op(mem_op), .user(!MODE), .PTBR(PTBR[31:6]),
@@ -368,13 +398,18 @@ module main #(parameter DEBUG_ENABLE = 0)(
         if (rst) begin
             io_addr_q <= 5'd0;
             machine_q <= 1'b0;
+            io_sel_q <= 0;
+            io_response_q <= 0;
         end else if (mmio_read) begin
             io_addr_q <= io_addr;
             machine_q <= MODE;
+            io_sel_q <= io_sel && MODE;
+            io_response_q <= io_response;
         end
     end
 
     assign mmio_data_out =
+    io_sel_q ? io_response_q :
     (io_addr_q <= 5'h03) ? uart_data_out :
     (io_addr_q <= 5'h07 && machine_q) ? timer_data_out :
     (io_addr_q >= 5'h08 && io_addr_q <= 5'h0A && machine_q) ? ctx_data_out :

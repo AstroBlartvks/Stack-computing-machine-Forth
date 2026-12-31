@@ -47,7 +47,7 @@ module cu (
     input wire [23:0] csr_operand,
 
     input wire [31:0] csr_wdata,
-    input wire timer_irq
+    input wire timer_irq, dma_irq
 );
     reg [63:0] MPROGRAM [0:511];
 
@@ -76,7 +76,7 @@ module cu (
         !Halt &&
         !rst &&
         !page_fault &&
-        !take_timer_irq;
+        !take_irq;
 
     assign raw_req = |microinstruction[15:14] && !rst;
     assign mem_op = microinstruction[15] ? 2'd2 :
@@ -245,12 +245,11 @@ module cu (
         .Y(next_to_mpc)
     );
 
-    wire take_timer_irq;
+    wire take_irq;
 
-    assign take_timer_irq =
-        timer_irq &&
+    assign take_irq =
+        (timer_irq && MSTATUS[3] || dma_irq && MSTATUS[4]) &&
         MSTATUS[1] && // MIE
-        MSTATUS[3] && // MTIE
         !MODE &&
         !stall &&
         !page_fault &&
@@ -453,6 +452,10 @@ module cu (
         MPROGRAM[82] = LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | CAUSE_STORE_PAGE_FAULT |
                        LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
 
+        // DMA interrupts share cause 9. Inspect channel status in the handler.
+        MPROGRAM[84] = LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | (64'd9 << 48) |
+                       LATCH_MPP | SETMODE_SET_M | LATCH_PC | PC_MTVEC | FETCH;
+
         // Timer IRQ
         MPROGRAM[83] =  LATCH_MEPC |
                         MEPC_PC |
@@ -478,13 +481,14 @@ module cu (
                 4'd15: mpc <= 9'd82;
                 default: mpc <= 9'd74;
             endcase
-        end else if (take_timer_irq) begin
-            mpc <= 9'd83;
+        end else if (take_irq) begin
+            mpc <= (timer_irq && MSTATUS[3]) ? 9'd83 : 9'd84;
         end else if (micro_commit) begin
             
             if (csr_write && MODE && csr_operand == 24'd0) begin
                 MSTATUS[1] <= csr_wdata[1];
                 MSTATUS[3] <= csr_wdata[3];
+                MSTATUS[4] <= csr_wdata[4];
             end
 
             if (latchMpc)

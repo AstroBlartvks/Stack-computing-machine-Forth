@@ -3,7 +3,9 @@ module top (
     input  wire reset_n,
     input  wire uart_rx,
     output wire uart_tx,
-    output wire led_halt
+    output wire led_halt,
+    input wire [1:0] spi_miso,
+    output wire [1:0] spi_mosi, spi_sck, spi_cs_n, spi_dc
 );
 
     reg [1:0] reset_sync;
@@ -20,6 +22,8 @@ module top (
         .rst        (reset_sync[1]),
         .uart_rx    (uart_rx),
         .uart_tx    (uart_tx),
+        .spi_miso(spi_miso), .spi_mosi(spi_mosi), .spi_sck(spi_sck),
+        .spi_cs_n(spi_cs_n), .spi_dc(spi_dc),
         .halted     (led_halt)
     );
 

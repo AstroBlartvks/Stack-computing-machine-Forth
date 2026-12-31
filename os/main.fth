@@ -2,6 +2,10 @@
 #include "trap.fth"
 #include "timer.fth"
 
+#include "user/lib/stdio.fth"
+
+static_string welcome "Добропожаловать в ForthAstroOS"
+
 : init ( -- )
     \ Инициализирует подсистемы ядра.
     \ Пример: init
@@ -30,6 +34,8 @@
 
     ." Free pages: "
     vm.count_free_pages . cr
+
+    welcome @ stdio.printf
 ;
 
 init

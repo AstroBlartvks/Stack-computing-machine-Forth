@@ -1052,7 +1052,8 @@ async def test_mstatus_mask(dut):
         halt
     """))
 
-    check_stack(dut, 10, 0)
+    # MIE, MTIE и разрешение DMA IRQ.
+    check_stack(dut, 0x1A, 0)
 
 @cocotb.test()
 async def test_timer_irq(dut):
@@ -1078,3 +1079,103 @@ async def test_timer_irq(dut):
     """))
 
     check_stack(dut, 7)
+
+
+# DMA и SPI через MMIO процессора
+DMA = 0xffff0300
+SPI = DMA+32
+IO_USER, IO_VECTOR = 192, 256
+
+
+def io_store(addr, value):
+    return [LIT,value,LIT,addr,STORE]
+
+
+def io_csr(reg, value):
+    return [LIT,value,0x63000000 | reg]
+
+
+async def io_boot(d, kernel, user, handler):
+    for name in "rx_valid rx_data dbg_ram_en dbg_ram_we dbg_ram_addr dbg_ram_wdata".split():
+        getattr(d,name).value = 0
+    d.spi_miso.value = 3
+    d.tx_ready.value = 1
+    d.rst.value = 1
+    await tick(d)
+    assert len(kernel) < IO_USER
+    for base, words in [(0,kernel),(IO_USER,user),(IO_VECTOR,handler)]:
+        for i, word in enumerate(words):
+            d.u_ram.memory[base+i].value = word
+    d.rst.value = 0
+
+
+async def io_run(d, stop_pc):
+    # Stop before the sentinel. HALT is privileged on Forth32.
+    entries = []
+    for _ in range(6000):
+        await tick(d)
+        if int(d.dbg_pc.value) == IO_VECTOR and int(d.u_cu.mpc.value) == 0:
+            entries.append((int(d.u_datapath.MCAUSE.value),int(d.u_datapath.MEPC.value)))
+        assert not int(d.Halt.value)
+        if int(d.dbg_pc.value) == stop_pc and int(d.u_cu.mpc.value) == 0 and not int(d.MODE.value):
+            return entries
+    raise AssertionError(f"timeout PC={d.dbg_pc.value} traps={entries[:8]}")
+
+
+@cocotb.test()
+async def test_dma_copy_irq_return(d):
+    program = io_csr(2,IO_VECTOR)+io_csr(1,IO_USER)+io_csr(0,0x12)
+    for i,word in enumerate([0x12345678,0x87654321,0xabcdef98,0x31415926]):
+        program += io_store(0x1100+i,word)
+    program += io_store(DMA,0x4400)+io_store(DMA+1,0x4800)+io_store(DMA+2,16)+io_store(DMA+3,3)
+    program += [MRET]
+    user = [0]*48 + [LIT,0x1203,LOAD,HALT]
+    handler = [LIT,DMA+4,LOAD,LIT,400,STORE] + io_store(DMA+6,1) + [MRET]
+    await io_boot(d,program,user,handler)
+    entries = await io_run(d, IO_USER+len(user)-1)
+    assert len(entries)==1 and entries[0][0]==9 and IO_USER <= entries[0][1] <= IO_USER+48, entries
+    assert int(d.u_ram.memory[400].value)==2
+    assert int(d.dma_irq.value)==0
+    assert int(d.dbg_tos.value)==0x31415926
+    assert [int(d.u_sdram.memory[512+i].value) for i in range(4)] == [
+        0x12345678,0x87654321,0xabcdef98,0x31415926]
+
+
+@cocotb.test()
+async def test_masked_irq_and_user_protection(d):
+    program = io_csr(2,IO_VECTOR)+io_csr(1,IO_USER)+io_csr(0,2)+io_store(DMA+3,3)+[MRET]
+    user = io_store(DMA+6,1)+[LIT,DMA+4,LOAD,HALT]
+    await io_boot(d,program,user,[HALT])
+    assert await io_run(d, IO_USER+len(user)-1)==[]
+    assert int(d.dma_irq.value)==1 and int(d.dbg_tos.value)==0
+
+
+@cocotb.test()
+async def test_spi_to_sdram_irq(d):
+    program = io_csr(2,IO_VECTOR)+io_csr(1,IO_USER)+io_csr(0,0x12)
+    program += io_store(SPI+1,0)+io_store(SPI,1)+io_store(SPI+4,4)
+    program += io_store(DMA+1,0x4800)+io_store(DMA+2,4)+io_store(DMA+3,0x43)+[MRET]
+    await io_boot(d,program,[0]*48+[HALT],io_store(DMA+6,1)+[MRET])
+    entries = await io_run(d, IO_USER+48)
+    assert len(entries)==1 and entries[0][0]==9, entries
+    assert int(d.u_sdram.memory[512].value)==0xffffffff
+    assert int(d.dma_irq.value)==0
+
+
+@cocotb.test()
+async def test_timer_first_then_pending_dma(d):
+    timer = 0xffff0100
+    program = io_csr(2,IO_VECTOR)+io_csr(1,IO_USER)+io_csr(0,0x1a)
+    program += io_store(timer+3,0)+io_store(timer+2,0)+io_store(DMA+3,3)+[MRET]
+    # The same handler postpones the timer and leaves the DMA pending.
+    # After the second trap the bench stops at the handler's first instruction.
+    handler = io_store(timer+3,0xffffffff)+io_store(timer+2,0xffffffff)+[MRET]
+    await io_boot(d,program,[0]*16,handler)
+    entries = []
+    for _ in range(1000):
+        await tick(d)
+        if int(d.dbg_pc.value)==IO_VECTOR and int(d.u_cu.mpc.value)==0:
+            entries.append((int(d.u_datapath.MCAUSE.value),int(d.u_datapath.MEPC.value)))
+            if len(entries)==2:
+                break
+    assert entries==[(7,IO_USER),(9,IO_USER)]

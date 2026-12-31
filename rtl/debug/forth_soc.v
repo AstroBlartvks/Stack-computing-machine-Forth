@@ -3,7 +3,9 @@ module forth_soc (
     input  wire rst,
     input  wire uart_rx,
     output wire uart_tx,
-    output wire halted
+    output wire halted,
+    input wire [1:0] spi_miso,
+    output wire [1:0] spi_mosi, spi_sck, spi_cs_n, spi_dc
 );
 
     wire        req, ack, we, resp, host_reset;
@@ -52,6 +54,8 @@ module forth_soc (
         .ack            (ack),
         .resp           (resp),
         .rdata          (rdata),
+        .spi_miso(spi_miso), .spi_mosi(spi_mosi), .spi_sck(spi_sck),
+        .spi_cs_n(spi_cs_n), .spi_dc(spi_dc),
         .halted         (halted)
     );
 

@@ -10,7 +10,9 @@ module forth_soc_bus (
     output wire        ack,
     output wire        resp,
     output wire [31:0] rdata,
-    output wire        halted
+    output wire        halted,
+    input wire [1:0] spi_miso,
+    output wire [1:0] spi_mosi, spi_sck, spi_cs_n, spi_dc
 );
 
     wire        cpu_rst, cpu_halt;
@@ -43,6 +45,8 @@ module forth_soc_bus (
         .dbg_pc         (pc),
         .dbg_tos        (tos),
         .dbg_nos        (nos),
+        .spi_miso(spi_miso), .spi_mosi(spi_mosi), .spi_sck(spi_sck),
+        .spi_cs_n(spi_cs_n), .spi_dc(spi_dc),
         .dbg_tors       (tors)
     );
 
