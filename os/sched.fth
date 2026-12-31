@@ -1,5 +1,6 @@
 #include "process.fth"
 #include "timer.fth"
+#include "drivers/dma.fth"
 #include "runq.fth"
 
 #define SCHED_NORMAL 0 \ Обычный режим планирования.
@@ -296,6 +297,8 @@ variable deadline_lo
         constants.MSTATUS_MTIE or
     then
 
+    constants.MSTATUS_DMAIE invert and
+    dma.irq_mask or
     mstatus csr!
 ;
 

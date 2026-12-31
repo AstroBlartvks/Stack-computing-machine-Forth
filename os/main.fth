@@ -1,6 +1,7 @@
 #include "vm.fth"
 #include "trap.fth"
 #include "timer.fth"
+#include "drivers/sd.fth"
 
 #include "user/lib/stdio.fth"
 
@@ -22,6 +23,8 @@ static_string welcome "Добропожаловать в ForthAstroOS"
 
     ." Scheduler init" cr
     sched.init
+
+    dma.init if ." DMA busy" cr halt then
 
     270000 timer.set_interval
     \ timer.enable

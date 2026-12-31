@@ -1179,3 +1179,91 @@ async def test_timer_first_then_pending_dma(d):
             if len(entries)==2:
                 break
     assert entries==[(7,IO_USER),(9,IO_USER)]
+
+
+async def boot_driver(dut, name):
+    """Compile a word-addressed SDRAM image, then enter it from BSRAM."""
+    from pathlib import Path
+    from cocotb.clock import Clock
+    from cocotb.triggers import FallingEdge
+
+    src = Path(__file__).resolve().parent / "io" / name
+    image = to_bytes(translate(src.read_text(encoding="utf-8"), source_path=src, origin=0x4000))
+    assert len(image) <= 16384 * 4
+    dut.rst.value = 1
+    dut.spi_miso.value = 3
+    dut.rx_valid.value = 0
+    dut.rx_data.value = 0
+    dut.tx_ready.value = 1
+    dut.dbg_ram_en.value = 0
+    dut.dbg_ram_we.value = 0
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+    await FallingEdge(dut.clk)
+    await FallingEdge(dut.clk)
+    dut.u_ram.memory[0].value = JMP | 0x1000
+    for i in range(0, len(image), 4):
+        dut.u_sdram.memory[i // 4].value = int.from_bytes(image[i:i + 4], "big")
+    dut.rst.value = 0
+
+
+@cocotb.test()
+async def test_sd_driver(dut):
+    """Run compiled Forth drivers in SDRAM against a private SPI card image."""
+    import os
+    import shutil
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from subprocess import run
+    from cocotb.triggers import First, ValueChange, FallingEdge, RisingEdge, with_timeout
+    from test.models.sdcard import SDCard
+
+    root = Path(__file__).resolve().parents[1]
+    with TemporaryDirectory() as td:
+        disk = Path(td)/"test.img"
+        original = os.environ.get("SD_IMAGE")
+        if original:
+            source = (root / original).resolve()
+            assert source.stat().st_size == 64*1024*1024, "Expected a 64 MiB image"
+            shutil.copyfile(source, disk)
+        else:
+            with disk.open("wb") as f:
+                f.truncate(64*1024*1024)
+            mkfs = shutil.which("mkfs.ext2") or shutil.which("mke2fs")
+            if mkfs:
+                run([mkfs, "-t", "ext2", "-q", "-F", "-b", "1024", "-I", "128", str(disk)], check=True)
+            else:
+                dut._log.warning("e2fsprogs missing, using synthetic sector with ext magic")
+                with disk.open("r+b") as f:
+                    f.seek(1080)
+                    f.write(bytes.fromhex("53 EF"))
+        card = SDCard(disk, writable=True)
+
+        async def spi_model():
+            while True:
+                await First(ValueChange(dut.spi_sck), ValueChange(dut.spi_cs_n))
+                bit = card.step(int(dut.spi_cs_n.value)&1, int(dut.spi_sck.value)&1,
+                                int(dut.spi_mosi.value)&1)
+                dut.spi_miso.value = 2 | bit
+
+        await boot_driver(dut, "sd_driver.fth")
+        cocotb.start_soon(spi_model())
+        await with_timeout(RisingEdge(dut.Halt), 20, "ms")
+        await FallingEdge(dut.clk)
+        assert int(dut.dbg_tos.value) == 0x600d, (dut.dbg_pc.value, dut.dbg_tos.value)
+        with disk.open("rb") as f:
+            f.seek(1024)
+            expected = bytes.fromhex("12345678")+f.read(512)[4:]
+            f.seek(123*512)
+            assert f.read(512) == expected
+
+
+@cocotb.test()
+async def test_forth_dma_irq(dut):
+    """The actual Forth dispatcher must acknowledge a background copy from U mode."""
+    from cocotb.triggers import FallingEdge, RisingEdge, with_timeout
+
+    await boot_driver(dut, "dma_irq.fth")
+    await with_timeout(RisingEdge(dut.Halt), 2, "ms")
+    await FallingEdge(dut.clk)
+    assert int(dut.dbg_tos.value) == 0x600d, (dut.dbg_pc.value, dut.dbg_tos.value)
+    assert int(dut.dma_irq.value) == 0

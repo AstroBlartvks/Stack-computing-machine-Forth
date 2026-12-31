@@ -5,6 +5,7 @@
 
 #include "vm.fth"
 #include "timer.fth"
+#include "drivers/dma.fth"
 #include "sched.fth"
 #include "user/lib/syscall.fth"
 
@@ -104,9 +105,15 @@ variable caller_root
 ;
 
 : dispatch ( -- )
-    \ Выбирает обработчик таймера или системного вызова.
+    \ Выбирает обработчик таймера, DMA или системного вызова.
     \ Пример: trap.dispatch
     mcause csr@
+
+    dup constants.CAUSE_DMA = if
+        drop
+        dma.handle_irq
+        exit
+    then
 
     dup constants.CAUSE_TIMER = if
         drop
@@ -131,6 +138,7 @@ variable caller_root
 
     dup constants.CAUSE_TIMER =
     over constants.CAUSE_ECALL_USER = or
+    over constants.CAUSE_DMA = or
 
     if
         drop

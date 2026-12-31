@@ -158,7 +158,7 @@ KernelStartBlock kernelStart
 : jump_to_kernel ( -- )
     \ Передаёт управление точке входа ядра.
     \ Пример: jump_to_kernel
-    kernelStart.kernel_entry @ execute
+    kernelStart.kernel_entry @ execute ( -- )
     halt
 ;
 
