@@ -16,6 +16,7 @@ class Bench:
         self.d = d
         self.mem = {}
         self.stream = stream
+        self.card = None
         self.bits = [[], []]
         self.pending = None
         self.trace = []
@@ -39,7 +40,10 @@ class Bench:
         d = self.d
         n = len(self.bits[0])
         b = self.stream[n//8] if n < len(self.stream)*8 else 255
-        d.miso.value = (b >> (7-n%8)) & 1
+        if self.card is not None:
+            d.miso.value = self.card.step(val(d.cs_n)&1, val(d.sck)&1, val(d.mosi)&1)
+        else:
+            d.miso.value = (b >> (7-n%8)) & 1
         ack = False
         if val(d.mem_req):
             op = val(d.mem_addr), val(d.mem_we), val(d.mem_wdata)
@@ -286,3 +290,74 @@ async def two_buffers_with_sector_framing(d):
     await b.until_irq(2)
     assert b.payload(1) == sectors[0] + sectors[1]
     assert b"".join(b.mem[i].to_bytes(4,"big") for i in range(512)) == b"".join(sectors)
+
+
+@cocotb.test()
+async def sdcard_dma_roundtrip(d):
+    from tempfile import TemporaryDirectory
+    from pathlib import Path
+    from binascii import crc_hqx
+    from test.models.sdcard import SDCard, crc7
+
+    b = Bench(d)
+    await b.reset()
+
+    async def xfer(byte=255):
+        await b.wr(SPI0+2, byte)
+        for _ in range(32):
+            if await b.rd(SPI0+3) & 2:
+                return await b.rd(SPI0+2)
+        raise AssertionError("SPI byte timeout")
+
+    async def command(n, arg=0):
+        p = bytes([64+n]) + arg.to_bytes(4,"big")
+        for byte in p+bytes([crc7(p)]):
+            await xfer(byte)
+        for _ in range(10):
+            r = await xfer()
+            if r < 128:
+                return r
+        raise AssertionError(f"CMD{n} timeout")
+
+    with TemporaryDirectory() as tmp:
+        img = Path(tmp)/"disk.img"
+        img.write_bytes(bytes(524288))
+        b.card = SDCard(img, writable=True)
+        await b.wr(SPI0+1, 0)
+        await b.wr(SPI0, 3)
+        for _ in range(10):
+            await xfer()
+        await b.wr(SPI0, 1)
+        assert await command(0) == 1
+        assert await command(8,0x1aa) == 1
+        assert bytes([await xfer() for _ in range(4)]) == bytes.fromhex("000001aa")
+        assert await command(55) == 1
+        assert await command(41,1<<30) == 0
+        assert await command(58) == 0
+        assert await xfer() == 0xc0
+        for _ in range(3):
+            await xfer()
+        assert await command(59,1) == 0
+        block = random.Random(72).randbytes(512)
+        for i in range(128):
+            b.mem[i] = int.from_bytes(block[i*4:i*4+4],"big")
+        assert await command(24,2) == 0
+        await xfer(0xfe)
+        await b.wr(SPI0,5)
+        await b.start(0, BASE,0,512,2)
+        await b.until_irq(1,11000)
+        await b.wr(6,1)
+        await b.wr(SPI0,1)
+        crc = crc_hqx(block,0).to_bytes(2,"big")
+        for byte in crc:
+            await xfer(byte)
+        assert await xfer() == 5
+        assert [await xfer() for _ in range(5)] == [0]*4+[255]
+        assert img.read_bytes()[1024:1536] == block
+        assert await command(17,2) == 0
+        assert await xfer() == 255 and await xfer() == 0xfe
+        await b.wr(SPI0+4,512)
+        await b.start(0,0,BASE+512,512,1)
+        await b.until_irq(1,11000)
+        assert bytes([await xfer(), await xfer()]) == crc
+        assert all(b.mem[i]==b.mem[128+i] for i in range(128))

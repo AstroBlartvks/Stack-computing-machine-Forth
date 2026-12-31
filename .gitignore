@@ -37,3 +37,4 @@ errors.log
 # ForthDoc
 /build/forthdoc/
 /tools/forthdoc/build/
+disk/*.img
