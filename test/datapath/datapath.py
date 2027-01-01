@@ -116,7 +116,7 @@ async def test_datastack(dut):
 
     # DPOP-1
     await tick(dut, DStackPop=1)
-    assert int(dut.NOS.value) == 0
+    assert int(dut.NOS.value) == 1337
 
     # DPOP-2
     await tick(dut, latchNOS=1, NosSel=2)
@@ -144,6 +144,7 @@ async def test_returnstack(dut):
 
     # RPOP-1-2
     await tick(dut, RStackPop=1)
+    assert int(dut.TORS.value) == 11
     await tick(dut, latchTORS=1, TorsSel=2)
 
     assert int(dut.TORS.value) == 11

@@ -1,36 +1,58 @@
+#lang FORTH2
+
 struct Cpu
-    \ Хранит состояние процессора и его планировщика.
-    cell id \ Идентификатор процессора
+    \ Описание: Состояние процессора и планировщика.
+    \ Пример: Cpu current_cpu
 
-    cell curr \ Текущий процесс
-    cell scheduler_ctx \ Контекст планировщика
-    cell runqueue \ Очередь готовых процессов
+    cell id
+    \ Описание: Идентификатор процессора.
+    \ Пример: current_cpu.id @
 
-    cell preempt_count \ Глубина запрета вытеснения
-    cell irq_depth \ Глубина вложенных прерываний
+    ptr<Proc> curr
+    \ Описание: Текущий процесс.
+    \ Пример: current_cpu.curr @
 
-    cell ticks \ Число тиков процессора
-    cell online \ Признак готовности к работе
+    ptr<Context> scheduler_ctx
+    \ Описание: Контекст планировщика.
+    \ Пример: current_cpu.scheduler_ctx @
+
+    ptr<RunQueue> runqueue
+    \ Описание: Очередь готовых процессов.
+    \ Пример: current_cpu.runqueue @
+
+    cell preempt_count
+    \ Описание: Глубина запрета вытеснения.
+    \ Пример: current_cpu.preempt_count @
+
+    cell irq_depth
+    \ Описание: Глубина вложенных прерываний.
+    \ Пример: current_cpu.irq_depth @
+
+    cell ticks
+    \ Описание: Число тиков процессора.
+    \ Пример: current_cpu.ticks @
+
+    bool online
+    \ Описание: Готовность процессора к работе.
+    \ Пример: current_cpu.online @
 endstruct
 
-variable current_cpu
+Cpu current_cpu
 
-: cpuid ( -- id )
-    \ Возвращает идентификатор текущего процессора.
-    \ Пример: cpu.cpuid
-    current_cpu assign Cpu cpu
-    cpu.id @
+: cpuid {: -- cell :}
+    \ Описание: Возвращает идентификатор процессора.
+    \ Пример: cpuid .
+    current_cpu.id @
 ;
 
-: mycpu ( -- cpu )
-    \ Возвращает указатель на описание текущего процессора.
-    \ Пример: cpu.mycpu
+: mycpu {: -- ptr<Cpu> :}
+    \ Описание: Возвращает адрес описания процессора.
+    \ Пример: mycpu let cpu
     current_cpu
 ;
 
-: myproc ( -- proc )
-    \ Возвращает указатель на процесс, который выполняет процессор.
-    \ Пример: cpu.myproc
-    current_cpu assign Cpu cpu
-    cpu.curr @
+: myproc {: -- ptr<Proc> :}
+    \ Описание: Возвращает указатель на текущий процесс.
+    \ Пример: myproc let proc
+    current_cpu.curr @
 ;

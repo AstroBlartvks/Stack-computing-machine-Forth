@@ -25,7 +25,7 @@ async def test_banks(dut):
 
     await reset(
         dut,
-        "bank push pop din slot idx "
+        "wt wn set_t set_n set_l set_e next_t next_n op imm bank push pop din slot idx "
         "svc_rd svc_wr set_sp wdata"
     )
 

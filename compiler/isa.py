@@ -73,6 +73,15 @@ class Opcode(IntEnum):
     CSR_READ = 0x62
     CSR_WRITE = 0x63
 
+    SP_GET = 0x70
+    SP_SET = 0x71
+    SLOAD = 0x72
+    SSTORE = 0x73
+    LDL = 0x74
+    STL = 0x75
+    LADJ = 0x76
+    LSP_GET = 0x77
+
 
 class CSR(IntEnum):
     MSTATUS = 0
@@ -100,9 +109,18 @@ class Instruction(TypedDict, total=False):
     opcode: Opcode
     operand: int
     term: str
+    raw: int
 
 
 MNEMONICS: dict[Opcode, str] = {
+    Opcode.SP_GET: "SP_GET",
+    Opcode.SP_SET: "SP_SET",
+    Opcode.SLOAD: "SLOAD",
+    Opcode.SSTORE: "SSTORE",
+    Opcode.LDL: "LDL",
+    Opcode.STL: "STL",
+    Opcode.LADJ: "LADJ",
+    Opcode.LSP_GET: "LSP_GET",
     Opcode.NOP: "NOP",
     Opcode.HALT: "HALT",
     Opcode.LIT: "LIT",
@@ -141,7 +159,7 @@ MNEMONICS: dict[Opcode, str] = {
 }
 
 MNEMONIC_TO_OPCODE: dict[str, Opcode] = {mnem: op for op, mnem in MNEMONICS.items()}
-_HAS_OPERAND: frozenset[Opcode] = frozenset({Opcode.JMP, Opcode.JZ, Opcode.CALL})
+_HAS_OPERAND: frozenset[Opcode] = frozenset({Opcode.JMP, Opcode.JZ, Opcode.CALL, Opcode.LDL, Opcode.STL, Opcode.LADJ})
 
 
 def encode_instruction(opcode: Opcode, operand: int = 0) -> int:
@@ -161,6 +179,8 @@ def _decode_word(word: int) -> tuple[Opcode, int]:
     """Декодировать 32-битное слово в (opcode, operand)."""
     opcode_raw = (word >> 24) & 0xFF
     operand = word & 0x00FFFFFF
+    if opcode_raw == Opcode.LADJ and operand & 0x800000:
+        operand -= 1 << 24
     return Opcode(opcode_raw), operand
 
 
@@ -181,7 +201,9 @@ def to_bytes(code: list[Instruction]) -> bytes:
     for instr in code:
         opcode: Opcode = instr["opcode"]
         operand: int = instr.get("operand", 0)
-        if opcode == Opcode.LIT:
+        if "raw" in instr:
+            words.append(instr["raw"])
+        elif opcode == Opcode.LIT:
             words.append(encode_instruction(opcode, 0))
             words.append(operand & 0xFFFFFFFF)
         else:
@@ -189,7 +211,7 @@ def to_bytes(code: list[Instruction]) -> bytes:
     return struct.pack(f">{len(words)}I", *words)
 
 
-def from_bytes(binary: bytes) -> list[Instruction]:
+def from_bytes(binary: bytes, *, data_offset: int | None = None) -> list[Instruction]:
     """Десериализовать бинарный файл в список инструкций.
 
     >>> instrs: list[Instruction] = [{"opcode": Opcode.LIT, "operand": 42}, {"opcode": Opcode.DUP, "operand": 0}]
@@ -206,6 +228,10 @@ def from_bytes(binary: bytes) -> list[Instruction]:
     result: list[Instruction] = []
     i = 0
     while i < len(words):
+        if data_offset is not None and 4*i >= data_offset:
+            result.append({"opcode": Opcode.NOP, "operand": words[i], "raw": words[i]})
+            i += 1
+            continue
         opcode, operand = _decode_word(words[i])
         if opcode == Opcode.LIT:
             i += 1
@@ -239,15 +265,26 @@ def to_hex(code: list[Instruction], *, origin: int = 0) -> str:
     n = len(binary) // 4
     words = list(struct.unpack(f">{n}I", binary))
 
+    raw = set()
+    pos = 0
+    for instr in code:
+        if "raw" in instr:
+            raw.add(pos)
+        pos += 2 if instr["opcode"] == Opcode.LIT else 1
     lines: list[str] = []
     addr = origin
     i = 0
     while i < len(words):
         word = words[i]
+        if i in raw:
+            lines.append(f"{addr}  - {word:08X} - DATA")
+            i += 1
+            addr += 4
+            continue
         opcode_raw = (word >> 24) & 0xFF
         operand = word & 0x00FFFFFF
         try:
-            opcode = Opcode(opcode_raw)
+            opcode, operand = _decode_word(word)
             mnemonic = MNEMONICS[opcode]
             if opcode in (Opcode.CSR_READ, Opcode.CSR_WRITE):
                 try:

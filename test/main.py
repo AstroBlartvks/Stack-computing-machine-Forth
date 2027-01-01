@@ -90,7 +90,7 @@ def check_stack(dut, *expected):
     if len(expected) >= 2:
         assert int(dp.NOS.value) == expected[-2]
 
-    for index, value in enumerate(expected[:-2], start=2):
+    for index, value in enumerate(expected[:-2]):
         addr = (bank << 8) | index
 
         assert int(ds.mem[addr].value) == value
@@ -102,12 +102,12 @@ def check_bank(dut, bank, *expected):
     assert int(ds.sp[bank].value) == len(expected)
 
     if len(expected) >= 1:
-        assert int(ctx.h[bank][0].value) == expected[-1]
+        assert int(ds.t[bank].value) == expected[-1]
 
     if len(expected) >= 2:
-        assert int(ctx.h[bank][1].value) == expected[-2]
+        assert int(ds.n[bank].value) == expected[-2]
 
-    for index, value in enumerate(expected[:-2], start=2):
+    for index, value in enumerate(expected[:-2]):
         addr = (bank << 8) | index
 
         assert int(ds.mem[addr].value) == value
@@ -1267,3 +1267,85 @@ async def test_forth_dma_irq(dut):
     await FallingEdge(dut.clk)
     assert int(dut.dbg_tos.value) == 0x600d, (dut.dbg_pc.value, dut.dbg_tos.value)
     assert int(dut.dma_irq.value) == 0
+
+
+@cocotb.test()
+async def test_instruction_cycles(dut):
+    code = [LIT, 10, DUP, ADD, DUP, DROP, CALL | 8, HALT, RET]
+    if hasattr(__import__('compiler.isa', fromlist=['Opcode']).Opcode, 'LDL'):
+        code[6:7] = [CALL | 12, 0x76ffffff, 0x75000000, 0x74000000, 0x76000001]
+    await reset(dut)
+    for i, word in enumerate(code):
+        dut.u_ram.memory[i].value = word
+    prev = 0
+    for cycle in range(300):
+        if int(dut.u_cu.mpc.value) == 0:
+            dut._log.info(f"PC={int(dut.dbg_pc.value)} previous={cycle-prev}")
+            prev = cycle
+        if int(dut.Halt.value):
+            assert int(dut.dbg_tos.value) == 20
+            return
+        await tick(dut)
+    raise AssertionError("timeout")
+
+
+@cocotb.test()
+async def test_forth2_interpreter(dut):
+    from pathlib import Path
+    from compiler.interpreter import interpret
+    import struct
+
+    root = Path(__file__).resolve().parents[1]
+    programs = [(root / "programs" / name).read_text(encoding="utf-8")
+                for name in ("forth2.fth", "forth2_types.fth")]
+    programs += [
+        "#lang FORTH2\n10 20 30 40 0 sp! sload 55 sstore 1 sp! 66 sstore 3 sp! sload sp@",
+        "#lang FORTH2\n0 sp! 77 sstore sload",
+        "#lang FORTH2\n100 sp! 777 sstore sload sp@ lsp@",
+        "#lang FORTH2\n: f 9 let a begin dup while 2 let b a b + drop 1- repeat a ; 5 f",
+        "#lang FORTH2\n: f local cell a 77 a ! a @ ; f",
+        "#lang FORTH2\n10 20 1 sp! 88 sstore 0 sp! 99 sstore sload",
+    ]
+    for src in programs:
+        vm = interpret(src)
+        await reset(dut)
+        dut.tx_ready.value = 1
+        for i,(w,) in enumerate(struct.iter_unpack(">I",to_bytes(translate(src)))):
+            dut.u_ram.memory[i].value = w
+        output = bytearray()
+        for cycle in range(50000):
+            if int(dut.tx_valid.value):
+                output.append(int(dut.tx_data.value))
+            if int(dut.Halt.value):
+                break
+            await tick(dut)
+        else:
+            raise AssertionError("timeout")
+        check_stack(dut,*vm.stack)
+        ds = dut.u_datapath.u_context_unit.data_stack
+        assert int(ds.lsp.value) == vm.lsp == 256
+        assert int(ds.esp.value) == vm.esp
+        assert not int(dut.u_datapath.u_context_unit.error.value)
+        assert output == vm.output
+        dut._log.info(f"FORTH2 cycles={cycle}, stack={vm.stack}, UART={output!r}")
+
+
+@cocotb.test()
+async def test_forth2_context_image(dut):
+    from cocotb.triggers import RisingEdge, with_timeout, FallingEdge
+
+    await boot_driver(dut, "forth2_context.fth")
+    await with_timeout(RisingEdge(dut.Halt), 20, "ms")
+    await FallingEdge(dut.clk)
+    check_stack(dut, MASK, MASK, 11, 22, 4, 254, 179, 44, 33, 1234, 5678)
+
+
+@cocotb.test()
+async def test_kernel_entry(dut):
+    from cocotb.triggers import RisingEdge, with_timeout, FallingEdge
+
+    await boot_driver(dut, "../../os/main.fth")
+    await with_timeout(RisingEdge(dut.Halt), 100, "ms")
+    await FallingEdge(dut.clk)
+    assert int(dut.u_datapath.u_context_unit.error.value) == 0
+    check_stack(dut)

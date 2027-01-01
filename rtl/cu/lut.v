@@ -119,6 +119,7 @@ module lut (
             8'h61: MPC_OF_OPCODE = MODE ? U_MRET : U_ILLEGAL;
             8'h62: MPC_OF_OPCODE = (MODE && csr_operand <= 24'd6) ? U_CSR_READ : U_ILLEGAL;
             8'h63: MPC_OF_OPCODE = (MODE && (csr_operand <= 24'd3 || csr_operand == 24'd5)) ? U_CSR_WRITE : U_ILLEGAL;
+            8'h70, 8'h71, 8'h72, 8'h73, 8'h74, 8'h75, 8'h76, 8'h77: MPC_OF_OPCODE = 9'd85;
             default: MPC_OF_OPCODE = U_ILLEGAL;
 
         endcase

@@ -80,14 +80,16 @@ variable ctx_ticks \ Счётчик успешных переключений д
 ;
 
 : clear ( id -- )
-    \ Обнуляет регистры банка с 0 по 10, сохраняя содержимое памяти стеков.
+    \ Обнуляет регистры банка с 0 по 12, сохраняя содержимое памяти стеков.
     \ Пример: id context.clear
     0
     begin dup 11 < while
         2dup 0 rot rot write
         1 +
     repeat
-    drop drop
+    drop
+    256 over constants.CTX_LSP write
+    0 swap constants.CTX_ESP write
 ;
 
 : alloc ( -- id-or-CTX_NONE )
@@ -159,11 +161,11 @@ variable ctx_ticks \ Счётчик успешных переключений д
 ;
 
 : save_regs ( id buffer -- )
-    \ Копирует 11 регистров банка в начало буфера по словному адресу buffer.
+    \ Копирует 13 регистров банка в начало буфера по словному адресу buffer.
     \ Пример: id buf context.save_regs
     0
     begin
-        dup 11 <
+        dup 13 <
     while
         >r
 
@@ -176,11 +178,11 @@ variable ctx_ticks \ Счётчик успешных переключений д
 ;
 
 : restore_regs ( buffer id -- )
-    \ Загружает 11 регистров банка из начала буфера.
+    \ Загружает 13 регистров банка из начала буфера.
     \ Пример: buf id context.restore_regs
     0
     begin
-        dup 11 <
+        dup 13 <
     while
         >r
 
@@ -256,8 +258,9 @@ variable ctx_ticks \ Счётчик успешных переключений д
     over 0=
     if drop drop 0 exit then
 
-    2dup restore_stacks
-    restore_regs
+    dup clear
+    2dup restore_regs
+    restore_stacks
 
     constants.CTX_ERROR @ 0=
 ;

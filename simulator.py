@@ -1,4 +1,5 @@
 import os
+import sys
 import struct
 from collections import deque
 from pathlib import Path
@@ -6,7 +7,9 @@ from pathlib import Path
 import cocotb
 from cocotb.triggers import Timer
 
+from compiler.isa import Opcode, encode_instruction
 from loader import (
+    KERNEL_BASE,
     BOOT_READY,
     BOOT_OK,
     ERRORS,
@@ -66,14 +69,20 @@ async def simulate(dut):
 
     await tick(dut)
 
-    # Запись программы или загрузчика в BSRAM.
-    for addr, (word,) in enumerate(
-        struct.iter_unpack(">I", binary)
-    ):
-        dut.u_ram.memory[addr].value = word
+    origin = int(os.getenv("DIRECT_ORIGIN", "0")) // 4
+    if origin:
+        dut.u_ram.memory[0].value = encode_instruction(Opcode.JMP, origin)
+        memory = dut.u_sdram.memory
+        offset = origin - KERNEL_BASE
+    else:
+        memory = dut.u_ram.memory
+        offset = 0
+    for addr, (word,) in enumerate(struct.iter_unpack(">I", binary), offset):
+        memory[addr].value = word
 
     dut.rst.value = 0
 
+    byte_output = range(int(os.getenv("BYTE_OUTPUT_START", 0)), int(os.getenv("BYTE_OUTPUT_END", 0)))
     dp = dut.u_datapath
 
     for cycle in range(1, limit + 1):
@@ -130,7 +139,12 @@ async def simulate(dut):
                 state = "RUNNING"
 
             elif state == "RUNNING":
-                print(chr(tx), end="", flush=True)
+                if int(dp.PC.value) in byte_output:
+                    sys.stdout.flush()
+                    sys.stdout.buffer.write(bytes([tx & 255]))
+                    sys.stdout.buffer.flush()
+                else:
+                    print(chr(tx), end="", flush=True)
 
         # Проверка завершения программы.
         if int(dut.Halt.value) and not int(dut.tx_valid.value):

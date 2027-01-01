@@ -2,6 +2,7 @@ import cocotb
 from cocotb.triggers import Timer
 
 OPCODES = {
+    **dict.fromkeys(range(0x70, 0x78), 85),
     0x00: 5,    # NOP
     0x01: 6,    # HALT
 

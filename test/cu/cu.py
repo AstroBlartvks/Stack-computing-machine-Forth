@@ -143,17 +143,10 @@ async def test_add(dut):
     assert int(dut.TosSel.value) == 0
     assert int(dut.alu_op.value) == 0
 
-    await tick(dut)
-
-    # ADD-2
-    assert int(dut.mpc.value) == 19
-    assert int(dut.DStackPop.value) == 0
-    assert int(dut.latchNOS.value) == 1
-    assert int(dut.NosSel.value) == 2
     assert int(dut.latchPC.value) == 1
-
+    assert int(dut.latchNOS.value) == 0
     await tick(dut)
-
+    assert int(dut.DStackPop.value) == 0
     assert int(dut.mpc.value) == 0
 
 

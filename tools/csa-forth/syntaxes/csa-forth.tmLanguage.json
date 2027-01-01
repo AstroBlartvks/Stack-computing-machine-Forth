@@ -2,6 +2,10 @@
   "name": "CSA Forth",
   "scopeName": "source.forth.csa",
   "patterns": [
+    {"name": "string.quoted.single.forth", "match": "(?<!\\S)\\.b'(?:\\\\.|[^'\\\\])*'"},
+    {"name": "string.quoted.single.forth", "match": "(?<!\\S)'(?:\\\\.|[^'\\\\])*'(?=\\s|$)"},
+    {"name": "keyword.control.forth", "match": "(?<!\\S)(?:#lang|FORTH2|#ignore|signature|stack_associate|\\{:|:\\}|let|local|typedef|as|sizeof|sp@|sp!|sload|sstore|lsp@|ldl|stl|ladj)(?=\\s|$)"},
+    {"name": "storage.type.forth", "match": "(?<!\\S)(?:(?:stack)?ptr<\\S+>|bool|waddr)(?=\\s|$)"},
     {
       "include": "#comments"
     },

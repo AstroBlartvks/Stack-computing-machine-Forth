@@ -85,7 +85,12 @@ def _read_token(source: str, i: int, quote_directive: str | None) -> tuple[str, 
     return source[i:end], end
 
 
-def tokenize(source: str) -> list[str]:
+class Token(str):
+    location: str
+    action: tuple
+
+
+def tokenize(source: str, path=None) -> list[str]:
     """Разбить исходник Forth на список токенов.
 
     >>> tokenize("2 3 +")
@@ -115,7 +120,22 @@ def tokenize(source: str) -> list[str]:
         elif ch == "\\" and prev_ws:
             i = _skip_line_comment(source, i + 1)
         else:
-            tok, i = _read_token(source, i, quote_directive if pending_operands == 1 else None)
+            start = i
+            if tokens[:2] == ["#lang", "FORTH2"] and (
+                source.startswith(".b'", i) or
+                (quote_directive == "static_string" and pending_operands == 1 and ch == "'")
+            ):
+                from .forth_syntax import _literal_end
+                try:
+                    i = _literal_end(source, i + (1 if ch == "'" else 3)) + 1
+                except _TranslateError as exc:
+                    raise _TranslateError(f"{path or '<input>'}:{source.count(chr(10), 0, i)+1}: {exc}") from exc
+                tok = source[start:i]
+            else:
+                tok, i = _read_token(source, i, quote_directive if pending_operands == 1 else None)
+            if tokens[:2] == ["#lang", "FORTH2"]:
+                tok = Token(tok)
+                tok.location = f"{path or '<input>'}:{source.count(chr(10), 0, start)+1}: {tok}"
             tokens.append(tok)
             if pending_operands:
                 pending_operands -= 1
@@ -131,6 +151,7 @@ _Symbol = tuple[str, str]
 @dataclass(frozen=True)
 class _Scope:
     namespace: str = ""
+    modern: bool = False
     opened: frozenset[str] = frozenset()
 
     def qualify(self, name: str) -> _Symbol:
@@ -210,7 +231,7 @@ def _include_tokens(
         raise _TranslateError(message) from exc
 
     included[namespace] = path
-    yield from _scoped_tokens(iter(tokenize(source)), path, _Scope(namespace), included, (*stack, path))
+    yield from _scoped_tokens(iter(tokenize(source, path)), path, _Scope(namespace), included, (*stack, path))
 
 
 def _scoped_tokens(  # noqa: C901
@@ -223,6 +244,11 @@ def _scoped_tokens(  # noqa: C901
     directory = path.parent if path is not None else Path.cwd()
     in_def = False
     for tok in tokens:
+        if tok == "#lang":
+            if _read_operand(tokens, tok) != "FORTH2":
+                raise _TranslateError("Ожидался FORTH2")
+            scope = _Scope(scope.namespace, True, scope.opened)
+            continue
         if tok == "#include":
             if in_def:
                 message = "#include допускается только вне определения слова"
@@ -236,13 +262,18 @@ def _scoped_tokens(  # noqa: C901
             if namespace not in included:
                 message = f"Пространство имён {namespace!r} ещё не подключено"
                 raise _TranslateError(message)
-            scope = _Scope(scope.namespace, scope.opened | {namespace})
+            scope = _Scope(scope.namespace, scope.modern, scope.opened | {namespace})
             continue
         if tok == "static_string":
             if in_def:
                 message = "static_string допускается только вне определения слова"
                 raise _TranslateError(message)
-            yield from ((expanded, scope) for expanded in _expand_static_string(tokens))
+            if scope.modern:
+                yield tok, scope
+                yield _read_operand(tokens, tok), scope
+                yield _read_operand(tokens, tok), scope
+            else:
+                yield from ((expanded, scope) for expanded in _expand_static_string(tokens))
             continue
         if tok == "#define":
             yield from ((expanded, scope) for expanded in _expand_define(tokens))
@@ -806,6 +837,20 @@ def _compile_tokens(  # noqa: C901
         tok, scope = tokens[i]
         i += 1
 
+        if hasattr(tok, "action"):
+            kind, value = tok.action
+            if kind == "type":
+                name, layout = value
+                typed.types[scope.qualify(name)] = layout
+            elif kind == "bytes":
+                _lit(cur, data_base + 4 * len(data_section))
+                for pos in range(0, len(value), 4):
+                    data_section.append(int.from_bytes(value[pos:pos+4].ljust(4, b"\0"), "big"))
+            elif kind == "print":
+                _op(cur, Opcode.CALL, addr_print_cstr)
+            else:
+                _op(cur, kind, value)
+            continue
         if tok == ":":
             binding = None
             manual_rs = False
@@ -991,6 +1036,9 @@ def _layout(
     if not main_code or main_code[-1].get("opcode") != Opcode.HALT:
         main_code.append({"opcode": Opcode.HALT, "operand": 0})
     data: list[Instruction] = [{"opcode": Opcode.NOP, "operand": w} for w in data_section]
+    if any(w > 0xffffff for w in data_section):
+        for item in data:
+            item["raw"] = item["operand"]
     code = jmp + runtime + word_code + main_code
 
     for instr in code:
@@ -1020,6 +1068,14 @@ def _resolve_origin(tokens: list[str], origin: int | None) -> tuple[list[str], i
         message = "org: нужен 24-битный адрес, кратный 4"
         raise _TranslateError(message)
     return tokens, origin
+
+
+def byte_printer(code, symbols):
+    first = next((addr // 4 for addr, name in symbols.items() if name == "\0f2_print"), None)
+    if first is None:
+        return range(0)
+    end = min((addr // 4 for addr in symbols if addr // 4 > first), default=code[0]["operand"])
+    return range(first, end)
 
 
 def translate(
@@ -1061,17 +1117,23 @@ def _compile_source(
     origin: int | None,
     include_runtime: bool = True,
 ) -> tuple[list[Instruction], int]:
-    source_tokens, origin = _resolve_origin(tokenize(source), origin)
+    source_tokens = tokenize(source, source_path)
+    prefix = 2 if source_tokens[:2] == ["#lang", "FORTH2"] else 0
+    body, origin = _resolve_origin(source_tokens[prefix:], origin)
+    source_tokens = source_tokens[:prefix] + body
     path = Path(source_path).resolve() if source_path is not None else None
     stack = (path,) if path is not None else ()
     tokens = list(_scoped_tokens(iter(source_tokens), path, _Scope(), {}, stack))
+    if any(scope.modern for _, scope in tokens):
+        from .forth2 import lower
+        tokens = lower(tokens)
     helper_scope = _Scope(MEMORY_SCOPE)
     tokens = [(tok, helper_scope) for tok in memory_helpers({tok for tok, _ in tokens})] + tokens
 
     used_tokens = {tok for tok, _ in tokens}
 
     need_cstr = any(
-        tok.startswith('." ')
+        tok.startswith('." ') or tok == "\0print"
         for tok in used_tokens
     )
 
@@ -1135,6 +1197,16 @@ def _compile_source(
     return _layout(runtime, wc, mc, ds, word_code_base), origin
 
 
+def write_image(bin_path, binary, origin, hxd=False):
+    with open(bin_path, "wb") as f:
+        f.write(binary)
+
+    if hxd:
+        rows = [binary[i:i+16].hex(" ").upper() for i in range(0, len(binary), 16)]
+        Path(f"{bin_path}.txt").write_text("\n".join(rows) + "\n", encoding="ascii")
+        print(f"{bin_path}: {len(binary)} bytes, org=0x{origin:X}, PC=0x{origin//4:X}")
+
+
 def main() -> None:
     """Запуск транслятора из командной строки.
 
@@ -1142,13 +1214,21 @@ def main() -> None:
     """
     parser = argparse.ArgumentParser(description="Compile Forth for the stack machine.")
     parser.add_argument("source", help="Forth source file")
-    parser.add_argument("binary", help="output binary")
+    parser.add_argument("binary", nargs="?", help="output binary")
+    parser.add_argument("--hxd", action="store_true", help="Образ без runtime и HEX-байты для HxD")
     parser.add_argument("--org", "--origin", type=lambda value: int(value, 0), help="byte address of the image")
     parser.add_argument("--debug", action="store_true", help="write the hexadecimal disassembly")
     parser.add_argument("--symbols", action="store_true", help="export word addresses")
     parser.add_argument("--no-runtime", action="store_true", help="compile without runtime functions")
     args = parser.parse_args()
     src_path, bin_path = args.source, args.binary
+    if bin_path is None:
+        if not args.hxd:
+            parser.error("Укажите выходной файл или --hxd")
+        bin_path = str(Path(src_path).with_suffix(".hxd"))
+    hxd = args.hxd or Path(bin_path).suffix.lower() == ".hxd"
+    if Path(src_path).resolve() == Path(bin_path).resolve():
+        parser.error("Исходник и образ должны быть разными файлами")
 
     with open(src_path, encoding="utf-8") as f:
         source = f.read()
@@ -1160,14 +1240,13 @@ def main() -> None:
             src_path,
             symbols,
             args.org,
-            include_runtime=not args.no_runtime,
+            include_runtime=not (args.no_runtime or hxd),
         )
     except _TranslateError as exc:
         sys.exit(f"{src_path}: {exc}")
     binary = to_bytes(code)
 
-    with open(bin_path, "wb") as f:
-        f.write(binary)
+    write_image(bin_path, binary, origin, hxd)
 
     if symbols is not None:
         Path(f"{bin_path}.symbols.json").write_text(json.dumps(symbols, ensure_ascii=False), encoding="utf-8")

@@ -601,6 +601,8 @@ endstruct
     p.pagetable @ vm.PgTBL.addr @ constants.PTBR_MULTI or
     over constants.CTX_PTBR + !
 
+    256 over constants.CTX_LSP + !
+    0 over constants.CTX_ESP + !
     0 swap constants.CTX_MSTATUS + !
 
     1 p.ctx @ context.Context.saved !

@@ -7,8 +7,12 @@ function parse(document) {
   if (saved?.version === document.version) return saved;
 
   const source = document.getText();
+  const modern = /^\s*#lang\s+FORTH2\b/mu.test(source);
+  const pattern = modern
+    ? /\\[^\r\n]*|\([^)]*(?:\)|$)|\{:[\s\S]*?:\}|\.b'(?:\\.|[^'\\\r\n])*'|'(?!\s)(?:\\.|[^'\\\r\n])*'|(?:S"|\.")[ ][^"]*(?:"|$)|"[^"\r\n]*(?:"|$)|\S+/gu
+    : /\\[^\r\n]*|\([^)]*(?:\)|$)|(?:S"|\.") [^"]*(?:"|$)|"[^"\r\n]*(?:"|$)|\S+/gu;
   const tokens = Array.from(
-    source.matchAll(/\\[^\r\n]*|\([^)]*(?:\)|$)|(?:S"|\.") [^"]*(?:"|$)|"[^"\r\n]*(?:"|$)|\S+/gu),
+    source.matchAll(pattern),
     (match) => {
       const value = match[0];
       return { value, start: match.index, end: match.index + value.length };
@@ -28,6 +32,8 @@ function parse(document) {
       namespaces.push({ offset: start, name: name.value });
     } else if (declarations.has(value)) {
       name.definition = readDefinition(document, tokens, i);
+      if (modern && tokens[i - 2]?.value === "#ignore" && tokens[i - 1]?.value === "stack_associate")
+        name.definition.inferOutputs = true;
       words.set(name.value, name.definition);
     }
   }
@@ -50,7 +56,7 @@ function parse(document) {
       last = token.value;
     }
   }
-  const result = { version: document.version, tokens, words, includes, namespaces, document };
+  const result = { modern, version: document.version, tokens, words, includes, namespaces, document };
   cache.set(document, result);
   return result;
 }
@@ -60,7 +66,7 @@ function readDefinition(document, tokens, index) {
   const name = tokens[index + 1];
   let tail = index + 2;
   let signature = kind + " " + name.value;
-  if (kind === ":" && tokens[tail]?.value.startsWith("(")) {
+  if (kind === ":" && /^(?:\(|\{:)/u.test(tokens[tail]?.value || "")) {
     signature += " " + tokens[tail++].value.replace(/\s+/g, " ");
   } else if (kind === "#define" || kind === "static_string") {
     if (tokens[tail]) signature += " " + tokens[tail++].value;

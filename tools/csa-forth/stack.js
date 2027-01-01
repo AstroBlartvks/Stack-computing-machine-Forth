@@ -1,6 +1,11 @@
 "use strict";
 const builtins = require("./builtins.json");
 function signature(text) {
+  const typed = /\{:\s*(.*?)\s*--\s*(.*?)\s*:\}/su.exec(text || "");
+  if (typed) {
+    const split = (s) => s.split(/\s+/u).filter(Boolean);
+    return { named: true, input: split(typed[1]).filter((_, i) => i % 2), output: split(typed[2]) };
+  }
   const m = /\(\s*([^()]*)--([^()]*)\)/u.exec(text || "");
   if (!m) return;
   const names = (s) => s.split(/[\s,]+/u).filter(Boolean);
@@ -40,6 +45,8 @@ function pass(file, modules, types, names, plans, outputPlans) {
   const t = file.tokens,
     records = new Map(),
     lines = new Map();
+  let locals, inferred, active;
+  const outputs = new Map();
   let state, word, hasBody, decl, ctrl, alias, failed, anchor, definition;
   const steps = [],
     perLine = new Map(),
@@ -75,6 +82,10 @@ function pass(file, modules, types, names, plans, outputPlans) {
   function result() {
     if (!state) return;
     if (state.r.length) warn("На стеке возвратов остались значения");
+    if (active?.inferOutputs) {
+      inferred.add(state.d.length);
+      return;
+    }
     if (decl && state.d.length !== decl.output.length)
       warn("По сигнатуре ожидается " + decl.output.length + ", осталось " + state.d.length);
   }
@@ -87,6 +98,8 @@ function pass(file, modules, types, names, plans, outputPlans) {
       definition = token.start;
       word = t[++i]?.value;
       if (!word) break;
+      active = t[i].definition;
+      inferred = new Set();
       hasBody = false;
       decl = signature(t[i + 1]?.value);
       symbols = new Set([...(decl?.input || []), ...(decl?.output || [])]);
@@ -96,7 +109,9 @@ function pass(file, modules, types, names, plans, outputPlans) {
       ctrl = [];
       alias = null;
       failed = false;
-      state = { d: decl?.input.map(node) || [], r: [], unknown: !decl };
+      locals = new Set(decl?.named ? decl.input : []);
+      if (decl?.named) i++;
+      state = { d: decl?.named ? [] : decl?.input.map(node) || [], r: [], unknown: !decl };
       continue;
     }
     if (!word || /^[\\(]/.test(raw)) continue;
@@ -115,22 +130,26 @@ function pass(file, modules, types, names, plans, outputPlans) {
     try {
       if (op === ";") {
         if (ctrl.length) warn("Незакрытый блок " + ctrl.at(-1).kind);
-        if (hasBody) result();
+        if (hasBody || active?.inferOutputs) result();
+        if (active?.inferOutputs && inferred.size === 1)
+          outputs.set(active, Array.from({ length: [...inferred][0] }, (_, j) => "out" + j));
       } else if (op === "if") {
         if (state) take(1);
-        ctrl.push({ kind: "if", base: clone(state) });
+        ctrl.push({ kind: "if", base: clone(state), locals: new Set(locals) });
       } else if (op === "else") {
         const c = top("if");
         if (c.otherwise) warn("Второй else для одного if");
+        locals = new Set(c.locals);
         c.yes = state;
         c.otherwise = true;
         state = clone(c.base);
       } else if (op === "then") {
         const c = top("if");
         ctrl.pop();
+        locals = c.locals;
         state = join(c.otherwise ? c.yes : c.base, state);
       } else if (op === "begin") {
-        const c = { kind: "begin", start: token.start, firstStep: steps.length };
+        const c = { kind: "begin", locals: new Set(locals), start: token.start, firstStep: steps.length };
         loops.enter(c, state, plans, symbols);
         c.base = clone(state);
         ctrl.push(c);
@@ -157,6 +176,7 @@ function pass(file, modules, types, names, plans, outputPlans) {
           if (op === "repeat" && c.estimate)
             require("./trace").build(c, plan.info, steps.slice(c.firstStep));
         }
+        locals = c.locals;
         loopFrame = c;
         if (op === "repeat") state = c.done;
         if (!plans) loops.leave(c, state);
@@ -165,6 +185,22 @@ function pass(file, modules, types, names, plans, outputPlans) {
       else if (["exit", "halt", "mret"].includes(op)) {
         if (op === "exit") result();
         terminal = true;
+      } else if (file.modern && op === "let") {
+        take(1);
+        locals.add(t[++i].value);
+      } else if (file.modern && op === "local") {
+        i += 2;
+        locals.add(t[i].value.split("[")[0]);
+      } else if (file.modern && op === "as") {
+        i++;
+      } else if (file.modern && op.startsWith(".b'")) {
+      } else if (file.modern && ["sp@", "lsp@", "sload"].includes(op)) {
+        push(raw);
+      } else if (file.modern && ["sp!", "sstore"].includes(op)) {
+        take(1);
+      } else if (file.modern && locals.has(raw.split(/[.\[]/u)[0])) {
+        if (raw.includes("[]")) take(1);
+        push(raw);
       } else if (op === "assign") {
         if (!t[i + 2] || t[i + 1]?.value === ";" || t[i + 2].value === ";")
           warn("Ожидается assign Тип имя");
@@ -220,6 +256,10 @@ function pass(file, modules, types, names, plans, outputPlans) {
           const eff = signature(def ? def.signature : builtins[op]?.[0]);
           if (!eff) warn("Нет сигнатуры для " + raw);
           if (def?.terminal) terminal = true;
+          if (def?.inferOutputs) {
+            if (!outputs.has(def)) warn("Неизвестны выходы " + raw);
+            eff.output = outputs.get(def);
+          }
           apply(eff);
         }
       }

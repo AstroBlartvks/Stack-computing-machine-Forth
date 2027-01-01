@@ -183,6 +183,9 @@ module datapath (
 
         .bank(active_bank),
 
+        .stack_op(latchPC && !latchMCAUSE && IR[31:27] == 5'b01110 ?
+                  {1'b0,IR[26:24]} + 4'd1 : 4'd0),
+        .imm(IR[23:0]),
         .dpush(DStackPush),
         .dpop(DStackPop),
 

@@ -285,9 +285,7 @@ module cu (
         MPROGRAM[12] =  DS_PUSH | LATCH_NOS | NOS_TOS | LATCH_PC | PC_INC | FETCH;
         
         // DROP
-        MPROGRAM[13] =  DS_POP | LATCH_TOS | TOS_NOS | NEXT;
-        MPROGRAM[14] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[13] =  DS_POP | LATCH_TOS | TOS_NOS | LATCH_PC | PC_INC | FETCH;
         
         //SWAP
         MPROGRAM[15] =  LATCH_NOS | LATCH_TOS | NOS_TOS | TOS_NOS |
@@ -298,59 +296,39 @@ module cu (
                         LATCH_PC | PC_INC | FETCH;
         
         //ADD
-        MPROGRAM[18] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_ADD | NEXT;
-        MPROGRAM[19] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[18] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_ADD | LATCH_PC | PC_INC | FETCH;
                 
         
         //SUB
-        MPROGRAM[20] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_SUB | NEXT;
-        MPROGRAM[21] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[20] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_SUB | LATCH_PC | PC_INC | FETCH;
         
         //EQ
-        MPROGRAM[22] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_EQ | NEXT;
-        MPROGRAM[23] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[22] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_EQ | LATCH_PC | PC_INC | FETCH;
         
         //LT
-        MPROGRAM[24] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_LT | NEXT;
-        MPROGRAM[25] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[24] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_LT | LATCH_PC | PC_INC | FETCH;
         
         //GT
-        MPROGRAM[26] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_GT | NEXT;
-        MPROGRAM[27] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[26] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_GT | LATCH_PC | PC_INC | FETCH;
         
         //AND
-        MPROGRAM[28] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_AND | NEXT;
-        MPROGRAM[29] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[28] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_AND | LATCH_PC | PC_INC | FETCH;
 
         //OR
-        MPROGRAM[30] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_OR | NEXT;
-        MPROGRAM[31] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[30] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_OR | LATCH_PC | PC_INC | FETCH;
 
         //INVERT
         MPROGRAM[32] =  LATCH_TOS | TOS_ALU | ALU_INVERT |
                         LATCH_PC | PC_INC | FETCH;
             
         //SHL
-        MPROGRAM[34] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_SHL | NEXT;
-        MPROGRAM[35] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[34] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_SHL | LATCH_PC | PC_INC | FETCH;
         
         //SHR
-        MPROGRAM[36] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_SHR | NEXT;
-        MPROGRAM[37] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[36] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_SHR | LATCH_PC | PC_INC | FETCH;
         
         //SAR
-        MPROGRAM[38] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_SAR | NEXT;
-        MPROGRAM[39] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[38] =  DS_POP | LATCH_TOS | TOS_ALU | ALU_SAR | LATCH_PC | PC_INC | FETCH;
 
         //LOAD
         MPROGRAM[40] = MAR_TOS | LATCH_MAR | NEXT;
@@ -362,37 +340,29 @@ module cu (
         //STORE 
         MPROGRAM[76] = MAR_TOS | LATCH_MAR | MDR_NOS | LATCH_MDR | NEXT;
         MPROGRAM[77] = MEM_WRITE | WAIT_MEM | DS_POP | NEXT;
-        MPROGRAM[78] = LATCH_NOS | NOS_DS | DS_POP | NEXT;
-        MPROGRAM[79] = LATCH_NOS | NOS_DS | TOS_NOS | LATCH_TOS |
-                    LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[78] = DS_POP | LATCH_TOS | TOS_NOS | LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[85] = LATCH_PC | PC_INC | FETCH;
 
         //JMP
         MPROGRAM[47] =  PC_OPERAND | LATCH_PC | FETCH;
         
         //JZ
-        MPROGRAM[48] =  PC_JZ | LATCH_PC | DS_POP | LATCH_TOS | TOS_NOS | NEXT;
-        MPROGRAM[49] =  LATCH_NOS | NOS_DS | FETCH;
+        MPROGRAM[48] =  PC_JZ | LATCH_PC | DS_POP | LATCH_TOS | TOS_NOS | FETCH;
 
         //CALL
         MPROGRAM[50] =  RS_PUSH | TORS_PC_INC | LATCH_TORS | PC_OPERAND | LATCH_PC | FETCH;
 
         //RET
-        MPROGRAM[51] =  RS_POP | PC_TORS | LATCH_PC | NEXT;
-        MPROGRAM[52] =  TORS_RS | LATCH_TORS | FETCH;
+        MPROGRAM[51] =  RS_POP | PC_TORS | LATCH_PC | FETCH;
 
         //EXECUTE
-        MPROGRAM[53] =  RS_PUSH | TORS_PC_INC | LATCH_TORS | PC_TOS | LATCH_PC | TOS_NOS | LATCH_TOS | DS_POP | NEXT;
-        MPROGRAM[54] =  LATCH_NOS | NOS_DS | FETCH;
+        MPROGRAM[53] =  RS_PUSH | TORS_PC_INC | LATCH_TORS | PC_TOS | LATCH_PC | TOS_NOS | LATCH_TOS | DS_POP | FETCH;
 
         //TO_R
-        MPROGRAM[55] =  RS_PUSH | TORS_TOS | LATCH_TORS | TOS_NOS | LATCH_TOS | NEXT | DS_POP;
-        MPROGRAM[56] =  NOS_DS | LATCH_NOS | 
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[55] =  RS_PUSH | TORS_TOS | LATCH_TORS | TOS_NOS | LATCH_TOS | LATCH_PC | PC_INC | FETCH | DS_POP;
 
         //R_FROM
-        MPROGRAM[57] =  DS_PUSH | LATCH_NOS | NOS_TOS | TOS_TORS | LATCH_TOS | RS_POP | NEXT;
-        MPROGRAM[58] =  TORS_RS | LATCH_TORS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[57] =  DS_PUSH | LATCH_NOS | NOS_TOS | TOS_TORS | LATCH_TOS | RS_POP | LATCH_PC | PC_INC | FETCH;
         
         //R_FETCH
         MPROGRAM[59] =  DS_PUSH | LATCH_NOS | NOS_TOS | TOS_TORS | LATCH_TOS |
@@ -400,21 +370,15 @@ module cu (
 
         // MUL
         MPROGRAM[60] =  MDU_START | ALU_MUL | NEXT;
-        MPROGRAM[61] =  WAIT_ALU | ALU_MUL | DS_POP | LATCH_TOS | TOS_ALU | NEXT;
-        MPROGRAM[62] =  LATCH_NOS | NOS_DS | 
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[61] =  WAIT_ALU | ALU_MUL | DS_POP | LATCH_TOS | TOS_ALU | LATCH_PC | PC_INC | FETCH;
 
         // DIV
         MPROGRAM[63] =  MDU_START | ALU_DIV | NEXT;
-        MPROGRAM[64] =  WAIT_ALU | ALU_DIV | DS_POP | LATCH_TOS | TOS_ALU | NEXT;
-        MPROGRAM[65] =  LATCH_NOS | NOS_DS | 
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[64] =  WAIT_ALU | ALU_DIV | DS_POP | LATCH_TOS | TOS_ALU | LATCH_PC | PC_INC | FETCH;
 
         // MOD
         MPROGRAM[66] =  MDU_START | ALU_MOD | NEXT;
-        MPROGRAM[67] =  WAIT_ALU | ALU_MOD | DS_POP | LATCH_TOS | TOS_ALU | NEXT;
-        MPROGRAM[68] =  LATCH_NOS | NOS_DS | 
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[67] =  WAIT_ALU | ALU_MOD | DS_POP | LATCH_TOS | TOS_ALU | LATCH_PC | PC_INC | FETCH;
 
         // ECALL UM
         MPROGRAM[69] =  LATCH_MEPC | MEPC_PC | LATCH_MCAUSE | CAUSE_UMODE | LATCH_MPP | SETMODE_SET_M |
@@ -429,9 +393,7 @@ module cu (
                         LATCH_PC | PC_INC | FETCH;
 
         // CSR_WRITE
-        MPROGRAM[72] =  CSR_WRITE_EN | MEPC_TOS | DS_POP | LATCH_TOS | TOS_NOS | NEXT;
-        MPROGRAM[73] =  LATCH_NOS | NOS_DS |
-                        LATCH_PC | PC_INC | FETCH;
+        MPROGRAM[72] =  CSR_WRITE_EN | MEPC_TOS | DS_POP | LATCH_TOS | TOS_NOS | LATCH_PC | PC_INC | FETCH;
 
         //illegal
         MPROGRAM[74] =  LATCH_MEPC | MEPC_PC |
