@@ -8,7 +8,8 @@ module io_arbiter(
     output wire req,we,
     output wire [20:0] addr,
     output wire [31:0] wdata,
-    input wire done
+    input wire done,
+    output wire cpu_selected
 );
     reg [1:0] owner, turn, choice;
     reg active;
@@ -19,6 +20,7 @@ module io_arbiter(
             default: choice = requests[2] ? 2 : requests[0] ? 0 : 1;
         endcase
     end
+    assign cpu_selected = active && owner == 0;
     assign req = active;
     assign we = writes[owner];
     assign addr = addresses[owner*21 +: 21];
@@ -38,3 +40,4 @@ module io_arbiter(
         end
     end
 endmodule
+

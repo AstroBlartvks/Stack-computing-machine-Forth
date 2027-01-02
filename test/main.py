@@ -1349,3 +1349,97 @@ async def test_kernel_entry(dut):
     await FallingEdge(dut.clk)
     assert int(dut.u_datapath.u_context_unit.error.value) == 0
     check_stack(dut)
+
+
+@cocotb.test()
+async def test_partial_and_callbacks(dut):
+    from pathlib import Path
+    from compiler.interpreter import interpret
+    root = Path(__file__).resolve().parents[1]
+    cases = [(root / "programs/vfs_demo.fth").read_text(encoding="utf-8")]
+    for addr in [12000, 0x4400]:
+        cases.append(f"""#lang FORTH2
+        0x11223344 {addr//4} !
+        0x1ac {addr+1} store8 0x1beef {addr+2} store16
+        {addr} load8 {addr+1} load8 {addr} load16 {addr+2} load16 {addr//4} @
+        """)
+    cases += ["#lang FORTH2\n" + body for body in [
+        "77 sp! ladj -1 0x11223344 stl 0 0x1aa 1021 sstore8 0xbeef 1022 sstore16 "
+        "1020 sload16 1021 sload8 1022 sload16 ldl 0 ladj 1 sp@",
+        "0x11223344 0xaa 1 sstore8 0 sload16",
+        "0x11223344 9 0xff 2 sstore8 3 sload8",
+        "0x11223344 8 9 0xabcd 2 sstore16 2 sload16",
+        "0x11223344 3 sload8 0 sload8",
+        ": f {: cell i -- byte :} local byte buf[12] 65 i buf[] ! i buf[] @ ; 5 f",
+        ": add {: cell cell -- cell :} + ; 2 3 ' add execute",
+    ]]
+    for src in cases:
+        vm = interpret(src)
+        await reset(dut)
+        for i, w in enumerate(compile_words(src)):
+            dut.u_ram.memory[i].value = w
+        for cycle in range(5000):
+            if int(dut.Halt.value):
+                break
+            await tick(dut)
+        else:
+            raise AssertionError(src)
+        dut._log.info(f"cycles={cycle} expected={vm.stack} code={src[:50]}")
+        check_stack(dut, *vm.stack)
+        ds = dut.u_datapath.u_context_unit.data_stack
+        assert int(ds.esp.value) == vm.esp
+        assert not int(dut.u_datapath.u_context_unit.error.value)
+
+
+@cocotb.test()
+async def test_partial_faults(dut):
+    for body, expected in [("1024 sload8", [1024]), ("3 sload16", [3]),
+                           ("42 1024 sstore8", [42,1024]), ("1 3 sstore16", [1,3]),
+                           ("4 sstore8", [4])]:
+        program = [LIT, 4, 0x7a000000, HALT] if body == "4 sstore8" else compile_words("#lang FORTH2\n" + body)
+        await run_program(dut, program)
+        assert int(dut.u_datapath.u_context_unit.error.value)
+        check_stack(dut, *expected)
+
+
+@cocotb.test()
+async def test_partial_ram_alignment(dut):
+    for op, cause in [(0x33000000, 13), (0x35000000, 15)]:
+        program = [LIT, 9, CSR_WRITE | MTVEC, LIT, 42, LIT, 12001, op, NOP, HALT]
+        await run_program(dut, program)
+        check_trap(dut, cause, 7, 1)
+        check_stack(dut, 42, 12001)
+
+
+@cocotb.test()
+async def test_partial_cycles(dut):
+    from compiler.isa import Opcode
+
+    for base in (12000, 0x4400, 1020):
+        prefix = "s" if base == 1020 else ""
+        program = compile_words(f"""#lang FORTH2
+        ladj -1 42 {base} {prefix}store8 43 {base+2} {prefix}store16
+        {base} {prefix}load8 {base+2} {prefix}load16 ladj 1""")
+        await reset(dut)
+        for i, word in enumerate(program):
+            dut.u_ram.memory[i].value = word
+        start = 0
+        op = None
+        elapsed = {}
+        for cycle in range(500):
+            if int(dut.u_cu.mpc.value) == 0:
+                if op and op.name.endswith(("8", "16")):
+                    elapsed[op.name] = cycle - start
+                start = cycle
+                op = Opcode(program[int(dut.dbg_pc.value)] >> 24)
+            if int(dut.Halt.value):
+                break
+            await tick(dut)
+        else:
+            raise AssertionError(base)
+        dut._log.info(f"byte address {base}: {elapsed}")
+        check_stack(dut, 42, 43)
+        assert len(elapsed) == 4
+        read, write = {12000: (8, 7), 17408: (15, 14), 1020: (5, 6)}[base]
+        for name, count in elapsed.items():
+            assert count == (read if "LOAD" in name else write)

@@ -1,10 +1,16 @@
 "use strict";
 const builtins = require("./builtins.json");
-function signature(text) {
+function typeName(s, lookup) {
+  return /^(cell|byte|half|word|bool|waddr|(?:stack)?ptr<.+>)$/u.test(s) ||
+    ["type", "struct"].includes(lookup?.(s)?.kind);
+}
+function signature(text, lookup) {
   const typed = /\{:\s*(.*?)\s*--\s*(.*?)\s*:\}/su.exec(text || "");
   if (typed) {
     const split = (s) => s.split(/\s+/u).filter(Boolean);
-    return { named: true, input: split(typed[1]).filter((_, i) => i % 2), output: split(typed[2]) };
+    const args = split(typed[1]);
+    const named = !args.every(x => typeName(x, lookup));
+    return { typed: true, named, types: named ? args.filter((_, i) => !(i % 2)) : args, input: named ? args.filter((_, i) => i % 2) : args, output: split(typed[2]) };
   }
   const m = /\(\s*([^()]*)--([^()]*)\)/u.exec(text || "");
   if (!m) return;
@@ -46,7 +52,15 @@ function pass(file, modules, types, names, plans, outputPlans) {
     records = new Map(),
     lines = new Map();
   let locals, inferred, active;
-  const outputs = new Map();
+  const outputs = new Map(), bindings = new Map();
+  const lookup = (s) => types.root.lookup(s, definition);
+  const fn = (s) => s && signature(lookup(s)?.fn, lookup);
+  function reference(token) {
+    const local = types.root.lookup(token.value, token.start);
+    const field = types.access.get(token.start)?.item || local;
+    return { ...node(token.value), callback: bindings.get(local) || fn(local?.ptr),
+      readFn: signature(field?.type?.fn, lookup) };
+  }
   let state, word, hasBody, decl, ctrl, alias, failed, anchor, definition;
   const steps = [],
     perLine = new Map(),
@@ -65,7 +79,7 @@ function pass(file, modules, types, names, plans, outputPlans) {
     const input = take(effect.input.length);
     for (const name of effect.output) {
       const ix = effect.input.indexOf(name);
-      push(ix < 0 ? name : input[ix]);
+      push(effect.typed ? { ...node(name), callback: fn(name) } : ix < 0 ? name : input[ix]);
     }
   }
   function join(a, b) {
@@ -81,6 +95,7 @@ function pass(file, modules, types, names, plans, outputPlans) {
   }
   function result() {
     if (!state) return;
+    if (active?.ignoreSignature && !active.inferOutputs) return;
     if (state.r.length) warn("На стеке возвратов остались значения");
     if (active?.inferOutputs) {
       inferred.add(state.d.length);
@@ -101,7 +116,7 @@ function pass(file, modules, types, names, plans, outputPlans) {
       active = t[i].definition;
       inferred = new Set();
       hasBody = false;
-      decl = signature(t[i + 1]?.value);
+      decl = signature(t[i + 1]?.value, lookup);
       symbols = new Set([...(decl?.input || []), ...(decl?.output || [])]);
       const ordinal = occurrences.get(word) || 0;
       occurrences.set(word, ordinal + 1);
@@ -110,8 +125,8 @@ function pass(file, modules, types, names, plans, outputPlans) {
       alias = null;
       failed = false;
       locals = new Set(decl?.named ? decl.input : []);
-      if (decl?.named) i++;
-      state = { d: decl?.named ? [] : decl?.input.map(node) || [], r: [], unknown: !decl };
+      if (decl?.typed) i++;
+      state = { d: decl?.named ? [] : decl?.input.map(x => decl.typed ? { ...node(x), callback: fn(x) } : node(x)) || [], r: [], unknown: !decl };
       continue;
     }
     if (!word || /^[\\(]/.test(raw)) continue;
@@ -121,7 +136,7 @@ function pass(file, modules, types, names, plans, outputPlans) {
     }
     if (op !== ";") hasBody = true;
     const before = display(state);
-    let effect;
+    let effect, call;
     if (["begin", "if", "exit", "halt", "mret", "again", "until"].includes(op))
       for (const frame of ctrl) if (frame.kind === "begin") frame.complex = true;
     let note = "",
@@ -130,7 +145,7 @@ function pass(file, modules, types, names, plans, outputPlans) {
     try {
       if (op === ";") {
         if (ctrl.length) warn("Незакрытый блок " + ctrl.at(-1).kind);
-        if (hasBody || active?.inferOutputs) result();
+        if (hasBody || decl?.typed || active?.inferOutputs) result();
         if (active?.inferOutputs && inferred.size === 1)
           outputs.set(active, Array.from({ length: [...inferred][0] }, (_, j) => "out" + j));
       } else if (op === "if") {
@@ -186,21 +201,34 @@ function pass(file, modules, types, names, plans, outputPlans) {
         if (op === "exit") result();
         terminal = true;
       } else if (file.modern && op === "let") {
-        take(1);
+        if (!t[i+1] || t[i+1].value === ";") warn("После let нужно имя");
+        const [v] = take(1);
         locals.add(t[++i].value);
+        const binding = types.root.lookup(t[i].value, t[i].end);
+        if (binding) bindings.set(binding, v.callback);
       } else if (file.modern && op === "local") {
+        if (!t[i+2] || t[i+2].value === ";") warn("Ожидается local Тип имя");
         i += 2;
         locals.add(t[i].value.split("[")[0]);
       } else if (file.modern && op === "as") {
-        i++;
+        const callback = fn(t[++i]?.value);
+        if (callback) state.d.push({ ...take(1)[0], callback });
       } else if (file.modern && op.startsWith(".b'")) {
+      } else if (file.modern && /^s?load(8|16)$/.test(op) && !resolve(file, modules, raw, token.start)) {
+        push(expr(op + "(", take(1)[0], ")"));
+      } else if (file.modern && /^s?store(8|16)$/.test(op) && !resolve(file, modules, raw, token.start)) {
+        take(2);
       } else if (file.modern && ["sp@", "lsp@", "sload"].includes(op)) {
         push(raw);
       } else if (file.modern && ["sp!", "sstore"].includes(op)) {
         take(1);
       } else if (file.modern && locals.has(raw.split(/[.\[]/u)[0])) {
         if (raw.includes("[]")) take(1);
-        push(raw);
+        push(reference(token));
+      } else if (op === "ecall") {
+        const comment = require("./annotations").adjacent(file, i);
+        const custom = signature(comment);
+        apply(custom || signature(builtins.ecall[0]));
       } else if (op === "assign") {
         if (!t[i + 2] || t[i + 1]?.value === ";" || t[i + 2].value === ";")
           warn("Ожидается assign Тип имя");
@@ -208,7 +236,9 @@ function pass(file, modules, types, names, plans, outputPlans) {
         i += 2;
       } else if (["'", "[char]"].includes(op)) {
         if (!t[i + 1] || t[i + 1].value === ";") warn("Ожидается аргумент");
-        push(raw + " " + t[++i].value);
+        const name = t[++i].value;
+        const def = op === "'" && resolve(file, modules, name, token.start);
+        push({ ...node(raw + " " + name), callback: def?.ignoreSignature || def?.inferOutputs ? undefined : signature(def?.signature, lookup) });
       } else if (["csr@", "csr!"].includes(t[i + 1]?.value.toLowerCase())) {
         if (t[++i].value.toLowerCase() === "csr@") push(raw);
         else take(1);
@@ -238,7 +268,7 @@ function pass(file, modules, types, names, plans, outputPlans) {
       } else if (["@", "cell@", "c@", "w@"].includes(op)) {
         const [a] = take(1);
         effect = { op, addr: a };
-        push({ ...expr(op + "(", a, ")"), read: op });
+        push({ ...expr(op + "(", a, ")"), read: op, callback: a.readFn });
       } else if (["!", "cell!", "c!", "w!", "+!", "-!", "c+!", "c-!"].includes(op)) {
         const [value, addr] = take(2);
         effect = { op, addr, value };
@@ -246,14 +276,22 @@ function pass(file, modules, types, names, plans, outputPlans) {
       else if (alias?.name === raw) push(alias.value);
       else if (types.access.has(token.start)) {
         const access = types.access.get(token.start);
-        if (access.indirect) push(expr(take(1)[0], "." + raw.slice(raw.indexOf(".") + 1)));
-        else push(raw);
+        if (file.modern && raw.includes("[]")) take(1);
+        if (access.indirect) push(expr(take(1)[0], "." + raw.split(".").slice(access.steps.length === raw.split(".").length ? 1 : 2).join(".")));
+        else push(reference(token));
       } else {
         const def = resolve(file, modules, raw, token.start);
         if (def && !def.signature.startsWith(": ")) push(raw);
         else {
-          if (!def && ["execute", "ecall"].includes(op)) warn("Эффект " + raw + " зависит от вызова");
-          const eff = signature(def ? def.signature : builtins[op]?.[0]);
+          let eff = signature(def ? def.signature : builtins[op]?.[0], lookup);
+          if (!def && op === "execute") {
+            const comment = signature(require("./annotations").adjacent(file, i));
+            if (comment?.input.at(-1) === "xt") comment.input.pop();
+            eff = state.d.at(-1)?.callback || comment;
+            if (!eff) warn("Эффект execute зависит от вызова. Укажи execute ( вход -- выход )");
+            call = eff;
+            take(1);
+          }
           if (!eff) warn("Нет сигнатуры для " + raw);
           if (def?.terminal) terminal = true;
           if (def?.inferOutputs) {
@@ -262,6 +300,11 @@ function pass(file, modules, types, names, plans, outputPlans) {
           }
           apply(eff);
         }
+      }
+      const label = /^\(\s*as\s+([\w.]+)\s*\)$/u.exec(require("./annotations").adjacent(file, i));
+      if (label && state?.d.length && !terminal) {
+        const source = state.d.at(-1);
+        state.d[state.d.length - 1] = { ...node(label[1]), alias: label[1], source };
       }
       if (state && (state.d.length > 256 || state.r.length > 256)) warn("Превышена глубина стека 256");
     } catch (e) {
@@ -278,7 +321,7 @@ function pass(file, modules, types, names, plans, outputPlans) {
     const enclosing = loopFrame || [...ctrl].reverse().find((x) => x.kind === "begin");
     const rec = {
       loopStart: enclosing?.start,
-      effect,
+      effect, call,
       before,
       after: failed ? null : display(state),
       nodes: failed ? null : clone(state),

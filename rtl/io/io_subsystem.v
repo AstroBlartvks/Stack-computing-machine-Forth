@@ -16,7 +16,8 @@ module io_subsystem #(parameter MEMORY_PRESENT = 1)(
     output wire [20:0] mem_addr,
     output wire [31:0] mem_wdata,
     input wire mem_done,
-    input wire [31:0] mem_rdata
+    input wire [31:0] mem_rdata,
+    output wire cpu_selected
 );
     wire [31:0] dma_data[0:1], spi_data[0:1], value[0:1];
     wire [20:0] address[0:1];
@@ -27,7 +28,7 @@ module io_subsystem #(parameter MEMORY_PRESENT = 1)(
     assign cpu_rdata = mem_rdata;
     io_arbiter arb(clk,rst,{req,cpu_req},{we,cpu_we},
         {address[1],address[0],cpu_addr},{value[1],value[0],cpu_wdata},
-        ack,mem_req,mem_we,mem_addr,mem_wdata,mem_done);
+        ack,mem_req,mem_we,mem_addr,mem_wdata,mem_done,cpu_selected);
     genvar i;
     generate for (i=0;i<2;i=i+1) begin: channel
         wire selected = mm_addr[4] == (i == 1);
@@ -43,3 +44,4 @@ module io_subsystem #(parameter MEMORY_PRESENT = 1)(
             tx_ready,rx_valid,idle,sck[i],cs_n[i],dc[i],mosi[i],miso[i]);
     end endgenerate
 endmodule
+

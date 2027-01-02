@@ -100,6 +100,28 @@ class Machine:
             elif 0x20 <= op < 0x30:
                 b, a = pop(), pop()
                 push(alu(op, a, b))
+            elif op in (O.LOAD8, O.LOAD16, O.STORE8, O.STORE16,
+                        O.SLOAD8, O.SLOAD16, O.SSTORE8, O.SSTORE16):
+                local = op >= O.SLOAD8
+                write = op in (O.STORE8, O.STORE16, O.SSTORE8, O.SSTORE16)
+                size = 1 + (op & 1)
+                if self.dsp < 1 + write:
+                    raise IndexError("Недостаточно значений на стеке")
+                addr, lane = divmod(self.data[self.dsp - 1], 4)
+                if addr >= (256 if local else 0x201000) or lane % size:
+                    raise IndexError("Неверный байтовый адрес или выравнивание")
+                old = self.data[addr] if local else self.load(addr)
+                shift = (4 - size - lane) * 8
+                mask = (1 << (size * 8)) - 1
+                pop()
+                if write:
+                    value = (old & ~(mask << shift)) | ((pop() & mask) << shift)
+                    if local:
+                        self.data[addr] = value
+                    else:
+                        self.store(addr, value)
+                else:
+                    push((old >> shift) & mask)
             elif op == O.LOAD:
                 push(self.load(pop()))
             elif op == O.STORE:

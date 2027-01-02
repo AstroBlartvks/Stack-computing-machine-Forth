@@ -1,8 +1,8 @@
 {
   "name": "csa-forth",
   "displayName": "CSA Forth",
-  "description": "Forth32 — lint, Quick Fix, formatting, stack inspection and memory effects.",
-  "version": "1.0.1",
+  "description": "Forth32 / FORTH2 — lint, Quick Fix, formatting, stack inspection and memory effects.",
+  "version": "1.4.0",
   "publisher": "lab4-csa",
   "engines": {
     "vscode": "^1.75.0"
@@ -264,6 +264,12 @@
         "key": "ctrl+alt+shift+s",
         "mac": "cmd+alt+shift+s",
         "when": "editorLangId == csa-forth && editorTextFocus"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "csa-forth",
+        "path": "./snippets.json"
       }
     ]
   },

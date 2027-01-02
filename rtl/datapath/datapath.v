@@ -121,6 +121,13 @@ module datapath (
     assign pc_plus_one = PC + 32'd1;
     assign pc_plus_two = PC + 32'd2;
 
+    wire narrow_ram = opcode >= 8'h32 && opcode <= 8'h35;
+    wire [31:0] shifted = mem_data_out >> {~TOS[1],~TOS[0] & ~opcode[0],3'b000};
+    wire [31:0] narrow_data = opcode[0] ? {16'd0,shifted[15:0]} : {24'd0,shifted[7:0]};
+    wire [31:0] repeated = opcode[0] ? {2{NOS[15:0]}} : {4{NOS[7:0]}};
+    wire [3:0] bank_op = DStackPop && opcode[7:1] == 7'h3d ? 4'd13 + {3'd0,opcode[0]} :
+        latchPC && !latchMCAUSE && opcode >= 8'h70 && opcode <= 8'h7b ? opcode[3:0] + 4'd1 : 4'd0;
+
     assign mem_addr = MAR;
     assign mem_data_in = MDR;
 
@@ -183,8 +190,7 @@ module datapath (
 
         .bank(active_bank),
 
-        .stack_op(latchPC && !latchMCAUSE && IR[31:27] == 5'b01110 ?
-                  {1'b0,IR[26:24]} + 4'd1 : 4'd0),
+        .stack_op(bank_op),
         .imm(IR[23:0]),
         .dpush(DStackPush),
         .dpop(DStackPop),
@@ -238,7 +244,7 @@ module datapath (
     mux4 #(
         .WIDTH(32)
     ) u_mar_mux (
-        .A(TOS),
+        .A(narrow_ram ? {2'b0,TOS[31:2]} : TOS),
         .B(PC),
         .C(pc_plus_one),
         .D(32'd0),
@@ -276,8 +282,8 @@ module datapath (
     mux4 #(
         .WIDTH(32)
     ) u_mdr_mux (
-        .A(mem_data_out),
-        .B(NOS),
+        .A(narrow_ram ? narrow_data : mem_data_out),
+        .B(narrow_ram ? repeated : NOS),
         .C(TOS),
         .D(extended_operand),
         .SEL(MdrSel),

@@ -65,8 +65,17 @@ module banked_stack #(parameter CACHE = 0) (
     assign lsp = lp[bank];
     assign esp = ep[bank];
 
+    reg [9:0] byte_addr;
+    reg partial_load, half_q, pending, cached;
+    reg [31:0] previous;
+    wire [31:0] prior = cached ? previous : svc_q;
+    wire [4:0] shift = {~byte_addr[1],~byte_addr[0] & ~half_q,3'b0};
+    wire [31:0] mask = half_q ? 32'hffff : 32'hff;
+    wire [31:0] extracted = (prior >> shift) & mask;
+
     function [31:0] current_t(input [1:0] b);
-        current_t = last == b && loaded ? svc_q :
+        current_t = last == b && partial_load ? extracted :
+                    last == b && loaded ? svc_q :
                     last == b && refill && CACHE == 1 ? q : t[b];
     endfunction
     function [31:0] current_n(input [1:0] b);
@@ -78,12 +87,18 @@ module banked_stack #(parameter CACHE = 0) (
     assign saved_n = current_n(slot);
 
     wire load = op == 3 || op == 5;
-    wire store = op == 4 || op == 6;
+    wire sample = op == 9 || op == 10;
+    wire prepare = op == 13 || op == 14;
+    wire finish = op == 11 || op == 12;
+    wire store = op == 4 || op == 6 || finish;
+    wire [31:0] merged = (prior & ~(mask << shift)) | ((top & mask) << shift);
+    wire [31:0] stored = finish ? merged : top;
     wire add = push || load || op == 1 || op == 8;
-    wire sub = pop || store || op == 2;
+    wire sub = pop || prepare || store || op == 2;
     wire [24:0] adjusted = {16'd0,lsp} + {imm[23],imm};
     wire [24:0] relative = {16'd0,lsp} + {1'b0,imm};
-    wire [8:0] target = op == 5 || op == 6 ? relative[8:0] : {1'b0,esp};
+    wire [8:0] target = sample || prepare ? {1'b0,top[9:2]} :
+                        finish ? {1'b0,byte_addr[9:2]} : op == 5 || op == 6 ? relative[8:0] : {1'b0,esp};
     wire hit_t = depth != 0 && target + 9'd1 == depth;
     wire hit_n = depth >= 2 && target + 9'd2 == depth;
     assign fault = !rst && ((add && depth >= lsp) ||
@@ -91,7 +106,11 @@ module banked_stack #(parameter CACHE = 0) (
         (op == 2 && top > 255) ||
         ((op == 5 || op == 6) && relative >= 256) ||
         (op == 7 && (adjusted > 256 || adjusted < {16'd0,depth})) ||
-        ((load || store) && (svc_rd || svc_wr)));
+        ((sample || prepare) && (depth == 0 || top >= 1024 ||
+            ((op == 10 || op == 14) && top[0]))) ||
+        (prepare && depth < 2) ||
+        (finish && (!pending || last != bank || half_q != (op == 12))) ||
+        ((load || store || sample || prepare) && (svc_rd || svc_wr)));
 
     wire put = !rst && add && !fault;
     wire get = !rst && !add && sub && !fault;
@@ -105,9 +124,9 @@ module banked_stack #(parameter CACHE = 0) (
     wire [7:0] svc_idx = old_slot ? idx - 8'd2 : idx;
     wire [9:0] addr_a = {bank,cpu_idx};
     wire [9:0] addr_b = svc_rd || svc_wr ? {slot,svc_idx} : {bank,target[7:0]};
-    wire read_b = load && put && !hit_t && !hit_n;
+    wire read_b = ((load && put) || ((sample || prepare) && !fault)) && !hit_t && !hit_n;
     wire write_b = store && get && !hit_n && !bypass;
-    wire [31:0] data_b = svc_wr ? wdata : top;
+    wire [31:0] data_b = svc_wr ? wdata : stored;
 
     // CPU
     always @(posedge clk) begin
@@ -154,12 +173,26 @@ module banked_stack #(parameter CACHE = 0) (
             last <= 0;
             refill <= 0;
             loaded <= 0;
+            partial_load <= 0;
+            pending <= 0;
+            half_q <= 0;
+            byte_addr <= 0;
+            cached <= 0;
+            previous <= 0;
         end else begin
-            if (loaded || (refill && CACHE == 1)) t[last] <= current_t(last);
+            if (loaded || partial_load || (refill && CACHE == 1)) t[last] <= current_t(last);
             if (refill && CACHE == 2) n[last] <= q;
             last <= bank;
             refill <= get && !bypass;
-            loaded <= read_b;
+            loaded <= load && read_b;
+            partial_load <= sample && !fault;
+            pending <= prepare && !fault;
+            if ((sample || prepare) && !fault) begin
+                byte_addr <= top[9:0];
+                half_q <= op == 10 || op == 14;
+                previous <= hit_t ? top : second;
+                cached <= hit_t || hit_n;
+            end
             if (set_sp && wdata <= {23'd0,saved_l}) sp[slot] <= wdata[8:0];
             if (set_l && wdata <= 256 && wdata >= {23'd0,saved_depth}) lp[slot] <= wdata[8:0];
             if (set_e && wdata < 256) ep[slot] <= wdata[7:0];
@@ -174,8 +207,8 @@ module banked_stack #(parameter CACHE = 0) (
                 if (op == 8) t[bank] <= {23'd0,lsp};
                 if (load) t[bank] <= hit_t ? top : second;
                 if (op != 0 && put) n[bank] <= top;
-                if (get && CACHE == 2 && !wt) t[bank] <= store && hit_n ? top : second;
-                if (bypass) n[bank] <= top;
+                if (get && CACHE == 2 && !wt) t[bank] <= store && hit_n ? stored : second;
+                if (bypass) n[bank] <= stored;
             end
             if (put) sp[bank] <= depth + 9'd1;
             if (get) begin

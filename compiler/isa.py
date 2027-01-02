@@ -81,6 +81,15 @@ class Opcode(IntEnum):
     STL = 0x75
     LADJ = 0x76
     LSP_GET = 0x77
+    LOAD8 = 0x32
+    LOAD16 = 0x33
+    STORE8 = 0x34
+    STORE16 = 0x35
+    SLOAD8 = 0x78
+    SLOAD16 = 0x79
+    SSTORE8 = 0x7A
+    SSTORE16 = 0x7B
+
 
 
 class CSR(IntEnum):
@@ -113,6 +122,14 @@ class Instruction(TypedDict, total=False):
 
 
 MNEMONICS: dict[Opcode, str] = {
+    Opcode.LOAD8: "LOAD8",
+    Opcode.LOAD16: "LOAD16",
+    Opcode.STORE8: "STORE8",
+    Opcode.STORE16: "STORE16",
+    Opcode.SLOAD8: "SLOAD8",
+    Opcode.SLOAD16: "SLOAD16",
+    Opcode.SSTORE8: "SSTORE8",
+    Opcode.SSTORE16: "SSTORE16",
     Opcode.SP_GET: "SP_GET",
     Opcode.SP_SET: "SP_SET",
     Opcode.SLOAD: "SLOAD",

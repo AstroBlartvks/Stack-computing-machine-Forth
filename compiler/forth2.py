@@ -27,6 +27,15 @@ CELL = Value("cell")
 UNKNOWN = Value()
 NUM = {"cell", "byte", "half", "bool", "waddr"}
 OPS = {
+    "load8": O.LOAD8,
+    "load16": O.LOAD16,
+    "store8": O.STORE8,
+    "store16": O.STORE16,
+    "sload8": O.SLOAD8,
+    "sload16": O.SLOAD16,
+    "sstore8": O.SSTORE8,
+    "sstore16": O.SSTORE16,
+
     "sp@": O.SP_GET,
     "sp!": O.SP_SET,
     "sload": O.SLOAD,
@@ -35,13 +44,7 @@ OPS = {
 }
 HELPERS = {
     "print": "begin dup c@ dup while emit 1+ repeat 2drop",
-    "get": "dup 2 >> sp! 3 and 3 swap - 8 * sload swap >> 255 and",
-    "half": "dup 2 >> sp! 2 and 2 swap - 8 * sload swap >> 65535 and",
-    "put": "dup 2 >> sp! 3 and 3 swap - 8 * 255",
-    "puthalf": "dup 2 >> sp! 2 and 2 swap - 8 * 65535",
 }
-for key in ("put", "puthalf"):
-    HELPERS[key] += " >r swap r@ and over << swap r> swap << invert sload and or sstore"
 
 
 def action(kind, arg=0):
@@ -67,6 +70,8 @@ class Analyzer:
         self.constants = {}
         self.globals = {}
         self.words = {}
+        self.functions = {}
+        self.typed_words = set()
         self.types = dict(PRIMITIVES, bool=Layout(4, 4), waddr=Layout(4, 4))
         self.names = {id(v): k for k, v in self.types.items()}
         self.helpers = set()
@@ -117,6 +122,9 @@ class Analyzer:
     def check(self, v, t):
         if v.type == t or "?" in (v.type, t):
             return
+        if v.type in self.functions:
+            if t == "cell" or self.functions[v.type] == self.functions.get(t):
+                return
         if v.type in NUM and t in NUM:
             if self.types[t].size < self.types[v.type].size:
                 self.narrow(v, t)
@@ -136,15 +144,33 @@ class Analyzer:
         self.names[id(layout)] = name
         return name
 
-    def typename(self, name):
+    def documentation(self, name, end=None, word=False):
+        if not self.scope.modern:
+            return
+        loc = getattr(name, "location", name)
+        if word and end is None and not getattr(name, "effect", False):
+            warnings.warn(f"{loc}: W001 Нужна сигнатура {{: ... -- ... :}} или ( ... -- ... )", stacklevel=4)
+        lines = getattr(end or name, "docs", ())
+        for code, label in (("W011", "Описание"), ("W012", "Пример")):
+            if not any(re.match(rf"^{label}(?:\s*:\s*|\s+)[^\s:\\]", line, re.I) for line in lines):
+                warnings.warn(f"{loc}: {code} Добавь отдельную строку «\\ {label}: …»", stacklevel=4)
+
+    def complete_type(self, name):
+        if name not in self.types:
+            raise Error(f"Для доступа к объекту требуется определение типа {name}")
+        return self.types[name]
+
+    def typename(self, name, indirect=False):
         if name in NUM:
             return name
         m = re.fullmatch(r"(stackptr|ptr)<(.+)>", name)
         if m:
-            t = f"{m[1]}<{self.typename(m[2])}>"
+            t = f"{m[1]}<{self.typename(m[2], indirect=True)}>"
             return t if t in self.types else self.register(t, Layout(4, 4))
         k = self.scope.resolve(name, self.env.types)
         if k is None:
+            if indirect and self.scope.modern and all(x.isidentifier() for x in name.split(".")):
+                return name if "." in name else ".".join(filter(None, self.scope.qualify(name)))
             raise Error(f"Неизвестный тип {name}")
         return self.names[id(self.env.types[k])]
 
@@ -161,20 +187,79 @@ class Analyzer:
             )
         return name, t
 
+    def signature(self, fn=False):
+        if self.next() != "{:":
+            raise Error("Ожидалась сигнатура {: ... -- ... :}")
+        raw = []
+        while self.peek() != "--":
+            raw.append(self.next())
+        self.next()
+        results = []
+        while self.peek() != ":}":
+            results.append(self.typename(self.next()))
+        self.next()
+        unnamed = fn or all(x in NUM or pointer(x) or self.scope.resolve(x, self.env.types)
+                            for x in raw)
+        if not unnamed and len(raw) % 2:
+            raise Error("Укажите типы всех входов или пары Тип имя")
+        names = [] if unnamed else raw[1::2]
+        args = [self.typename(x) for x in (raw if unnamed else raw[::2])]
+        for t in args + results:
+            if self.types[t].fields or self.types[t].element:
+                raise Error("Для составного типа нужен указатель")
+        return args, results, names
+
+    def invoke(self, args, res, known, label):
+        life = 0
+        for t in reversed(args):
+            actual = self.pop()
+            self.check(actual, t)
+            life = max(life, actual.life)
+        if not known:
+            if self.strict and not self.opaque:
+                self.warn(f"Эффект слова {label} не доказан, проверка результата неполная")
+            self.opaque = True
+            self.stack.clear()
+        self.stack.extend(Value(t, life=life if t.startswith("stackptr<") else 0) for t in res)
+
+    def quotation(self, name):
+        sym = self.scope.resolve(name, self.words)
+        if sym not in self.typed_words or not self.words[sym][2]:
+            return CELL
+        args, results, _ = self.words[sym]
+        t = "fn{" + " ".join(args) + " -- " + " ".join(results) + "}"
+        if t not in self.functions:
+            self.register(t, Layout(4, 4))
+            self.functions[t] = (tuple(args), tuple(results))
+        return Value(t)
+
     def define(self, tok):
         if self.word:
             raise Error("Тип объявляется вне слова")
-        if tok == "typedef":
+        fn = None
+        if tok == "typedef" and self.peek() == "fn" and self.tokens[self.i+1][0] == "{:":
+            self.next()
+            args, results, _ = self.signature(fn=True)
+            fn = (tuple(args), tuple(results))
+            name = self.next()
+            if not name.isidentifier():
+                raise Error("Ожидалось имя типа функции")
+            layout = Layout(4, 4)
+        elif tok == "typedef":
             base = self.typename(self.next())
             name, t = self.declare(self.next(), base)
             layout = replace(self.types[t])
+            fn = self.functions.get(t)
         else:
             name = self.next()
         key = self.scope.qualify(name)
         if key in self.env.types or name in NUM:
             raise Error(f"Повторный тип {name}")
         full = ".".join(filter(None, key))
+        if fn is not None:
+            self.functions[full] = fn
         if tok == "struct":
+            self.documentation(name)
             self.env.types[key] = Layout(0, 1)
             self.register(full, self.env.types[key])
             fields = []
@@ -182,7 +267,9 @@ class Analyzer:
                 t = self.typename(self.next())
                 if not self.types[t].size:
                     raise Error("Рекурсивное поле требует указателя")
-                field, t = self.declare(self.next(), t)
+                token = self.next()
+                self.documentation(token)
+                field, t = self.declare(token, t)
                 fields.append((field, self.types[t]))
             self.next()
             layout = structure_layout(fields)
@@ -215,25 +302,19 @@ class Analyzer:
         self.infer_outputs = "stack_associate" in self.pending
         self.emit(":", name)
         if self.peek() == "{:":
-            self.next()
-            args = []
-            while self.peek() != "--":
-                args.append((self.typename(self.next()), self.next()))
-            self.next()
-            while self.peek() != ":}":
-                self.results.append(self.typename(self.next()))
-            self.next()
+            args, self.results, names = self.signature()
             self.strict = "signature" not in self.pending
-            for t in [*(t for t, _ in args), *self.results]:
-                if self.types[t].fields or self.types[t].element:
-                    raise Error("Для составного типа нужен указатель")
+            self.typed_words.add(self.word)
             self.words[self.word] = (
-                [t for t, _ in args],
-                [] if self.infer_outputs else self.results,
+                args, [] if self.infer_outputs else self.results,
                 self.strict and not self.infer_outputs,
             )
-            for t, n in reversed(args):
-                self.bind(n, Value(t))
+            if names:
+                for t, n in reversed(list(zip(args, names))):
+                    self.bind(n, Value(t))
+            else:
+                self.stack.extend(Value(t) for t in args)
+        self.documentation(name, self.tokens[self.i-1][0] if self.tokens[self.i-1][0] == ":}" else None, word=True)
         self.pending.clear()
 
     def finish(self, tok):
@@ -379,47 +460,23 @@ class Analyzer:
         if not pointer(p.type):
             self.emit(op)
             return
-        layout = self.types[t]
+        layout = self.complete_type(t)
         if layout.fields or layout.element:
             raise Error("Укажите поле или индекс объекта")
-        if direct is not None:
-            slot, sub = divmod(direct, 4)
-            if layout.size == 4:
-                self.emit(action(O.STL if write else O.LDL, slot))
-            else:
-                shift = (4 - sub - layout.size) * 8
-                mask = (1 << (layout.size * 8)) - 1
-                if write:
-                    self.emit(
-                        mask,
-                        "and",
-                        shift,
-                        "<<",
-                        action(O.LDL, slot),
-                        mask << shift,
-                        "invert",
-                        "and",
-                        "or",
-                        action(O.STL, slot),
-                    )
-                else:
-                    self.emit(action(O.LDL, slot), shift, ">>", mask, "and")
+        if layout.size in (1, 2):
+            if direct is not None:
+                self.emit(action(O.LSP_GET), 2, "<<")
+                if direct:
+                    self.emit(direct, "+")
+            prefix = "s" if p.type.startswith("stackptr<") else ""
+            instr = "store" if write else "load"
+            self.emit(action(OPS[f"{prefix}{instr}{layout.size*8}"]))
+        elif direct is not None:
+            self.emit(action(O.STL if write else O.LDL, direct // 4))
         elif p.type.startswith("ptr<"):
-            if layout.size == 4:
-                self.emit(2, ">>", op)
-            else:
-                self.emit(("c" if layout.size == 1 else "w") + op)
-        elif layout.size == 4:
-            self.emit(2, ">>", action(O.SP_SET), action(O.SSTORE if write else O.SLOAD))
+            self.emit(2, ">>", op)
         else:
-            self.helper(
-                {
-                    (1, False): "get",
-                    (1, True): "put",
-                    (2, False): "half",
-                    (2, True): "puthalf",
-                }[layout.size, write]
-            )
+            self.emit(2, ">>", action(O.SP_SET), action(O.SSTORE if write else O.SLOAD))
 
     def reference(self, tok):
         parts = re.split(r"\.(?![^\[\]]*\])", tok)
@@ -454,7 +511,7 @@ class Analyzer:
         if index is not None or k < len(parts):
             if not pointer(v.type):
                 raise Error(f"{name} не является указателем")
-            layout = self.types[inner(v.type)]
+            layout = self.complete_type(inner(v.type))
             if index is not None:
                 if layout.element is None:
                     raise Error("Ожидался массив")
@@ -546,6 +603,8 @@ class Analyzer:
         v = self.pop()
         if pointer(t) and pointer(v.type) and t.split("<")[0] != v.type.split("<")[0]:
             raise Error("Несовместимые адресные пространства")
+        if t in self.functions and v.type in self.functions:
+            self.check(v, t)
         layout = self.types[t]
         if layout.fields or layout.element:
             raise Error("Нельзя привести одну ячейку к составному объекту")
@@ -626,9 +685,22 @@ class Analyzer:
             else:
                 s.append(Value({"c@": "byte", "w@": "half", "cell@": "cell"}[tok]))
         elif tok == "execute":
-            pop()
-            self.opaque = True
-            s.clear()
+            target = pop()
+            if target.type in self.functions:
+                self.invoke(*self.functions[target.type], True, tok)
+            else:
+                self.opaque = True
+                s.clear()
+        elif tok in OPS and tok.endswith(("8", "16")):
+            addr = pop()
+            local = tok.startswith(("sload", "sstore"))
+            if pointer(addr.type) and local != addr.type.startswith("stackptr<"):
+                raise Error("Несовместимые адресные пространства")
+            if "store" in tok:
+                if pop().life:
+                    raise Error("Сохранение локального указателя за пределами области")
+            else:
+                s.append(Value("byte" if tok.endswith("8") else "half"))
         elif tok not in ("nop", "cr", "ecall", "halt"):
             return False
         self.emit(action(OPS[tok]) if tok in OPS else tok)
@@ -709,8 +781,9 @@ class Analyzer:
                 self.constants[key(name)] = self.pop().const
             self.emit(tok, name)
         elif tok in ("'", "[char]", "[CHAR]"):
-            self.emit(tok, self.next())
-            self.stack.append(CELL)
+            name = self.next()
+            self.emit(tok, name)
+            self.stack.append(self.quotation(name) if tok == "'" else CELL)
         elif tok == "allot":
             self.pop()
             self.emit(tok)
@@ -736,26 +809,14 @@ class Analyzer:
             self.emit(action(O[tok.upper()], n))
         elif self.reference(tok):
             pass
-        elif self.builtin(tok.lower()):
+        elif not (
+            tok.lower() in OPS and tok.endswith(("8", "16"))
+            and (scope.resolve(tok, self.words) or scope.resolve(tok, self.constants))
+        ) and self.builtin(tok.lower()):
             pass
         elif (sym := scope.resolve(tok, self.words)) is not None:
             args, res, known = self.words[sym]
-            life = 0
-            for t in reversed(args):
-                actual = self.pop()
-                self.check(actual, t)
-                life = max(life, actual.life)
-            if not known:
-                if self.strict and not self.opaque:
-                    self.warn(
-                        f"Эффект слова {tok} не доказан, проверка результата неполная"
-                    )
-                self.opaque = True
-                self.stack.clear()
-            self.stack.extend(
-                Value(t, life=life if t.startswith("stackptr<") else 0)
-                for t in res
-            )
+            self.invoke(args, res, known, tok)
             self.emit(tok)
         elif (sym := scope.resolve(tok, self.constants)) is not None:
             self.stack.append(Value("cell", self.constants[sym]))

@@ -99,6 +99,10 @@ module lut (
             8'h2D: MPC_OF_OPCODE = U_SAR;
 
             // Память
+            8'h32, 8'h33: MPC_OF_OPCODE = U_LOAD;
+            8'h34, 8'h35: MPC_OF_OPCODE = U_STORE;
+            8'h78, 8'h79: MPC_OF_OPCODE = 9'd85;
+            8'h7A, 8'h7B: MPC_OF_OPCODE = 9'd86;
             8'h30: MPC_OF_OPCODE = U_LOAD;
             8'h31: MPC_OF_OPCODE = U_STORE;
 

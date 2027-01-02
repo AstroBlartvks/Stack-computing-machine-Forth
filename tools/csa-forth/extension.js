@@ -180,13 +180,24 @@ function activate(context) {
         const offset = document.offsetAt(position);
         const token = parse(document).tokens.find((t) => t.start <= offset && offset < t.end);
         if (!token || /^[\\(]/.test(token.value)) return;
-        const info = builtinInfo(token.value);
+        let info = builtinInfo(token.value);
+        if (token.value === "ecall") {
+          const file = parse(document);
+          const comment = require("./annotations").adjacent(file, file.tokens.indexOf(token));
+          if (require("./stack").signature(comment))
+            info = ["ecall " + comment, "Эффект задан комментарием для этого вызова."];
+        }
         let definition = ui.describe(view.types.at(offset, token));
         if (!definition && (!info || parse(document).words.has(token.value)))
           definition = (await definitionAt(document, position, cancellation)).definition;
         if (cancellation.isCancellationRequested) return;
         const parts = [];
         const rec = view.stack.records.get(token.start);
+        if (rec?.call) {
+          const inputs = [...(rec.call.types || rec.call.input), "xt"];
+          info = ["( " + inputs.join(" ") + " -- " + rec.call.output.join(" ") + " )",
+            "Эффект вызова с учётом адреса слова на вершине стека."];
+        }
         if (rec && ui.settings(document).get("stackHover", true))
           parts.push(
             ui.stackHelp(
@@ -232,6 +243,22 @@ function activate(context) {
           const kinds = vscode.CompletionItemKind;
           const view = await ui.model(document, cancellation);
           if (!view || cancellation.isCancellationRequested) return;
+          if (prefix.startsWith("#")) add("#lang FORTH2", "#lang FORTH2", "Версия языка текущего файла.", kinds.Keyword);
+          if (file.modern) {
+            for (const [label, detail] of Object.entries({
+              "let": "let имя", "local": "local Тип имя", "typedef": "typedef Тип Имя",
+              "as": "as Тип", "ptr<>": "ptr<Тип>", "stackptr<>": "stackptr<Тип>",
+              "sp@": "( -- esp )", "sp!": "( esp -- )", "lsp@": "( -- lsp )",
+              "fn": "typedef fn {: Тип -- Тип :} Имя",
+              "load8": "( addr -- byte )", "load16": "( addr -- half )",
+              "store8": "( byte addr -- )", "store16": "( half addr -- )",
+              "sload8": "( addr -- byte )", "sload16": "( addr -- half )",
+              "sstore8": "( byte addr -- )", "sstore16": "( half addr -- )",
+              "sload": "( -- value )", "sstore": "( value -- )",
+              "#ignore signature": "Пропустить проверку сигнатуры следующего слова",
+              "#ignore stack_associate": "Вывести результаты по телу следующего слова"
+            })) add(label, detail, detail, kinds.Keyword);
+          }
           for (const [label, info] of Object.entries(builtins)) add(label, ...info, kinds.Keyword);
           for (const [label, def] of file.words)
             add(label, def.signature, def.description, kinds.Function);
@@ -250,6 +277,17 @@ function activate(context) {
               d.kind === "property" ? kinds.Field : d.kind === "struct" ? kinds.Struct : kinds.Variable;
             add(label, d.signature, d.description, kind);
           }
+          const shorthand = prefix.split(".")[0];
+          const target = require("./annotations").aliases(file, offset).get(shorthand);
+          if (target && prefix.includes(".") && !view.types.root.lookup(shorthand, offset)) {
+            const expanded = target + prefix.slice(shorthand.length);
+            for (const [full, field] of view.types.complete(expanded, offset - prefix.length)) {
+              const short = shorthand + full.slice(target.length);
+              if (items.has(short) || !short.toLowerCase().startsWith(prefix.toLowerCase())) continue;
+              add(short, full, "Вставить " + full, kinds.Field);
+              items.get(short).insertText = full;
+            }
+          }
           return [...items.values()];
         },
       },
@@ -259,3 +297,4 @@ function activate(context) {
 }
 
 module.exports = { activate };
+

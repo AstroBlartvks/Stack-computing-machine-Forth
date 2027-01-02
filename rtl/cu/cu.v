@@ -341,8 +341,11 @@ module cu (
         MPROGRAM[76] = MAR_TOS | LATCH_MAR | MDR_NOS | LATCH_MDR | NEXT;
         MPROGRAM[77] = MEM_WRITE | WAIT_MEM | DS_POP | NEXT;
         MPROGRAM[78] = DS_POP | LATCH_TOS | TOS_NOS | LATCH_PC | PC_INC | FETCH;
+        
         MPROGRAM[85] = LATCH_PC | PC_INC | FETCH;
-
+        MPROGRAM[86] = DS_POP | NEXT;
+        MPROGRAM[87] = LATCH_PC | PC_INC | FETCH;
+        
         //JMP
         MPROGRAM[47] =  PC_OPERAND | LATCH_PC | FETCH;
         

@@ -45,6 +45,8 @@ function lint(view, opt = {}) {
   };
   for (const t of imports.missing || [])
     emit("E008", t, "Не удалось открыть " + t.value + ". Проверь путь относительно файла.");
+  if (file.modern) require("./documentation").check(file, types, emit);
+  require("./annotations").checkBindings(code, emit);
   const counts = new Map();
   for (const t of code) counts.set(t.value, (counts.get(t.value) || 0) + 1);
   let word, dead, struct;
@@ -75,7 +77,7 @@ function lint(view, opt = {}) {
         emit(
           "W001",
           n,
-          "Добавь сигнатуру ( вход -- выход ). Без неё нельзя проверить глубину стека при вызове.",
+          file.modern ? "Добавь сигнатуру {: Тип имя -- Тип :} или ( вход -- выход )." : "Добавь сигнатуру ( вход -- выход ). Без неё нельзя проверить глубину стека при вызове.",
         );
     }
     if (v === ";") {
@@ -117,6 +119,23 @@ function lint(view, opt = {}) {
         emit("W006", n, "В файле нет обращений. Проверь внешние вызовы перед удалением.");
     }
     if (!word) continue;
+    if (file.modern && v === "assign" && n && code[i+2] &&
+        !["[char]", "'", "let", ":", "local"].includes(code[i-1]?.value)) {
+      const alias = code[i+2], prev = code[i-1];
+      if (/^[\p{L}_][\p{L}\d_]*$/u.test(alias.value) && /^[\w.\p{L}]+$/u.test(w)) {
+        const source = types.root.lookup(prev.value, prev.start);
+        const producer = file.words.get(prev.value);
+        const effect = signature(producer?.signature);
+        const ptr = source?.ptr || (effect?.typed && !producer.ignoreSignature && !producer.inferOutputs
+          ? effect.output.at(-1) : undefined);
+        const known = ptr === "ptr<" + w + ">" && !types.root.lookup(alias.value, t.start);
+        const safe = known && /^assign\s+\S+\s+\S+$/u.test(src.slice(t.start, alias.end));
+        emit("H008", {start: t.start, end: alias.end},
+          known ? "FORTH2: используй " + prev.value + ".поле напрямую или сохрани указатель через let " + alias.value + "."
+            : "FORTH2: вместо assign передай ptr<" + w + "> " + alias.value + " в {: … :} или свяжи типизированный указатель через let. Проверь единицы адреса.",
+          safe ? {title: "Заменить assign на let " + alias.value, text: "let " + alias.value} : undefined);
+      }
+    }
     if (["else", "then", "repeat", "until", "again"].includes(v)) dead = null;
     if (dead === true) {
       emit("W004", t, "После безусловного выхода эта инструкция не выполняется.");
@@ -164,6 +183,12 @@ function lint(view, opt = {}) {
   if (word) emit("E006", word, "Определение не закрыто. Добавь отдельное слово ;.");
   if (struct) emit("E006", struct, "Пропущен endstruct.");
   for (const t of tokens) {
+    if (file.modern && t.value.startsWith("{:")) {
+      const parts = t.value.slice(2, -2).trim().split(/\s+/u);
+      if (!t.value.endsWith(":}") || parts.indexOf("--") < 0 || parts.indexOf("--") !== parts.lastIndexOf("--") ||
+          (parts.indexOf("--") % 2 && signature(t.value, s => types.root.lookup(s, t.start))?.named))
+        emit("E006", t, "Проверь сигнатуру FORTH2. Ожидается {: Тип имя -- Тип :}.");
+    }
     if (t.value.startsWith("(") && !t.value.endsWith(")"))
       emit("E006", t, "Комментарий не закрыт скобкой.");
     if (/^(?:S|\.)" /.test(t.value) && !t.value.endsWith('"'))
@@ -185,6 +210,7 @@ function lint(view, opt = {}) {
         const name = t.value;
         if (malformed.has(name)) continue;
         if (names.has(name) || names.has(name.split(".").pop()) || name in require("./builtins.json")) {
+          if (file.modern) continue;
           id = "W001";
           msg = m + ". Проверь объявление и ( вход -- выход ).";
         } else if (name.includes(".") && types.root.lookup(name.split(".")[0], t.start)) {
@@ -241,3 +267,4 @@ function lint(view, opt = {}) {
   return out.sort((a, b) => a.start - b.start);
 }
 module.exports = { document, model, lint };
+

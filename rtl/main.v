@@ -240,6 +240,12 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .ctx_error(ctx_error)
     );
 
+    wire narrow = opcode >= 8'h32 && opcode <= 8'h35 && mem_op != 0;
+    wire misaligned = raw_req && narrow && opcode[0] && dbg_tos[0];
+    wire [3:0] byte_en = !narrow ? 4'hf : opcode[0] ?
+        (dbg_tos[1] ? 4'b0011 : 4'b1100) : (4'b1000 >> dbg_tos[1:0]);
+    wire cpu_selected, mmu_fault;
+    wire [3:0] mmu_cause;
     wire select_sdram, sdram_done;
     wire [31:0] sdram_data;
     reg read_sdram;
@@ -265,7 +271,8 @@ module main #(parameter DEBUG_ENABLE = 0)(
     end
 `ifdef SDRAM_SIM
     localparam MEMORY_PRESENT = 1;
-    sdram_model u_sdram (
+    sdram_model #(.MASKED(1)) u_sdram (
+        .byte_en(cpu_selected ? byte_en : 4'hf),
         .clk(clk), .rst(rst),
         .req(shared_req && !shared_done), .we(shared_we),
         .addr(shared_addr), .wdata(shared_wdata),
@@ -284,6 +291,7 @@ module main #(parameter DEBUG_ENABLE = 0)(
         .irq(dma_irq), .sck(spi_sck), .cs_n(spi_cs_n), .dc(spi_dc),
         .mosi(spi_mosi), .miso(spi_miso),
         .cpu_req((rd || wr) && select_sdram && !dbg_sel),
+        .cpu_selected(cpu_selected),
         .cpu_we(wr), .cpu_addr(offset[20:0]), .cpu_wdata(wdata),
         .cpu_done(sdram_done), .cpu_rdata(sdram_data),
         .mem_req(shared_req), .mem_we(shared_we), .mem_addr(shared_addr),
@@ -291,24 +299,28 @@ module main #(parameter DEBUG_ENABLE = 0)(
     );
     mmu u_mmu (
         .clk(clk), .rst(rst), .MAR(mem_addr), .MDR(mem_data_in),
-        .req(raw_req), .op(mem_op), .user(!MODE), .PTBR(PTBR[31:6]),
+        .req(raw_req && !misaligned), .op(mem_op), .user(!MODE), .PTBR(PTBR[31:6]),
         .page_type(PTBR[1]), .en(PTBR[0]), .inv(latchPTBR),
         .PA(pa), .wdata(wdata), .rd(rd), .wr(wr), .ready(bus_ready),
         .in_rdata(read_bus), .out_rdata(mem_data_out),
-        .stall(mem_wait), .fault(page_fault), .cause(fault_cause)
+        .stall(mem_wait), .fault(mmu_fault), .cause(mmu_cause)
     );
+    wire bad_partial = misaligned || (narrow && (rd || wr) && select_mem_type);
+    assign page_fault = mmu_fault || bad_partial;
+    assign fault_cause = bad_partial ? (mem_op == 2 ? 4'd15 : 4'd13) : mmu_cause;
     assign mem_read = rd && bus_ready;
     assign mem_write = wr && bus_ready;
 
     assign ram_read  = mem_read  & address_valid & !select_mem_type & !select_sdram;
     assign ram_write = mem_write & address_valid & !select_mem_type & !select_sdram;
 
-    assign mmio_read  = mem_read  & address_valid & select_mem_type;
-    assign mmio_write = mem_write & address_valid & select_mem_type;
+    assign mmio_read  = !narrow && mem_read  & address_valid & select_mem_type;
+    assign mmio_write = !narrow && mem_write & address_valid & select_mem_type;
 
 
     assign dbg_ram_rdata = ram_data_out;
-    ram u_ram (
+    ram #(.MASKED(1)) u_ram (
+        .byte_en(dbg_sel ? 4'hf : byte_en),
         .clk(clk),
         .addr(dbg_sel ? {20'd0, dbg_ram_addr} : pa),
         .data_in(dbg_sel ? dbg_ram_wdata : wdata),
@@ -416,3 +428,4 @@ module main #(parameter DEBUG_ENABLE = 0)(
     (io_addr_q == 5'h0B && machine_q) ? {30'd0, MCTX} : 32'd0;
 
 endmodule
+

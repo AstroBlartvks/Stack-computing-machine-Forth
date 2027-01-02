@@ -24,7 +24,11 @@ const rename = async (doc, off, name) =>
   (await provider.Rename.provideRenameEdits(doc, doc.positionAt(off), name, token)).changes;
 async function main() {
   require("./lint");
+  require("./documentation");
+  await require("./annotations")();
   await require("./editor")();
+  await require("./forth2")();
+  await require("./functions")();
   await require("./panel")();
   await require("./loops")();
   await require("./memory")();
@@ -150,3 +154,4 @@ main().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+
